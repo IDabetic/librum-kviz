@@ -24,8 +24,8 @@ export function Prodavnice({ tamno = false, crna = false }: { tamno?: boolean; c
             </span>
           </>
         )
-        // Na istaknutoj (tamnoj) površini belo dugme, inače boja teksta teme (crno u svetloj, belo u tamnoj).
-        // Crna varijanta stoji na žutoj površini, koja je ista u obe teme.
+        // Na istaknutoj (tamnoj) površini belo dugme, inače boja teksta.
+        // Crna varijanta stoji na žutoj površini.
         const stil = crna
           ? { background: '#14152B', color: '#FFFFFF', border: '1px solid #14152B' }
           : tamno
