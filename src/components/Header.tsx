@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { Logo } from './Logo'
 import { RangTraka } from './RangTraka'
 import { ProdavniceIkonice } from './Prodavnice'
-import { TemaPrekidac } from './TemaPrekidac'
 
 /**
  * Zaglavlje novog sajta (vlasnik 03.11.2026): logo, tri veze i preuzimanje aplikacije.
@@ -42,7 +41,6 @@ export default function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <Link href="/ranglista" className="md:hidden whitespace-nowrap text-[14px] font-medium">Rang lista</Link>
-          <TemaPrekidac />
           <ProdavniceIkonice />
         </div>
       </div>

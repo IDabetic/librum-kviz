@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /* Librum igre — čist, moderan izgled u Librum paleti (librum.rs / librum.club):
-   bela/tamna površina, tanke ivice, meke senke, Rubik. Sve boje su promenljive
-   ispod, pa tamna tema samo menja :root. Imena tokena ostaju stara da strane
-   ne traže prepravku. Ažurirano: 2026-11-05, v3 (tamna tema). */
+   bela površina, tanke ivice, meke senke, Rubik. Sve boje su promenljive
+   ispod. Imena tokena ostaju stara da strane ne traže prepravku.
+   Ažurirano: 2026-12-25, v4 (samo svetla tema). */
 @theme {
   --color-ink:          var(--ink);
   --color-blue:         var(--plava);
@@ -33,7 +33,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light; /* „only”: pregledač ne sme sam da zatamni stranu */
   --bg: #FFFFFF;
   --bg-2: #F7F7FB;
   --surface: #FFFFFF;
@@ -64,42 +64,6 @@
   --senka: 0 1px 2px rgba(20,21,43,0.04), 0 12px 32px -12px rgba(20,21,43,0.14);
   --senka-mala: 0 1px 2px rgba(20,21,43,0.05), 0 6px 16px -10px rgba(20,21,43,0.25);
   --senka-jaka: 0 2px 4px rgba(20,21,43,0.04), 0 30px 60px -20px rgba(44,45,129,0.28);
-}
-
-/* Tamna tema: po sistemu, osim kad je korisnik izabrao svetlu; ili izričito izabrana. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #0D0E1C; --bg-2: #121327; --surface: #16182E; --surface-2: #1C1E38;
-    --line: #2A2C49; --line-jaka: #3A3D61;
-    --ink: #ECECF6; --ink-2: #A9ABC4; --ink-3: #7A7D9C;
-    --brand: #A5A7F5; --brand-jaka: #C3C4FA; --brand-dugme: #4E51D6; --brand-50: rgba(165,167,245,0.12);
-    --plava: #8DB0E8; --plava-50: rgba(55,102,176,0.22);
-    --ok: #5DBF94; --ok-t: #8DDBB7; --ok-50: rgba(93,191,148,0.14);
-    --warn-t: #FDC361; --warn-50: rgba(253,195,97,0.13);
-    --bad-t: #FF8FA6; --bad-50: rgba(229,56,92,0.16);
-    --roze-50: rgba(248,199,214,0.12);
-    --istaknuto: #1E2050;
-    --senka: 0 1px 2px rgba(0,0,0,0.3), 0 16px 40px -16px rgba(0,0,0,0.6);
-    --senka-mala: 0 1px 2px rgba(0,0,0,0.3), 0 8px 18px -12px rgba(0,0,0,0.6);
-    --senka-jaka: 0 2px 4px rgba(0,0,0,0.3), 0 30px 60px -20px rgba(0,0,0,0.7);
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0D0E1C; --bg-2: #121327; --surface: #16182E; --surface-2: #1C1E38;
-  --line: #2A2C49; --line-jaka: #3A3D61;
-  --ink: #ECECF6; --ink-2: #A9ABC4; --ink-3: #7A7D9C;
-  --brand: #A5A7F5; --brand-jaka: #C3C4FA; --brand-dugme: #4E51D6; --brand-50: rgba(165,167,245,0.12);
-  --plava: #8DB0E8; --plava-50: rgba(55,102,176,0.22);
-  --ok: #5DBF94; --ok-t: #8DDBB7; --ok-50: rgba(93,191,148,0.14);
-  --warn-t: #FDC361; --warn-50: rgba(253,195,97,0.13);
-  --bad-t: #FF8FA6; --bad-50: rgba(229,56,92,0.16);
-  --roze-50: rgba(248,199,214,0.12);
-  --istaknuto: #1E2050;
-  --senka: 0 1px 2px rgba(0,0,0,0.3), 0 16px 40px -16px rgba(0,0,0,0.6);
-  --senka-mala: 0 1px 2px rgba(0,0,0,0.3), 0 8px 18px -12px rgba(0,0,0,0.6);
-  --senka-jaka: 0 2px 4px rgba(0,0,0,0.3), 0 30px 60px -20px rgba(0,0,0,0.7);
 }
 
 html {
@@ -312,15 +276,6 @@ button:disabled,
 
 /* Sitna oznaka iznad naslova sekcije. */
 .nadnaslov { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); }
-
-/* Logo: tamna varijanta samo u tamnoj temi. */
-.logo-tamni { display: none; }
-:root[data-theme="dark"] .logo-svetli { display: none; }
-:root[data-theme="dark"] .logo-tamni { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .logo-svetli { display: none; }
-  :root:not([data-theme="light"]) .logo-tamni { display: block; }
-}
 
 /* Polica: ista kao u aplikaciji. Daska je deo svake stavke, pa ide celom širinom i kad se red prevlači. */
 .polica { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
