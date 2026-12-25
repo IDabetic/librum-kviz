@@ -19,6 +19,7 @@ export default function Footer() {
         </div>
         <ul className="grid grid-cols-2 gap-3 text-[14px]" style={{ color: 'var(--ink-2)' }}>
           {STRANE_IGARA.map(s => <li key={s.slug}><Link href={`/${s.slug}`} className="hover:text-[var(--ink)]">{s.ime}</Link></li>)}
+          <li><Link href="/cesta-pitanja" className="hover:text-[var(--ink)]">Pitanja i odgovori</Link></li>
           <li><Link href="/ranglista" className="hover:text-[var(--ink)]">Rang lista</Link></li>
           <li><a href="mailto:info@librum.club" className="hover:text-[var(--ink)]">info@librum.club</a></li>
           <li><Link href="/politika-privatnosti" className="hover:text-[var(--ink)]">Privatnost</Link></li>

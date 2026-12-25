@@ -77,7 +77,7 @@ export default async function Home() {
         <section id="oblasti" className="scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24" aria-labelledby="oblasti-naslov">
           <div className="sm:flex sm:items-baseline sm:justify-between sm:gap-10">
             <h2 id="oblasti-naslov" style={{ fontSize: 'clamp(30px, 4.4vw, 46px)' }}>Iz kojih oblasti su pitanja</h2>
-            <Link href="/kviz" className="mt-2 sm:mt-0 inline-block text-[16px] font-bold underline underline-offset-4">Probaj nekoliko pitanja</Link>
+            <Link href="/kviz#odigraj" className="mt-2 sm:mt-0 inline-block text-[16px] font-bold underline underline-offset-4">Odigraj kviz od 10 pitanja</Link>
           </div>
           <ul className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-x-6 sm:gap-x-10">
             {OBLASTI.map(o => (
