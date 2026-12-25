@@ -6,11 +6,12 @@ import './globals.css'
 
 // Rubik za naslove, kao na librum.club i librum.rs.
 // Imena promenljivih ostaju (--font-archivo/--font-grotesk) da strane ne traže prepravku.
+// „block”: tekst sačeka Rubik umesto da prvo blesne sistemskim slovima pa poskoči.
 const display = Rubik({
   subsets: ['latin', 'latin-ext'],
   weight: ['600', '800'],
   variable: '--font-archivo',
-  display: 'swap',
+  display: 'block',
 })
 
 // Slalom (tekst na librum.club) je licenciran, a ovaj repo je javan, pa tekst ide Rubikom.
@@ -18,7 +19,7 @@ const sans = Rubik({
   subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '700'],
   variable: '--font-grotesk',
-  display: 'swap',
+  display: 'block',
 })
 
 const SITE_URL = 'https://kviz.librum.club'

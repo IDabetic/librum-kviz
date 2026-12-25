@@ -33,7 +33,8 @@ export function RangTraka() {
     return () => { ziv = false; clearInterval(sat) }
   }, [])
 
-  if (redovi && redovi.length === 0) return null
+  // Dok se učitava nema trake: inače pri svakom osvežavanju blesne prazna, pa nestane.
+  if (!redovi?.length) return null
   return (
     <div style={{ background: 'var(--bg-2)', color: 'var(--ink)', borderBottom: '1px solid var(--line)' }}>
       <Link href="/ranglista" className="max-w-6xl mx-auto px-4 sm:px-6 h-9 flex items-center gap-4 overflow-x-auto whitespace-nowrap text-[13px]"
@@ -42,14 +43,13 @@ export function RangTraka() {
           <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#5DBF94' }} aria-hidden />
           Rang uživo, Osvajač
         </span>
-        {(redovi ?? []).map(r => (
+        {redovi.map(r => (
           <span key={r.user_id} className="flex items-center gap-1.5 shrink-0">
             <span className="font-bold" style={{ color: r.mesto === 1 ? 'var(--brand)' : 'var(--ink-3)' }}>{r.mesto}.</span>
             <span className="font-medium">{r.nadimak || 'Igrač'}</span>
             <span className="tabular-nums" style={{ color: 'var(--ink-3)' }}>{r.poeni.toLocaleString('sr-RS')}</span>
           </span>
         ))}
-        {!redovi && <span style={{ color: 'var(--ink-3)' }}>Učitavam…</span>}
         <span className="ml-auto font-semibold shrink-0" style={{ color: 'var(--brand)' }}>Cela lista →</span>
       </Link>
     </div>
