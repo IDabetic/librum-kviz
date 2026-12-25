@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import { CestaPitanja, PlusZnak } from '@/components/CestaPitanja'
 import { KvizNaSajtu } from '@/components/KvizNaSajtu'
 import { Prodavnice } from '@/components/Prodavnice'
@@ -87,10 +86,6 @@ export default async function StranaIgaraPage(props: Props) {
       )}
 
       <CestaPitanja pitanja={s.faq} />
-
-      <nav className="pt-14 text-center text-[18px] font-bold flex flex-wrap justify-center gap-x-8 gap-y-4" aria-label="Još igara">
-        {STRANE_IGARA.filter(x => x.slug !== s.slug).map(x => <Link key={x.slug} href={`/${x.slug}`} className="underline underline-offset-4">{x.ime}</Link>)}
-      </nav>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(podaci) }} />
     </Strana>
   )
