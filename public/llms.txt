@@ -32,11 +32,12 @@ Ažurirano: 2026-12-25
 - Karijerista ima posebna pitanja za 20 struka: marketing, novinarstvo, pravo, medicina, inženjerstvo, programiranje, bankarstvo, istorija, izdavaštvo, muzeji, muzička i filmska produkcija, turizam, diplomatija, kuvanje, nauka, veterina, psihologija, sportski menadžment i moda.
 
 ## Strane
-- [Kviz na srpskom](https://kviz.librum.club/kviz): oblasti, primeri pitanja sa odgovorima, česta pitanja.
+- [Kviz na srpskom](https://kviz.librum.club/kviz): kviz od 10 pitanja koji se igra odmah u pregledaču, bez prijave; oblasti, primeri pitanja sa odgovorima, česta pitanja.
 - [Sve igre](https://kviz.librum.club/igre)
 - [Mozgalice](https://kviz.librum.club/mozgalice): četiri logičke igre, 400 nivoa.
 - [Igre reči](https://kviz.librum.club/igre-reci): kaladont, Na slovo na slovo, dnevne zagonetke.
 - [Društvene igre](https://kviz.librum.club/drustvene-igre): Mafija, jamb, Ne ljuti se čoveče, potapanje brodova.
+- [Pitanja i odgovori](https://kviz.librum.club/cesta-pitanja): pravila svih igara (Mafija, jamb, kaladont, Na slovo na slovo, potapanje brodova), kviz, nalog i podaci.
 
 ## Aplikacija
 - [App Store (iPhone)](https://apps.apple.com/rs/app/librum-kviz/id6830091653)

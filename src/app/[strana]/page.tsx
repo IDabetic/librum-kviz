@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { CestaPitanja, PlusZnak } from '@/components/CestaPitanja'
+import { KvizNaSajtu } from '@/components/KvizNaSajtu'
 import { Prodavnice } from '@/components/Prodavnice'
 import { BOJE, Strana } from '@/components/Strana'
 import { OBLASTI, STRUKE } from '@/lib/oblasti'
@@ -42,6 +43,7 @@ export default async function StranaIgaraPage(props: Props) {
 
   return (
     <Strana boja={s.boja} naslov={s.naslov} uvod={s.uvod} korice={s.korice} sirina="max-w-6xl" dodatak={<Prodavnice tamno={tamna} crna={!tamna} />}>
+      {jeKviz && <div className="mb-14 sm:mb-20"><KvizNaSajtu /></div>}
       <div className="max-w-2xl space-y-4 text-[18px] leading-relaxed">{s.tekst.map(t => <p key={t}>{t}</p>)}</div>
 
       {police.map(p => (

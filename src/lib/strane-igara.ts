@@ -14,16 +14,16 @@ export const STRANE_IGARA: StranaIgara[] = [
   {
     slug: 'kviz', ime: 'Kviz', boja: 'plava', korice: ['pro', 'osvajanje', 'duel'], naslov: 'Kviz na srpskom', police: ['kviz'],
     title: `Kviz na srpskom: preko ${BROJ_PITANJA} pitanja`,
-    description: `Online kviz znanja na srpskom, besplatan. Preko ${BROJ_PITANJA} pitanja iz ${OBLASTI.length} oblasti: film, muzika, sport, geografija, istorija. Solo ili protiv prijatelja.`,
+    description: `Online kviz znanja na srpskom: odigraj 10 pitanja odmah, bez prijave. U besplatnoj aplikaciji preko ${BROJ_PITANJA} pitanja iz ${OBLASTI.length} oblasti.`,
     uvod: `Preko ${BROJ_PITANJA} pitanja iz ${OBLASTI.length} oblasti. Igraš solo, protiv prijatelja ili protiv cele Srbije na rang listi.`,
     tekst: [
-      'Librum igre su online kviz znanja u besplatnoj aplikaciji. Svako pitanje ima četiri ponuđena odgovora, a posle partije vidiš šta je bilo tačno.',
+      'Na ovoj strani igraš kratak online kviz od 10 pitanja, a ceo kviz je u besplatnoj aplikaciji Librum igre. Svako pitanje ima četiri ponuđena odgovora, a tačan odgovor vidiš odmah.',
       'Ako voliš kratko, Brzi kviz traje 60 sekundi. Za duže partije tu su PRO kviz sa deset života i Osvajač, u kom odgovorima osvajaš države na mapi sveta. Svakog dana u ponoć stiže i Dnevni izazov: istih deset pitanja za sve igrače.',
     ],
     faq: [
       ['Koliko pitanja ima kviz?', `Preko ${BROJ_PITANJA} pitanja na srpskom, iz ${OBLASTI.length} oblasti. Najviše ih je iz opšteg znanja, filma i serija, književnosti, muzike i geografije.`],
       ['Koje oblasti postoje?', `${OBLASTI.map(o => o.ime).join(', ')}. Karijerista ima i posebna pitanja za 20 struka.`],
-      ['Gde se igra kviz?', 'U aplikaciji Librum igre za iPhone i Android. Partija traje od jednog minuta, a rezultat ide na rang listu.'],
+      ['Mogu li da igram kviz online, bez aplikacije?', 'Možeš. Na vrhu ove strane je kviz od 10 pitanja, bez prijave. U aplikaciji za iPhone i Android su sva pitanja, dueli sa prijateljima i rang lista.'],
       ['Mogu li da igram kviz protiv prijatelja?', 'Možeš. U Duelu oboje dobijate ista pitanja, a u Osvajača ulazi do 12 igrača preko koda ili linka.'],
       ['Mogu li da pošaljem svoje pitanje?', 'Možeš, na strani Dodaj pitanja. Urednici provere predlog, a kad prođe, tvoje ime stoji među autorima.'],
       BESPLATNO,

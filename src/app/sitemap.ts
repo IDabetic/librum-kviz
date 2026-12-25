@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
     { path: '/',                       priority: 1.0, changeFrequency: 'weekly'  },
     ...STRANE_IGARA.map(s => ({ path: `/${s.slug}`, priority: 0.9, changeFrequency: 'weekly' as const })),
+    { path: '/cesta-pitanja',          priority: 0.8, changeFrequency: 'monthly' },
     { path: '/ranglista',            priority: 0.7, changeFrequency: 'daily'   },
     { path: '/dodaj-pitanja',          priority: 0.7, changeFrequency: 'weekly'  },
     { path: '/autori-pitanja',         priority: 0.5, changeFrequency: 'weekly'  },
