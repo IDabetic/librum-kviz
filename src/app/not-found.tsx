@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-const VEZE = [['/#igre', 'Sve igre'], ['/ranglista', 'Rang lista'], ['/autori-pitanja', 'Autori pitanja'], ['/dodaj-pitanja', 'Dodaj pitanja']] as const
+const VEZE = [['/igre', 'Sve igre'], ['/ranglista', 'Rang lista'], ['/autori-pitanja', 'Autori pitanja'], ['/dodaj-pitanja', 'Dodaj pitanja']] as const
 
 /** Strana za svaku adresu koje nema i za svaki notFound(). */
 export default function NotFound() {

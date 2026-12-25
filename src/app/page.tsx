@@ -1,24 +1,23 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { CestaPitanja, type PitanjeOdgovor } from '@/components/CestaPitanja'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import { Polica } from '@/components/Polica'
 import { Prodavnice } from '@/components/Prodavnice'
 import { Telefon } from '@/components/Telefon'
+import { BROJ_PITANJA, OBLASTI } from '@/lib/oblasti'
 import { POLICE } from '@/lib/polica'
 import { createClient } from '@/lib/supabase/server'
 
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    ['Šta su Librum igre?', 'Besplatna aplikacija sa preko 30 igara na srpskom: društvene igre, kvizovi, igre reči i mozgalice.'],
-    ['Kako se igra sa društvom?', 'Jedan igrač napravi sobu i pokaže kod. Ostali ga skeniraju ili upišu u aplikaciji i svako igra na svom telefonu. Isto radi i kad niste na istom mestu. Za Zabranjene reči je dovoljan jedan telefon.'],
-    ['Mogu li da igram bez društva?', 'Možeš. Do krova!, Neboder, Složi policu, kvizovi, zagonetke i mozgalice rade solo, a u većini društvenih igara prazna mesta popunjava računar.'],
-    ['Kako se igra Osvajač?', 'Mapa ima 171 državu. Odgovaraš na pitanja, dobijaš vojske i napadaš susedne države, a svaka bitka je pitanje. Pobeđuje ko na kraju ima najviše poena.'],
-    ['Da li je aplikacija besplatna?', 'Jeste, i sve igre u njoj. Nalog ti treba samo za sobe sa drugima i za rang liste.'],
-  ].map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
-}
+const PITANJA: PitanjeOdgovor[] = [
+  ['Šta su Librum igre?', 'Besplatna aplikacija sa preko 30 igara na srpskom: društvene igre, kvizovi, igre reči i mozgalice.'],
+  ['Koliko pitanja ima kviz i iz kojih oblasti?', `Preko ${BROJ_PITANJA} pitanja na srpskom: ${OBLASTI.map(o => o.ime.toLowerCase().replace('tv', 'TV')).join(', ')}.`],
+  ['Kako se igra sa društvom?', 'Jedan igrač napravi sobu i pokaže kod. Ostali ga skeniraju ili upišu u aplikaciji i svako igra na svom telefonu. Isto radi i kad niste na istom mestu. Za Zabranjene reči je dovoljan jedan telefon.'],
+  ['Mogu li da igram bez društva?', 'Možeš. Do krova!, Neboder, Složi policu, kvizovi, zagonetke i mozgalice rade solo, a u većini društvenih igara prazna mesta popunjava računar.'],
+  ['Kako se igra Osvajač?', 'Mapa ima 171 državu. Odgovaraš na pitanja, dobijaš vojske i napadaš susedne države, a svaka bitka je pitanje. Pobeđuje ko na kraju ima najviše poena.'],
+  ['Da li je aplikacija besplatna?', 'Jeste, i sve igre u njoj. Nalog ti treba samo za sobe sa drugima i za rang liste.'],
+]
 
 type RedRanga = { mesto: number; user_id: string; nadimak: string | null; avatar: string | null; poeni: number; partija: number }
 
@@ -51,7 +50,10 @@ export default async function Home() {
       <main className="flex-1 overflow-x-clip">
         <section className="pt-12 sm:pt-20 text-center">
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
-            <h1 style={{ fontSize: 'clamp(46px, 9.4vw, 116px)', letterSpacing: '-0.05em', lineHeight: 0.95 }}>Cela polica igara u telefonu</h1>
+            <h1 style={{ letterSpacing: '-0.05em', lineHeight: 0.95 }}>
+              <span className="block mb-4 sm:mb-5" style={{ fontSize: 'clamp(25px, 4.4vw, 50px)', letterSpacing: '-0.035em', color: '#B93A1B' }}>Kviz sa preko {BROJ_PITANJA} pitanja</span>{' '}
+              <span className="block" style={{ fontSize: 'clamp(46px, 9.4vw, 116px)' }}>Cela polica igara u telefonu</span>
+            </h1>
             <p className="mt-6 mx-auto text-[17px] sm:text-[20px] leading-snug max-w-2xl" style={{ color: 'var(--ink-2)' }}>
               Mafija, jamb, kviz, zagonetke i mozgalice. Preko 30 igara na srpskom, sa društvom ili solo.
             </p>
@@ -70,6 +72,23 @@ export default async function Home() {
             <Hrbat ime="Mozgalice" boja="#5A45C4" visina="clamp(220px, 27vw, 372px)" sirina="clamp(42px, 4.4vw, 62px)" />
             {korica('zurka', 'clamp(90px, 12vw, 170px)', 'hidden sm:block')}
           </div>
+        </section>
+
+        <section id="oblasti" className="scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24" aria-labelledby="oblasti-naslov">
+          <div className="sm:flex sm:items-baseline sm:justify-between sm:gap-10">
+            <h2 id="oblasti-naslov" style={{ fontSize: 'clamp(30px, 4.4vw, 46px)' }}>Iz kojih oblasti su pitanja</h2>
+            <Link href="/kviz" className="mt-2 sm:mt-0 inline-block text-[16px] font-bold underline underline-offset-4">Probaj nekoliko pitanja</Link>
+          </div>
+          <ul className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-x-6 sm:gap-x-10">
+            {OBLASTI.map(o => (
+              <li key={o.id} style={{ borderTop: '1px solid var(--line-jaka)' }}>
+                <Link href={`/kviz#${o.id}`} className="block py-4 hover:text-[var(--brand)]">
+                  <span className="naslov block text-[18px] sm:text-[21px] leading-tight">{o.ime}</span>
+                  <span className="block mt-1 text-[14px] tabular-nums" style={{ color: 'var(--ink-2)' }}>preko {o.broj}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <div id="igre" className="scroll-mt-24">{POLICE.slice(0, 2).map(p => <Polica key={p.id} polica={p} />)}</div>
@@ -125,20 +144,9 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24">
-          <h2 className="mb-6" style={{ fontSize: 'clamp(30px, 4vw, 44px)' }}>Česta pitanja</h2>
-          {faqSchema.mainEntity.map(p => (
-            <details key={p.name} className="pitanje" style={{ borderTop: '1px solid var(--line)' }}>
-              <summary className="py-5 flex items-center justify-between gap-6 text-[18px] font-bold">{p.name}
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
-              </summary>
-              <p className="pb-6 text-[16px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{p.acceptedAnswer.text}</p>
-            </details>
-          ))}
-        </section>
+        <CestaPitanja pitanja={PITANJA} />
       </main>
       <Footer />
-      <script id="ld-faq" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
     </div>
   )
 }

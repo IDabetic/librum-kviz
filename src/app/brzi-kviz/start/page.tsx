@@ -319,6 +319,7 @@ export default function BrziKvizStart() {
                     same route does client-side nav with no re-mount, so the
                     component would stay in gameOver=true forever. A real
                     anchor forces a full reload → fresh state, fresh pool. */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a href="/brzi-kviz/start" className="btn btn-primary btn-lg">Igraj ponovo</a>
                 <Link href="/ranglista" className="btn btn-secondary btn-lg">Rang lista</Link>
               </div>

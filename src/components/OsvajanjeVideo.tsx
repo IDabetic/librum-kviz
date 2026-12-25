@@ -18,7 +18,7 @@ const NATPISI: [number, string, string][] = [
   [29, 'Odbranila se', 'Ne pada svaka država iz prve. Sledeći potez donosi pojačanja.'],
   [32, 'Rivali na potezu', 'Botovi i prijatelji osvajaju, sklapaju saveze i izdaju.'],
   [48, 'Opet ti', 'Ratne karte, tajne misije i čuda sveta: 171 država čeka.'],
-  [56, 'Pitanje odlučuje', 'Više od 165.000 pitanja na srpskom, iz svih oblasti.'],
+  [56, 'Pitanje odlučuje', 'Preko 160.000 pitanja na srpskom, iz svih oblasti.'],
   [64, 'Osvoji svet znanjem', 'Besplatno za iPhone i Android.'],
 ]
 

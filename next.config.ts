@@ -19,13 +19,17 @@ const nextConfig: NextConfig = {
       // keep working.
       { source: '/leaderboard', destination: '/ranglista', permanent: true },
       { source: '/nagrade', destination: '/ranglista', permanent: true },
-      // Od 02.11.2026 igre žive samo u aplikaciji; stare adrese vode na landing.
-      // Privremeno (307), da se adrese mogu vratiti ako neka igra opet dobije veb stranu.
-      ...['/igre', '/osvajanje', '/pro-kviz', '/book-kviz', '/kafanski-kviz', '/brzi-kviz', '/vesanje', '/igraj-zajedno', '/kvizovi', '/igraj']
-        .flatMap(putanja => [
-          { source: putanja, destination: '/', permanent: false },
-          { source: `${putanja}/:ostalo*`, destination: '/', permanent: false },
-        ]),
+      // Igre žive samo u aplikaciji; stare adrese vode na stranu svoje vrste.
+      // Trajno (308), da poseta i rang starih adresa pređu na nove strane.
+      ...Object.entries({
+        '/kviz': ['/kvizovi', '/pro-kviz', '/book-kviz', '/kafanski-kviz', '/brzi-kviz', '/osvajanje'],
+        '/igre-reci': ['/vesanje'],
+        '/drustvene-igre': ['/igraj-zajedno'],
+        '/igre': ['/igraj'],
+      }).flatMap(([destination, stare]) => stare.flatMap(source => [
+        { source, destination, permanent: true },
+        { source: `${source}/:ostalo*`, destination, permanent: true },
+      ])),
       { source: '/predlozi-pitanje', destination: '/dodaj-pitanja', permanent: false },
     ]
   },

@@ -1,12 +1,15 @@
 import type { MetadataRoute } from 'next'
+import { STRANE_IGARA } from '@/lib/strane-igara'
 
 const BASE = 'https://kviz.librum.club'
+/** Menja se kad se menja sadržaj; datum svakog zahteva pretraživači nauče da ignorišu. */
+const IZMENJENO = '2026-12-25'
 
-// Igre od 02.11.2026 žive samo u aplikaciji (adrese vode 307 na /), pa nisu u mapi sajta.
+// Same igre žive u aplikaciji, a stare adrese vode na stranu svoje vrste (next.config.ts).
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date()
   const pages: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
     { path: '/',                       priority: 1.0, changeFrequency: 'weekly'  },
+    ...STRANE_IGARA.map(s => ({ path: `/${s.slug}`, priority: 0.9, changeFrequency: 'weekly' as const })),
     { path: '/ranglista',            priority: 0.7, changeFrequency: 'daily'   },
     { path: '/dodaj-pitanja',          priority: 0.7, changeFrequency: 'weekly'  },
     { path: '/autori-pitanja',         priority: 0.5, changeFrequency: 'weekly'  },
@@ -17,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ]
   return pages.map(p => ({
     url: `${BASE}${p.path}`,
-    lastModified: now,
+    lastModified: IZMENJENO,
     changeFrequency: p.changeFrequency,
     priority: p.priority,
   }))

@@ -41,7 +41,7 @@ export function mejlAplikacija(nadimak: string | null, token: string): { html: s
     <li style="margin-bottom:8px;"><strong>Osvajanje sveta</strong>: strategija na mapi sa 171 državom, svaku bitku dobija tačan odgovor.</li>
     <li style="margin-bottom:8px;"><strong>Karijera</strong>: kreni od probnog rada u Korporaciji, zaposli se, otvori svoju firmu i podigni neboder.</li>
     <li style="margin-bottom:8px;">Duel, PRO kviz, Brzi kviz, Vešanje i Slikari, solo ili sa društvom.</li>
-    <li>Više od 165.000 pitanja na srpskom.</li>
+    <li>Preko 160.000 pitanja na srpskom.</li>
   </ul>
   <p style="font-size:16px;line-height:1.55;margin:0 0 20px;">Prijavi se istim nalogom kao na sajtu: rezultati i rang lista te čekaju.</p>
   <p style="margin:0 0 20px;">${dugme(APP_STORE, 'Preuzmi na', 'App Store')}${dugme(GOOGLE_PLAY, 'Nabavi na', 'Google Play')}</p>
@@ -61,7 +61,7 @@ Librum igre od danas imaš u džepu: aplikacija je izašla za iPhone i Android, 
 - Osvajanje sveta: strategija na mapi sa 171 državom, svaku bitku dobija tačan odgovor.
 - Karijera: kreni od probnog rada u Korporaciji, zaposli se, otvori svoju firmu i podigni neboder.
 - Duel, PRO kviz, Brzi kviz, Vešanje i Slikari, solo ili sa društvom.
-- Više od 165.000 pitanja na srpskom.
+- Preko 160.000 pitanja na srpskom.
 
 Prijavi se istim nalogom kao na sajtu: rezultati i rang lista te čekaju.
 
