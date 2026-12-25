@@ -1,89 +1,24 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Header from '@/components/Header'
-import Footer from '@/components/Footer'
-import { IconHome, IconStar, IconSwords, IconHint, IconTime } from '@/components/icons'
+import { Strana } from '@/components/Strana'
 
 export const metadata: Metadata = {
-  title: 'Stranica ne postoji',
-  description: 'Tražena stranica ne postoji ili je premeštena. Vrati se na Igre i odaberi kviz.',
+  title: 'Strana ne postoji',
+  description: 'Tražena strana ne postoji ili je premeštena.',
   robots: { index: false, follow: false },
 }
 
-// Global 404 — rendered for every route that doesn't match anything,
-// and whenever a page calls `notFound()` (e.g. profile by id, user
-// detail in admin, etc.). Visually consistent with the rest of the
-// site so anonymous visitors land on something friendly instead of
-// the default black Next.js error screen.
+const VEZE = [['/#igre', 'Sve igre'], ['/ranglista', 'Rang lista'], ['/autori-pitanja', 'Autori pitanja'], ['/dodaj-pitanja', 'Dodaj pitanja']] as const
+
+/** Strana za svaku adresu koje nema i za svaki notFound(). */
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
-      <Header />
-
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 py-14 sm:py-20">
-        {/* ── Hero ──────────────────────────────────────────────── */}
-        <section className="relative text-center mb-10 overflow-hidden">
-          {/* Soft ambient blobs — matches the landing-page aesthetic. */}
-          <div className="absolute inset-0 -z-10 pointer-events-none">
-            <div className="absolute top-0 -right-32 w-[360px] h-[360px] rounded-full opacity-40"
-              style={{ background: 'radial-gradient(circle, var(--ok-50) 0%, transparent 70%)' }} />
-            <div className="absolute -bottom-20 -left-24 w-[320px] h-[320px] rounded-full opacity-40"
-              style={{ background: 'radial-gradient(circle, var(--warn-50) 0%, transparent 70%)' }} />
-          </div>
-
-          <p className="text-[13px] font-bold uppercase tracking-widest mb-3" style={{ color: 'var(--ok)' }}>
-            404
-          </p>
-          <h1 className="font-black tracking-tight leading-[1.05] mb-5"
-            style={{ color: 'var(--ink)', fontSize: 'clamp(40px, 8vw, 80px)' }}>
-            Stranica ne postoji
-          </h1>
-          <p className="text-[15px] sm:text-[17px] max-w-md mx-auto mb-8 leading-relaxed"
-            style={{ color: 'var(--ink)', opacity: 0.65 }}>
-            Možda si link kucao ručno, ili je sadržaj premešten. Igre su u aplikaciji,
-            a rang lista i pitanja ostaju ovde.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <Link href="/#igre" className="btn btn-primary btn-lg w-full sm:w-auto sm:min-w-[200px]">
-              ← Sve igre
-            </Link>
-            <Link href="/" className="btn btn-secondary btn-lg w-full sm:w-auto sm:min-w-[200px]">
-              Početna
-            </Link>
-          </div>
-        </section>
-
-        {/* ── Quick game shortcuts ─────────────────────────────── */}
-        <section>
-          <p className="text-[12px] font-bold uppercase tracking-widest text-center mb-4" style={{ color: 'var(--ink-2)' }}>
-            Ili idi pravo na
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {[
-              { href: '/#osvajanje',     label: 'Osvajač',       Icon: IconSwords, bg: 'var(--ok-50)', fg: 'var(--ok-t)' },
-              { href: '/#karijerista',   label: 'Karijerista',   Icon: IconStar,   bg: 'var(--brand-50)', fg: 'var(--brand)' },
-              { href: '/ranglista',      label: 'Rang lista',    Icon: IconTime,   bg: 'var(--warn-50)', fg: 'var(--warn-t)' },
-              { href: '/dodaj-pitanja',  label: 'Dodaj pitanja', Icon: IconHint,   bg: 'var(--plava-50)', fg: 'var(--plava)' },
-              { href: '/nagrade',        label: 'Nagrade',       Icon: IconHome,   bg: 'var(--roze-50)', fg: 'var(--bad-t)' },
-            ].map(g => (
-              <Link
-                key={g.href}
-                href={g.href}
-                className="card-soft p-4 sm:p-5 flex items-center gap-3 transition-transform hover:-translate-y-0.5">
-                <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: g.bg }}>
-                  <g.Icon size={18} strokeWidth={2.2} />
-                </div>
-                <span className="font-bold text-[14px] tracking-tight" style={{ color: g.fg }}>
-                  {g.label}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+    <Strana boja="ljubicasta" naslov="Ova knjiga nije na polici" korice={['uljez', 'puzzle', 'laznoznacenje']}
+      uvod="Strana ne postoji ili je premeštena."
+      dodatak={<Link href="/" className="btn btn-lg" style={{ background: '#FFFFFF', color: '#14152B' }}>Početna strana</Link>}>
+      <ul>
+        {VEZE.map(([href, ime]) => <li key={href} style={{ borderTop: '1px solid var(--line)' }}><Link href={href} className="naslov block py-5 text-[26px] sm:text-[34px] hover:underline underline-offset-8 decoration-4">{ime}</Link></li>)}
+      </ul>
+    </Strana>
   )
 }

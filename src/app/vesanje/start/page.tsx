@@ -520,7 +520,7 @@ function EndCard({ status, wordRow, wrongs, score, isCustom, onPlayAgainSameCat 
         {isWon ? 'Bravo!' : 'Kraj igre'}
       </h2>
       <p className="text-[13px] mb-2" style={{ color: isWon ? '#0A4C35' : '#C42B4F' }}>
-        {isWon ? 'Pogodio/la si reč:' : 'Tačna reč je bila:'}
+        {isWon ? 'Reč je pogođena:' : 'Tačna reč je bila:'}
       </p>
       <p className="font-black tracking-widest mb-4 uppercase" style={{ color: 'var(--ink)', fontSize: 'clamp(22px, 4vw, 32px)' }}>
         {wordRow.word}
@@ -551,7 +551,7 @@ function EndCard({ status, wordRow, wrongs, score, isCustom, onPlayAgainSameCat 
         gameLabel="Vešanju"
         score={score}
         extra={isWon
-          ? `Pogodio/la sam reč „${wordRow.word.toUpperCase()}” iz kategorije ${wordRow.category}.`
+          ? `Moja pogođena reč: „${wordRow.word.toUpperCase()}” iz kategorije ${wordRow.category}.`
           : `Reč je bila „${wordRow.word.toUpperCase()}” iz kategorije ${wordRow.category}.`}
         accent={isWon ? 'green' : 'red'}
         className="w-full"

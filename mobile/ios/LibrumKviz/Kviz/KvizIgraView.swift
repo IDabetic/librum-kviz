@@ -6,106 +6,85 @@ import SwiftUI
 /// Stanja: zaključano (nivo), nije moglo da počne, pokreće se.
 struct KvizDetaljiView: View {
     @Environment(Napredak.self) private var napredak
+    @Environment(\.dismiss) private var zatvori
     let stavka: KvizStavka
 
     enum Start: Equatable { case miruje, pokrece, greska(String) }
     @State private var start: Start = .miruje
     @State private var pitanja: [Pitanje] = []
     @State private var igra = false
-    @State private var omiljen = false
 
     private var zakljucano: Bool { napredak.nivo < stavka.nivo }
 
     var body: some View {
-        VStack(spacing: 14) {
-            GornjaTraka {
-                HStack(spacing: 8) {
-                    KrugDugme(ikonica: omiljen ? "heart.fill" : "heart", opis: "Omiljeno") { omiljen.toggle() }
-                    ShareLink(item: URL(string: "https://kviz.librum.club")!, message: Text("Igraj „\(stavka.naslov)” u Librum kvizu")) {
-                        Image(systemName: "square.and.arrow.up").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.mastilo)
-                            .frame(width: 44, height: 44).background(Color.kartica, in: Circle()).overlay(Circle().stroke(Color.kremTamnija, lineWidth: 1.5))
-                    }
-                    .accessibilityLabel("Podeli")
-                }
-            }
+        GeometryReader { g in
             ScrollView {
-                VStack(spacing: 14) {
-                    naslovna
-                    HStack(spacing: 10) {
-                        Plocica(ikonica: "list.number", vrednost: "\(stavka.brojPitanja)", naziv: "Pitanja")
-                        Plocica(ikonica: "clock", vrednost: "\(stavka.brojPitanja * stavka.sekundi / 60) min", naziv: "Trajanje")
-                        Plocica(ikonica: "bolt", vrednost: stavka.tezina, naziv: "Težina")
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Kako se igra").font(.tekst(15, .bold))
-                        ForEach(stavka.pravila, id: \.self) { t in
-                            Label(t, systemImage: "checkmark.circle").font(.tekst(14)).foregroundStyle(Color.mastilo)
+                VStack(alignment: .leading, spacing: 0) {
+                    ScenaTeme(id: stavka.id, ziva: !igra).frame(width: g.size.width, height: g.size.width * 1.5)
+                        .frame(height: min(g.size.width * 1.1, 470) + g.safeAreaInsets.top, alignment: .bottom).clipped()
+                    VStack(alignment: .leading, spacing: 20) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(stavka.naslov).font(.naslov(50)).tracking(-2.4).lineLimit(2).minimumScaleFactor(0.6)
+                            Text(stavka.opis).font(.tekst(18, .medium)).fixedSize(horizontal: false, vertical: true)
+                        }
+                        rekord
+                        if case .greska(let poruka) = start {
+                            Label(poruka, systemImage: "exclamationmark.triangle.fill").font(.tekst(16, .bold)).foregroundStyle(Color.zuta).fixedSize(horizontal: false, vertical: true)
+                        }
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Kako se igra").font(.naslov(24)).tracking(-0.7)
+                            ForEach(stavka.pravila, id: \.self) { Text($0).font(.tekst(16)).fixedSize(horizontal: false, vertical: true) }
                         }
                     }
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).mirna()
-                    if zakljucano {
-                        obavestenje("lock.fill", "Otključava se na nivou \(stavka.nivo)",
-                                    "Ti si na nivou \(napredak.nivo). Još \(napredak.xpUNivou.treba - napredak.xpUNivou.imam) XP do sledećeg.", .udubljeno)
-                    } else if let naj = napredak.s.najbolje[stavka.id] {
-                        obavestenje("trophy", "Tvoj najbolji: \(naj)/10", naj == 10 ? "Savršeno. Možeš li opet?" : "Nadmaši ga; 10/10 donosi bedž.", .zuta)
-                    }
-                    if case .greska(let poruka) = start {
-                        obavestenje("exclamationmark.triangle", "Kviz nije mogao da počne", poruka, .crvenaSvetla)
-                    }
-                }
-                .padding(.bottom, 8)
-            }
-            Button { Task { await pokreni() } } label: {
-                if start == .pokrece {
-                    HStack(spacing: 10) { ProgressView().tint(Color.naMastilu); Text("Pokrećem…") }
-                } else {
-                    Text(zakljucano ? "Zaključano" : start == .miruje ? "Igraj kviz" : "Pokušaj ponovo")
+                    .padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 24)
                 }
             }
-            .buttonStyle(.primarno)
-            .disabled(zakljucano || start == .pokrece)
+            .ignoresSafeArea(edges: .top)
         }
-        .padding(.horizontal, 16).padding(.bottom, 12)
-        .background(Papir())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button { Task { await pokreni() } } label: {
+                if start == .pokrece { HStack(spacing: 10) { ProgressView().tint(Color.tinta); Text("Pokrećem…") } } else {
+                    Text(zakljucano ? "Otključava se na nivou \(stavka.nivo)" : start == .miruje ? "Igraj" : "Pokušaj ponovo")
+                }
+            }
+            .buttonStyle(.zuto).disabled(zakljucano || start == .pokrece)
+            .padding(.horizontal, 18).padding(.vertical, 10).background(Color(hex: ScenaTeme.tamna(stavka.id)).ignoresSafeArea())
+        }
+        .foregroundStyle(.white).environment(\.colorScheme, .dark)
+        .background(Color(hex: ScenaTeme.tamna(stavka.id)).ignoresSafeArea())
+        .overlay(alignment: .top) {
+            HStack {
+                KrugDugme(ikonica: "chevron.left", opis: "Nazad") { zatvori() }.background(.white, in: Circle())
+                Spacer()
+                ShareLink(item: URL(string: "https://kviz.librum.club")!, message: Text("Igraj „\(stavka.naslov)” u Librum igrama")) {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.tinta).frame(width: 44, height: 44).background(.white, in: Circle())
+                }
+                .accessibilityLabel("Podeli")
+            }
+            .environment(\.colorScheme, .light).padding(.horizontal, 12)
+        }
+        .statusBarHidden()
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
         .fullScreenCover(isPresented: $igra) { KvizIgraView(stavka: stavka, pitanja: pitanja) }
     }
 
-    private var naslovna: some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(hex: stavka.boja))
-            Circle().fill(.white.opacity(0.22)).frame(width: 220).offset(x: 150, y: 70)
-            MaskotaSlika(maskota: stavka.maskota, velicina: 150).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).padding(12)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(stavka.naslov).font(.naslov(30)).foregroundStyle(Color.tinta).lineLimit(2).minimumScaleFactor(0.7)
-                Label(stavka.kategorija, systemImage: stavka.ikonica).font(.tekst(13, .bold)).foregroundStyle(Color.tinta.opacity(0.7))
+    /// Deset hrbata za deset pitanja: pun je svaki iz tvog najboljeg rezultata.
+    private var rekord: some View {
+        let naj = napredak.s.najbolje[stavka.id]
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .bottom, spacing: 4) {
+                ForEach(0..<10, id: \.self) { i in
+                    let puna = i < (naj ?? 0)
+                    UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4).fill(puna ? Color.zuta : .white.opacity(0.16)).frame(height: [52, 44, 58, 48, 54, 42, 56, 46, 60, 50][i])
+                        .overlay(alignment: .top) { VStack(spacing: 3) { Color.tinta.opacity(puna ? 0.5 : 0.25).frame(height: 1.5); Color.tinta.opacity(puna ? 0.5 : 0.25).frame(height: 1.5) }.padding(.top, 8) }
+                }
             }
-            .padding(14)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.tinta, lineWidth: 2.5))
-            .rotationEffect(.degrees(-3)).padding(18).frame(maxWidth: 240, alignment: .leading)
-            Text(stavka.opis).font(.tekst(14, .semibold)).foregroundStyle(stavka.tekstBoja)
-                .frame(maxWidth: 190, alignment: .leading).frame(maxHeight: .infinity, alignment: .bottomLeading).padding(18)
+            .overlay(alignment: .bottom) { Color.black.opacity(0.35).frame(height: 5).offset(y: 5) }
+            .accessibilityHidden(true)
+            Text((naj.map { $0 == 10 ? "Savršeno, svih 10. " : "Tvoj rekord je \($0) od 10. " } ?? (zakljucano ? "Ti si na nivou \(napredak.nivo), fali još \(napredak.xpUNivou.treba - napredak.xpUNivou.imam) XP do sledećeg. " : "Ova tema te još čeka. ")) + "\(stavka.brojPitanja) pitanja, oko \(stavka.brojPitanja * stavka.sekundi / 60) minuta, \(stavka.tezina.lowercased()).")
+                .font(.tekst(16, .semibold)).padding(.top, 6).fixedSize(horizontal: false, vertical: true)
         }
-        .frame(height: 290)
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Color.mastilo, lineWidth: 2.5))
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.senka).offset(y: 5))
-    }
-
-    private func obavestenje(_ ikonica: String, _ naslov: String, _ tekst: String, _ boja: Color) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: ikonica).font(.system(size: 18, weight: .bold)).frame(width: 40, height: 40)
-                .background(Color.kartica, in: Circle()).overlay(Circle().stroke(Color.mastilo, lineWidth: 2))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(naslov).font(.tekst(15, .bold))
-                Text(tekst).font(.tekst(13)).opacity(0.75)
-            }
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(boja == .zuta ? Color.tinta : Color.mastilo)
-        .padding(12).pop(boja, radijus: 18)
-        .accessibilityElement(children: .combine)
     }
 
     private func pokreni() async {
@@ -203,7 +182,7 @@ struct KvizIgraView: View {
 
     private func zavrsi() {
         prethodniNajbolji = napredak.s.najbolje[stavka.id]
-        let kat = stavka.kategorija == "Knjige" ? "Knjige · \(stavka.naslov)" : stavka.kategorija
+        let kat = stavka.kategorija == "Knjige" ? "Knjige, \(stavka.naslov)" : stavka.kategorija
         let mereni = kviz.zapisi.filter { !$0.preskoceno }
         let rezultat = zavrsiPartiju(napredak, sesija, igra: stavka.id == "dnevni" ? "dnevni" : stavka.id.hasPrefix("slikari") ? "slikari" : "tema", kviz: stavka.id, poeni: kviz.poeni,
                                      tacnih: kviz.tacnih, netacnih: kviz.netacnih, kategorija: kat, brzih: kviz.brzih,
@@ -231,40 +210,34 @@ struct SpremiSeView: View {
     @State private var broj = 3
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Button { zatvori() } label: {
-                    Image(systemName: "xmark").font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
-                        .frame(width: 44, height: 44).overlay(Circle().stroke(.white.opacity(0.6), lineWidth: 2))
-                }
-                .accessibilityLabel("Zatvori")
+                KrugDugme(ikonica: "xmark", opis: "Zatvori") { zatvori() }.environment(\.colorScheme, .dark)
                 Spacer()
-                Text(stavka.naslov).font(.tekst(14, .bold)).foregroundStyle(.white)
+                Text(stavka.naslov).font(.tekst(17, .semibold))
                 Spacer()
                 Color.clear.frame(width: 44, height: 44)
             }
             Spacer()
-            ZStack {
-                Circle().fill(Color.white).frame(width: 220, height: 220).overlay(Circle().stroke(Color.tinta, lineWidth: 4))
-                    .background(Circle().fill(Color.tinta).offset(y: 7))
-                if spremno {
-                    Text(broj > 0 ? "\(broj)" : "Kreni!").font(.naslov(broj > 0 ? 120 : 52)).foregroundStyle(Color.tinta)
-                        .contentTransition(.numericText(countsDown: true))
-                } else {
-                    VStack(spacing: 10) { ProgressView().tint(Color.tinta).scaleEffect(1.4); Text("Povezujem…").font(.tekst(15, .bold)).foregroundStyle(Color.tinta) }
-                }
-            }
-            .accessibilityElement(children: .combine)
-            Text(broj > 0 ? "Spremi se!" : "Idemo!").font(.naslov(40)).foregroundStyle(.white)
-            Text("\(stavka.brojPitanja) pitanja · \(stavka.sekundi) sekundi po pitanju").font(.tekst(15, .semibold)).foregroundStyle(.white.opacity(0.9))
-            Label("Brži odgovor = više poena", systemImage: "bolt").font(.tekst(13, .bold)).foregroundStyle(.white)
-                .padding(.horizontal, 14).padding(.vertical, 8).background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+            ScenaTeme(id: stavka.id, ziva: true).frame(width: 190, height: 285).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).shadow(color: .black.opacity(0.3), radius: 14, y: 8).rotationEffect(.degrees(-3))
             Spacer()
-            MaskotaSlika(maskota: stavka.maskota, velicina: 150)
+            if spremno {
+                Text(broj > 0 ? "\(broj)" : "Kreni!").font(.system(size: broj > 0 ? 170 : 84, weight: .heavy)).tracking(-4)
+                    .lineLimit(1).minimumScaleFactor(0.4).frame(height: 170, alignment: .leading)
+                    .contentTransition(.numericText(countsDown: true))
+            } else {
+                ProgressView().tint(.white).scaleEffect(1.8).frame(maxWidth: .infinity).accessibilityLabel("Povezujem")
+            }
+            Text("Spremi se").font(.naslov(34)).tracking(-1)
+            Text("\(stavka.brojPitanja) pitanja, \(stavka.sekundi) sekundi za svako. Brži odgovor vredi više.")
+                .font(.tekst(18)).padding(.top, 6).padding(.bottom, 26)
         }
+        .foregroundStyle(.white)
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.teal.ignoresSafeArea())
+        // Isti pad boje kao na pitanju: uči te kako se čita vreme pre nego što krene.
+        .statusBarHidden()
+        .background { NivoVremena(boja: stavka.bojaIgre, proslo: Double(3 - broj) / 3 * 0.75).animation(.easeInOut(duration: 0.7), value: broj) }
         .sensoryFeedback(.impact(weight: .medium), trigger: broj)
         .task(id: spremno) {
             guard spremno else { return }
@@ -320,12 +293,12 @@ struct KvizPitanjaView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     kartica.animation(.spring(duration: 0.45, bounce: 0.2), value: redni)
-                    if let nagovestaj, !otkriveno { MaskotaKaze(maskota: Maskota(rawValue: napredak.s.maskota) ?? .mimi, tekst: nagovestaj) }
+                    if let nagovestaj, !otkriveno { Label(nagovestaj, systemImage: "lightbulb").font(.tekst(15, .semibold)).foregroundStyle(.white) }
                     if kviz.niz >= 2 && !otkriveno {
-                        Label("\(kviz.niz) zaredom · čuvaj niz!", systemImage: "flame").font(.tekst(13, .bold)).frame(maxWidth: .infinity)
+                        Label("\(kviz.niz) zaredom, čuvaj niz!", systemImage: "flame.fill").font(.tekst(15, .bold)).foregroundStyle(Color.zuta)
                     }
                 }
-                .padding(.bottom, 12)
+                .padding(.horizontal, 16).padding(.bottom, 12)
             }
             .scrollBounceBehavior(.basedOnSize)
             // Posle odgovora tačan odgovor mora da se vidi (i kad je četvrti, ispod slike).
@@ -336,11 +309,12 @@ struct KvizPitanjaView: View {
             }
             // Pomoć je prikovana dole, da je duga slika ili dugo pitanje nikad ne gurnu van ekrana.
             // Posle odgovora na istom mestu stoji uska traka ishoda: kartica sa obojenim tačnim odgovorom ostaje cela vidljiva.
-            if otkriveno { trakaIshoda.transition(.move(edge: .bottom).combined(with: .opacity)) } else { pomoci.padding(.bottom, 6) }
+            if otkriveno { trakaIshoda.transition(.move(edge: .bottom).combined(with: .opacity)) } else { pomoci.padding(.horizontal, 16).padding(.bottom, 6) }
         }
-        .padding(.horizontal, 16)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visina = $0 }
-        .background(Papir())
+        .environment(\.colorScheme, .dark)
+        .statusBarHidden()
+        .background { NivoVremena(boja: stavka.bojaIgre, proslo: 1 - ostalo / ukupnoVreme).animation(.linear(duration: 0.1), value: ostalo) }
         .overlay {
             // Vreme teče i dok je dijalog otvoren: pauze nema ni u jednom kvizu (vlasnik 03.11, da se ne vara).
             if prekid {
@@ -364,66 +338,58 @@ struct KvizPitanjaView: View {
 
     /// Uska traka: zatvaranje, napredak i poeni, da pitanje i slika dobiju što više mesta.
     private var gornja: some View {
-        HStack(spacing: 10) {
-            Button { prekid = true } label: {
-                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.mastilo)
-                    .frame(width: 32, height: 32).background(Color.kartica, in: Circle()).overlay(Circle().stroke(Color.kremTamnija, lineWidth: 1.5))
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
+        HStack(spacing: 14) {
+            KrugDugme(ikonica: "xmark", opis: "Prekini kviz") { prekid = true }
+            // Napredak je niz malih hrbata: rešeni su puni, a boja kaže da li su tačni.
+            HStack(alignment: .bottom, spacing: 3) {
+                ForEach(prikazi.indices, id: \.self) { i in
+                    let zapis = i < kviz.zapisi.count ? kviz.zapisi[i] : nil
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(zapis.map { $0.tacno ? Color.white : Color.black.opacity(0.35) } ?? .white.opacity(i == redni ? 0.6 : 0.25))
+                        .frame(maxWidth: 12).frame(height: i == redni ? 22 : [15, 18, 13, 17, 14][i % 5])
+                }
             }
-            .accessibilityLabel("Prekini kviz")
-            Text("\(redni + 1)/\(prikazi.count)").font(.tekst(12, .bold)).monospacedDigit().foregroundStyle(Color.sivaTekst)
-                .accessibilityLabel("Pitanje \(redni + 1) od \(prikazi.count)")
-            GeometryReader { g in
-                RoundedRectangle(cornerRadius: 3).fill(Color.kartica).overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.mastilo, lineWidth: 1))
-                    .overlay(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 3).fill(Color.teal).frame(width: g.size.width * Double(redni + (otkriveno ? 1 : 0)) / Double(prikazi.count))
-                    }
-            }
-            .frame(height: 6)
-            Text(kviz.poeni.formatted(.number.locale(.srpski))).font(.tekst(13, .bold)).monospacedDigit().foregroundStyle(Color.naMastilu)
-                .padding(.horizontal, 10).frame(height: 28).background(Color.mastilo, in: RoundedRectangle(cornerRadius: 10))
-                .contentTransition(.numericText()).accessibilityLabel("\(kviz.poeni) poena")
+            .frame(height: 24, alignment: .bottom)
+            .animation(.spring(duration: 0.3), value: kviz.zapisi.count)
+            .accessibilityElement(children: .ignore).accessibilityLabel("Pitanje \(redni + 1) od \(prikazi.count)")
+            Spacer()
+            Label(kviz.poeni.formatted(.number.locale(.srpski)), systemImage: "star.fill").labelStyle(TesnaOznaka()).font(.tekst(18, .bold)).monospacedDigit()
+                .foregroundStyle(.white).contentTransition(.numericText()).accessibilityLabel("\(kviz.poeni) \(Jezik.poena(kviz.poeni))")
         }
+        .padding(.leading, 6).padding(.trailing, 18)
     }
 
     private var kartica: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label(p.zanr ?? (stavka.kategorija == "Teme" ? stavka.naslov : stavka.kategorija), systemImage: stavka.ikonica).font(.tekst(12, .bold)).foregroundStyle(Color.tinta)
-                    .padding(.horizontal, 10).padding(.vertical, 5).overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.tinta, lineWidth: 1.5))
+            HStack(alignment: .top) {
+                Oznaka(tekst: "Pitanje \(redni + 1), \((p.zanr ?? (stavka.kategorija == "Teme" ? stavka.naslov : stavka.kategorija)).lowercased())", boja: .white)
+                    .padding(.top, 8)
                 Spacer()
                 PrijaviPitanjeDugme(prikaz: p)
-                Label(String(format: "0:%02d", Int(ostalo.rounded(.up))), systemImage: "timer").font(.tekst(13, .bold)).monospacedDigit()
-                    .foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(zuri ? Color.crvena : Color.tinta, in: RoundedRectangle(cornerRadius: 9))
+                Text("\(Int(ostalo.rounded(.up)))").font(.naslov(48)).tracking(-2).monospacedDigit().lineLimit(1)
+                    .foregroundStyle(zuri ? Color.zuta : .white)
+                    .scaleEffect(zuri && !manjeKretanja ? 1 + 0.12 * ostalo.truncatingRemainder(dividingBy: 1) : 1)
                     .accessibilityLabel("\(Int(ostalo)) sekundi")
             }
-            GeometryReader { g in
-                RoundedRectangle(cornerRadius: 3).fill(.white.opacity(0.6))
-                    .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 3).fill(zuri ? Color.crvena : Color.tinta).frame(width: g.size.width * ostalo / ukupnoVreme) }
-            }
-            .frame(height: 6)
             if let url = p.slika { slika(url) }
             // Vlasnik 03.11: pitanje i odgovori se pojavljuju zajedno sa slikom, ne sekund pre nje (sat ionako čeka sliku).
             Group {
-            Text(p.tekst).font(.naslov(p.slika == nil ? 22 : 19)).foregroundStyle(Color.tinta).fixedSize(horizontal: false, vertical: true)
+            Text(p.tekst).font(.naslov(p.slika == nil ? (p.tekst.count > 90 ? 23 : 29) : 21)).tracking(-0.7).foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true).padding(.bottom, p.slika == nil ? 14 : 2)
             if !sklonjeni.isEmpty && !otkriveno {
-                Label("Sklonjeno \(sklonjeni.count) netačna", systemImage: "circle.lefthalf.filled").font(.tekst(13, .bold)).foregroundStyle(Color.tinta)
+                Label("Sklonjeno \(sklonjeni.count) netačna", systemImage: "circle.lefthalf.filled").font(.tekst(15, .bold)).foregroundStyle(.white)
             }
             ForEach(p.opcije.indices, id: \.self) { i in
                 OdgovorDugme(slovo: ["A", "B", "C", "D"][i], tekst: p.opcije[i], stanje: stanje(i)) { odgovori(i) }
                     .disabled(otkriveno || sklonjeni.contains(i))
                     .opacity(sklonjeni.contains(i) && !otkriveno ? 0.25 : 1)
+                    .padding(.trailing, -16)
                     .id("odgovor-\(i)")
             }
             }
             .opacity(p.slika == nil || slikaSpremna ? 1 : 0)
             .animation(.easeOut(duration: 0.2), value: slikaSpremna)
         }
-        .padding(16)
-        .pop(.zuta)
-        .scaleEffect(zuri ? 1.01 : 1)
-        .animation(zuri ? .easeInOut(duration: 0.4).repeatForever() : .default, value: zuri)
         // Svako pitanje je nova karta: okrene se oko uspravne ose, a odgovori uleću redom (OdgovorDugme).
         .id(redni)
         .transition(.asymmetric(insertion: .modifier(active: Okret(ugao: manjeKretanja ? 0 : 75), identity: Okret(ugao: 0)), removal: .opacity))
@@ -434,7 +400,6 @@ struct KvizPitanjaView: View {
         SlikaPitanja(url: url, najvisa: otkriveno ? Self.slikaPosleOdgovora : max(120, min(Self.najvecaVisinaSlike, visina * 0.26))) { slikaSpremna = true }
         .frame(maxWidth: .infinity, minHeight: otkriveno ? Self.slikaPosleOdgovora : 120)
         .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.tinta, lineWidth: 2))
         .overlay(alignment: .bottomTrailing) {
             Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
                 .frame(width: 28, height: 28).background(Color.black.opacity(0.45), in: Circle()).padding(8).accessibilityHidden(true)
@@ -473,30 +438,28 @@ struct KvizPitanjaView: View {
     /// Ishod u jednom redu ispod kartice (ne preko nje): naslov, tačan odgovor i „Dalje”; tačan je obojen i u kartici.
     private var trakaIshoda: some View {
         let tacno = izabran == p.tacan
-        let boja: Color = tacno ? .teal : isteklo ? .narandzasta : .crvena
-        let tekstBoja: Color = isteklo && !tacno ? .tinta : .white
         let detalji = tacno
-            ? ["+\(poslednji.ukupno) poena", kviz.niz >= 2 ? "\(kviz.niz) zaredom" : nil].compactMap { $0 }.joined(separator: " · ")
+            ? ["+\(poslednji.ukupno) \(Jezik.poena(poslednji.ukupno))", kviz.niz >= 2 ? "\(kviz.niz) zaredom" : nil].compactMap { $0 }.joined(separator: ", ")
             : "Tačno: \(p.opcije[p.tacan])"
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(tacno ? ["Bravo!", "Pogodak!", "Tako je!"][redni % 3] : isteklo ? "Isteklo vreme" : "Promašaj")
-                    .font(.naslov(20)).lineLimit(1)
-                Text(detalji).font(.tekst(13, .bold)).lineLimit(2).minimumScaleFactor(0.8)
-                if let opis = p.opis { Text(opis).font(.tekst(11)).opacity(0.85).lineLimit(1) }
-                if !mreza.povezan { Label("Nema veze, rezultat čuvamo", systemImage: "wifi.slash").font(.tekst(11, .semibold)) }
+                    .font(.naslov(24)).tracking(-0.7).lineLimit(1)
+                Text(detalji).font(.tekst(15, .semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                if let opis = p.opis { Text(opis).font(.tekst(13)).foregroundStyle(Color.sivaTekst).lineLimit(2) }
+                if !mreza.povezan { Label("Nema veze, rezultat čuvamo", systemImage: "wifi.slash").font(.tekst(13, .semibold)) }
             }
-            .foregroundStyle(tekstBoja)
+            .foregroundStyle(Color.mastilo)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { sledece() } label: {
-                Text(redni + 1 < prikazi.count ? "Dalje" : "Rezultat").font(.tekst(15, .bold)).foregroundStyle(Color.naMastilu)
-                    .padding(.horizontal, 18).frame(height: 48).background(Color.mastilo, in: RoundedRectangle(cornerRadius: 14))
+                Text(redni + 1 < prikazi.count ? "Dalje" : "Rezultat").font(.tekst(17, .bold)).foregroundStyle(Color.naMastilu)
+                    .padding(.horizontal, 22).frame(height: 56).background(Color.mastilo, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
             }
             .accessibilityLabel(redni + 1 < prikazi.count ? "Sledeće pitanje" : "Vidi rezultat")
         }
-        .padding(12)
-        .pop(boja, radijus: 18)
-        .padding(.bottom, 6)
+        .padding(.horizontal, 18).padding(.vertical, 14)
+        .background { UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous).fill(Color.white).ignoresSafeArea(edges: .bottom) }
+        .environment(\.colorScheme, .light)
         .accessibilityElement(children: .contain)
     }
 
@@ -543,38 +506,43 @@ struct KvizRezultatiView: View {
     @State private var bedz: Bedz?
 
     private var ukupno: Int { kviz.zapisi.count }
-    private var zvezdice: Int { KlasicniKviz.zvezdice(tacnih: kviz.tacnih, od: ukupno) }
     private var savrseno: Bool { ukupno > 0 && kviz.tacnih == ukupno }
     private var slabo: Bool { Double(kviz.tacnih) / Double(max(1, ukupno)) < 0.4 }
 
     var body: some View {
-        VStack(spacing: 14) {
-            HStack {
-                KrugDugme(ikonica: "xmark", opis: "Zatvori", radnja: zatvori)
-                Spacer()
+        VStack(spacing: 0) {
+            RezultatGlava(igra: stavka.naslov, boja: boja, veliko: "\(kviz.tacnih)", uz: "od \(ukupno)", tacno: kviz.zapisi.map(\.tacno), zatvori: zatvori) {
                 PodeliRezultat(igra: stavka.naslov, naslov: savrseno ? "Savršeno!" : "Moj rezultat", veliko: "\(kviz.tacnih)/\(ukupno)",
-                               detalji: ["\(kviz.poeni) poena", "\(Int(Double(kviz.tacnih) / Double(max(1, ukupno)) * 100))% tačno"],
+                               detalji: ["\(kviz.poeni) \(Jezik.poena(kviz.poeni))", "\(Int(Double(kviz.tacnih) / Double(max(1, ukupno)) * 100))% tačno"],
                                ilustracija: stavka.ilustracija, boja: Color(hex: stavka.boja),
                                objava: (stavka.id == "dnevni" ? "dnevni" : stavka.id.hasPrefix("slikari") ? "slikari" : "tema", kviz.poeni))
+                    .environment(\.colorScheme, .dark)
             }
             ScrollView {
-                VStack(spacing: 14) {
-                    Naslov(tekst: savrseno ? "Savršeno!" : slabo ? "Biće bolje!" : "Kviz završen!", velicina: 32)
-                    glavna
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                        Plocica(ikonica: "star", vrednost: kviz.poeni.formatted(), naziv: "Poeni", boja: .narandzasta)
-                        Plocica(ikonica: "sparkles", vrednost: "+\(ishod?.xp ?? 0)", naziv: "XP", boja: .narandzasta)
-                        Plocica(ikonica: "checkmark.circle", vrednost: "\(Int(Double(kviz.tacnih) / Double(max(1, ukupno)) * 100))%", naziv: "Tačnost")
-                        Plocica(ikonica: "clock", vrednost: String(format: "%d:%02d", sekundi / 60, sekundi % 60), naziv: "Ukupno vreme", boja: .nebo)
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Naslov(tekst: KnjigeRezultata.recenica(tacnih: kviz.tacnih, od: ukupno), velicina: 26)
+                        if let naj = prethodniNajbolji {
+                            Text(naj >= kviz.tacnih ? "Tvoj rekord je \(naj) od 10." : "Novi lični rekord za ovaj kviz.").font(.tekst(16)).foregroundStyle(Color.sivaTekst)
+                        }
                     }
+                    BrojeviURedu(stavke: [("+\(kviz.poeni.formatted(.number.locale(.srpski)))", "poena"), ("+\(ishod?.xp ?? 0)", "XP"),
+                                          (String(format: "%d:%02d", sekundi / 60, sekundi % 60), "vreme")])
+                    zaPamcenje
                     statusCuvanja
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18).padding(.vertical, 20)
             }
-            Button("Pregled odgovora", action: pregled).buttonStyle(.primarno)
-            Button("Igraj ponovo", action: ponovo).buttonStyle(.sekundarno)
+            HStack(spacing: 10) {
+                Button("Igraj ponovo", action: ponovo).buttonStyle(.primarno)
+                Button(action: pregled) { Image(systemName: "list.bullet").font(.system(size: 20, weight: .bold)) }
+                    .buttonStyle(.sekundarno).frame(width: 64).accessibilityLabel("Pregled odgovora")
+            }
+            .padding(.horizontal, 18).padding(.bottom, 12)
         }
-        .padding(.horizontal, 16).padding(.bottom, 12)
         .background(Papir())
+        .overlay { if savrseno { Konfete().ignoresSafeArea() } }
         .overlay { if let bedz { BedzOtkljucanView(bedz: bedz) { withAnimation { self.bedz = nil } } } }
         .task {
             if let prvi = ishod?.noviBedzevi.first { try? await Task.sleep(for: .milliseconds(600)); withAnimation { bedz = prvi } }
@@ -583,28 +551,28 @@ struct KvizRezultatiView: View {
         .onAppear { Zvuk.pusti(savrseno ? .pobeda : .kraj, jacina: savrseno ? 0.55 : 0.45) }
     }
 
-    private var glavna: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                ForEach(0..<3, id: \.self) { i in
-                    Image(systemName: i < zvezdice ? "star.fill" : "star").font(.system(size: 26, weight: .bold))
-                        .foregroundStyle(i < zvezdice ? Color.tinta : Color.tinta.opacity(0.3))
+    private var boja: Color { savrseno || !slabo ? Color(hex: 0x1B7A5A) : .bordo }
+
+    /// Pale knjige: broj pitanja, pitanje i tačan odgovor.
+    @ViewBuilder private var zaPamcenje: some View {
+        let greske = kviz.zapisi.enumerated().filter { !$0.element.tacno }
+        if !greske.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Za pamćenje").font(.tekst(16, .bold)).foregroundStyle(Color.sivaTekst)
+                ForEach(greske, id: \.offset) { i, z in
+                    HStack(alignment: .top, spacing: 13) {
+                        Text("\(i + 1)").font(.naslov(17)).foregroundStyle(.white).frame(width: 36, height: 46)
+                            .background(Color.bordo, in: RoundedRectangle(cornerRadius: 5))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(z.prikaz.tekst).font(.tekst(16, .semibold)).foregroundStyle(Color.mastilo)
+                            Text(z.prikaz.opcije[z.prikaz.tacan] + (z.izabran.map { ", ne \(z.prikaz.opcije[$0])" } ?? "")).font(.tekst(15)).foregroundStyle(Color.sivaTekst)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
-            .accessibilityLabel("\(zvezdice) od 3 zvezdice")
-            Text("\(kviz.tacnih)/\(ukupno)").font(.naslov(72)).foregroundStyle(Color.tinta).monospacedDigit()
-            Text(savrseno ? "Svih \(ukupno), \(sesija.nadimak ?? "šampione")!" : slabo ? "Svaki šampion je jednom počeo." : "Odlično, \(sesija.nadimak ?? "drugar")!")
-                .font(.tekst(17, .bold)).foregroundStyle(Color.tinta)
-            if let naj = prethodniNajbolji {
-                Text(naj >= kviz.tacnih ? "Tvoj najbolji je \(naj)/10" : "Novi lični rekord za ovaj kviz").font(.tekst(13, .semibold)).foregroundStyle(Color.tinta.opacity(0.7))
-            }
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 22)
-        .background(alignment: .bottomLeading) { MaskotaSlika(maskota: .bloop, velicina: 70).offset(x: -6, y: 14) }
-        .background(alignment: .bottomTrailing) { MaskotaSlika(maskota: slabo ? .lumi : .zig, velicina: 60).offset(x: 6, y: 10) }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .pop(savrseno ? .teal : slabo ? .nebo : .zuta, radijus: 28)
-        .overlay { if savrseno { Konfete() } }
     }
 
     @ViewBuilder private var statusCuvanja: some View {
@@ -615,7 +583,7 @@ struct KvizRezultatiView: View {
             Label("Sačuvano na nalogu", systemImage: "checkmark.icloud").font(.tekst(13, .semibold)).foregroundStyle(Color.teal)
         case .lokalno:
             Label("Sačuvano na ovom telefonu. Prijavi se u Profilu da ide i na nalog.", systemImage: "iphone").font(.tekst(13, .semibold))
-                .foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
+                .foregroundStyle(Color.sivaTekst)
         case .greska(let poruka):
             VStack(spacing: 8) {
                 Label("Rezultat nije sačuvan na nalogu: \(poruka)", systemImage: "exclamationmark.icloud").font(.tekst(13, .semibold)).foregroundStyle(Color.crvena)
@@ -681,14 +649,14 @@ struct KvizPregledView: View {
         VStack(alignment: .leading, spacing: 10) {
             KrugDugme(ikonica: "chevron.left", opis: "Nazad", radnja: nazad)
             Naslov(tekst: "Pregled", velicina: 36)
-            Text("\(kviz.tacnih) od \(kviz.zapisi.count) tačno · tapni pitanje za detalje").font(.tekst(14)).foregroundStyle(Color.sivaTekst)
-            PodvuceniIzbor(izbor: $filter, opcije: [(.sve, "Sve · \(kviz.zapisi.count)"), (.tacno, "Tačno · \(kviz.tacnih)"),
-                                                    (.netacno, "Netačno · \(kviz.zapisi.count - kviz.tacnih)")])
+            Text("\(kviz.tacnih) od \(kviz.zapisi.count) tačno, tapni pitanje za detalje").font(.tekst(14)).foregroundStyle(Color.sivaTekst)
+            PodvuceniIzbor(izbor: $filter, opcije: [(.sve, "Sve"), (.tacno, "Tačno"),
+                                                    (.netacno, "Netačno")])
             ScrollView {
                 VStack(spacing: 10) {
                     if lista.isEmpty {
                         StanjeEkrana(maskota: .bloop, naslov: filter == .netacno ? "Bez ijedne greške!" : "Nijedan tačan",
-                                     tekst: filter == .netacno ? "Sve si pogodio. Ovaj spisak je prazan s razlogom." : "Sledeći put će biti bolje.")
+                                     tekst: filter == .netacno ? "Sve je tačno. Ovaj spisak je prazan s razlogom." : "Sledeći put će biti bolje.")
                     }
                     ForEach(lista) { z in red(z) }
                 }
@@ -723,12 +691,12 @@ struct KvizPregledView: View {
                         .background(Color.tealSvetla, in: RoundedRectangle(cornerRadius: 12))
                 }
                 if otvoreno && z.tacno {
-                    Text("Odgovoreno za \(String(format: "%.1f", locale: .srpski, Double(z.ms) / 1000)) s · +\(z.poeni) poena").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
+                    Text("Odgovoreno za \(String(format: "%.1f", locale: .srpski, Double(z.ms) / 1000)) s, +\(z.poeni) \(Jezik.poena(z.poeni))").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
                 }
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.kartica, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(otvoreno ? Color.mastilo : Color.kremTamnija, lineWidth: otvoreno ? 2.5 : 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(otvoreno ? Color.mastilo : .clear, lineWidth: 2))
         }
         .buttonStyle(.plain)
     }

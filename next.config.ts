@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       // Permanent so Google transfers ranking signal and old bookmarks
       // keep working.
       { source: '/leaderboard', destination: '/ranglista', permanent: true },
+      { source: '/nagrade', destination: '/ranglista', permanent: true },
       // Od 02.11.2026 igre žive samo u aplikaciji; stare adrese vode na landing.
       // Privremeno (307), da se adrese mogu vratiti ako neka igra opet dobije veb stranu.
       ...['/igre', '/osvajanje', '/pro-kviz', '/book-kviz', '/kafanski-kviz', '/brzi-kviz', '/vesanje', '/igraj-zajedno', '/kvizovi', '/igraj']

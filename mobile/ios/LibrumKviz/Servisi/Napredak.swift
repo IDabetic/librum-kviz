@@ -58,6 +58,8 @@ final class Napredak {
         var maskota = "Mimi"
         /// Avatar (oznaka „s3:2:4”); kod prijavljenog ide i u profiles.avatar.
         var avatar: String?
+        /// Cover profila (UmetnickaPozadina, 0…9); nil = stalan po nadimku.
+        var cover: Int?
         /// Koliko puta je koja pomoć korišćena (50/50, nagoveštaj…), za profil.
         var pomociPoVrsti: [String: Int] = [:]
         var partijaSaPomoci = 0
@@ -225,7 +227,7 @@ final class Napredak {
         centar.removePendingNotificationRequests(withIdentifiers: ["dnevni"])
         guard s.podsetnik else { return }
         let sadrzaj = UNMutableNotificationContent()
-        sadrzaj.title = "Librum kviz"
+        sadrzaj.title = "Librum igre"
         sadrzaj.body = "Niz od \(max(1, s.nizDana)) dana te čeka. Jedan kviz i čuvaš ga."
         var vreme = DateComponents(); vreme.hour = 19; vreme.minute = 30
         try? await centar.add(UNNotificationRequest(identifier: "dnevni", content: sadrzaj, trigger: UNCalendarNotificationTrigger(dateMatching: vreme, repeats: true)))
@@ -254,22 +256,22 @@ final class Napredak {
     // MARK: Bedževi
 
     static let sviBedzevi: [Bedz] = [
-        Bedz(id: "prvi", naziv: "Prvi korak", opis: "Odigraj prvi kviz.", ikonica: "flag.fill", boja: 0x12907E),
-        Bedz(id: "niz3", naziv: "Na vatri", opis: "Igraj 3 dana zaredom.", ikonica: "flame.fill", boja: 0xFF5FA2),
-        Bedz(id: "niz7", naziv: "Nedelja znanja", opis: "Igraj 7 dana zaredom.", ikonica: "calendar", boja: 0xF4A33C),
-        Bedz(id: "niz30", naziv: "Mesec bez pauze", opis: "Igraj 30 dana zaredom.", ikonica: "crown.fill", boja: 0xFFD84D),
-        Bedz(id: "tacnih100", naziv: "Veliki mozak", opis: "100 tačnih odgovora.", ikonica: "brain.head.profile", boja: 0x6D4BC9),
-        Bedz(id: "tacnih1000", naziv: "Enciklopedija", opis: "1.000 tačnih odgovora.", ikonica: "books.vertical.fill", boja: 0x6D4BC9),
-        Bedz(id: "savrseno", naziv: "Savršenih 10", opis: "10 od 10 u jednom kvizu.", ikonica: "star.fill", boja: 0xFFD84D),
-        Bedz(id: "brzina", naziv: "Munja", opis: "10 tačnih odgovora za manje od 2 sekunde.", ikonica: "bolt.fill", boja: 0x12907E),
-        Bedz(id: "igara25", naziv: "Stalni gost", opis: "Odigraj 25 kvizova.", ikonica: "gamecontroller.fill", boja: 0x6EC3F2),
-        Bedz(id: "igara100", naziv: "Kvizomanija", opis: "Odigraj 100 kvizova.", ikonica: "trophy.fill", boja: 0xF4A33C),
-        Bedz(id: "duel1", naziv: "Prva pobeda", opis: "Pobedi u duelu.", ikonica: "person.2.fill", boja: 0xFF5FA2),
-        Bedz(id: "duel10", naziv: "Šampion", opis: "Pobedi u 10 duela.", ikonica: "medal.fill", boja: 0xFFD84D),
-        Bedz(id: "svet", naziv: "Svetski putnik", opis: "Odigraj Osvajača.", ikonica: "globe.europe.africa.fill", boja: 0x6EC3F2),
-        Bedz(id: "knjige", naziv: "Knjiški moljac", opis: "50 tačnih u Book kvizu.", ikonica: "book.fill", boja: 0xF4A33C),
-        Bedz(id: "nivo5", naziv: "Nivo 5", opis: "Dostigni nivo 5.", ikonica: "chart.line.uptrend.xyaxis", boja: 0x12907E),
-        Bedz(id: "nivo10", naziv: "Nivo 10", opis: "Dostigni nivo 10.", ikonica: "sparkles", boja: 0x6D4BC9),
+        Bedz(id: "prvi", naziv: "Prvi korak", opis: "Odigraj prvi kviz.", ikonica: "flag.fill", boja: 0x1B7A5A),
+        Bedz(id: "niz3", naziv: "Na vatri", opis: "Igraj 3 dana zaredom.", ikonica: "flame.fill", boja: 0xD2441F),
+        Bedz(id: "niz7", naziv: "Nedelja znanja", opis: "Igraj 7 dana zaredom.", ikonica: "calendar", boja: 0xF6C9A8),
+        Bedz(id: "niz30", naziv: "Mesec bez pauze", opis: "Igraj 30 dana zaredom.", ikonica: "crown.fill", boja: 0xF4B705),
+        Bedz(id: "tacnih100", naziv: "Veliki mozak", opis: "100 tačnih odgovora.", ikonica: "brain.head.profile", boja: 0x24347A),
+        Bedz(id: "tacnih1000", naziv: "Enciklopedija", opis: "1.000 tačnih odgovora.", ikonica: "books.vertical.fill", boja: 0x24347A),
+        Bedz(id: "savrseno", naziv: "Savršenih 10", opis: "10 od 10 u jednom kvizu.", ikonica: "star.fill", boja: 0xF4B705),
+        Bedz(id: "brzina", naziv: "Munja", opis: "10 tačnih odgovora za manje od 2 sekunde.", ikonica: "bolt.fill", boja: 0x1B7A5A),
+        Bedz(id: "igara25", naziv: "Stalni gost", opis: "Odigraj 25 kvizova.", ikonica: "gamecontroller.fill", boja: 0xC5D4EF),
+        Bedz(id: "igara100", naziv: "Kvizomanija", opis: "Odigraj 100 kvizova.", ikonica: "trophy.fill", boja: 0xF6C9A8),
+        Bedz(id: "duel1", naziv: "Prva pobeda", opis: "Pobedi u duelu.", ikonica: "person.2.fill", boja: 0xD2441F),
+        Bedz(id: "duel10", naziv: "Šampion", opis: "Pobedi u 10 duela.", ikonica: "medal.fill", boja: 0xF4B705),
+        Bedz(id: "svet", naziv: "Svetski putnik", opis: "Odigraj Osvajača.", ikonica: "globe.europe.africa.fill", boja: 0xC5D4EF),
+        Bedz(id: "knjige", naziv: "Knjiški moljac", opis: "50 tačnih u Book kvizu.", ikonica: "book.fill", boja: 0xF6C9A8),
+        Bedz(id: "nivo5", naziv: "Nivo 5", opis: "Dostigni nivo 5.", ikonica: "chart.line.uptrend.xyaxis", boja: 0x1B7A5A),
+        Bedz(id: "nivo10", naziv: "Nivo 10", opis: "Dostigni nivo 10.", ikonica: "sparkles", boja: 0x24347A),
     ]
 
     private func ispunjen(_ id: String) -> Bool {

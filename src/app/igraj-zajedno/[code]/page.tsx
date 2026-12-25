@@ -457,7 +457,7 @@ export default function DuelGamePage() {
           <div className="text-5xl mb-5">⏳</div>
           {amGuest ? (
             <>
-              <h2 className="font-black text-[22px] mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>Ušao/la si u sobu!</h2>
+              <h2 className="font-black text-[22px] mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>Unutra si!</h2>
               <p className="text-[14px] mb-2" style={{ color: 'var(--ink-2)' }}>Čekamo da domaćin počne duel…</p>
             </>
           ) : (
@@ -599,7 +599,7 @@ export default function DuelGamePage() {
             {/* Status / info */}
             {!revealed && myAnswered && (
               <div className="mt-5 rounded-2xl px-4 py-3 text-[13px] font-medium text-center" style={{ background: 'var(--line)', color: 'var(--ink-2)' }}>
-                {opAnswered ? 'Otkrivamo odgovor…' : 'Odgovorio/la si — čekamo protivnika…'}
+                {opAnswered ? 'Otkrivamo odgovor…' : 'Odgovor je zapisan, čekamo protivnika…'}
               </div>
             )}
             {revealed && q.info && (

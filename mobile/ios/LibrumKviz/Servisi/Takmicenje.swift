@@ -25,7 +25,7 @@ enum IgraTakmicenja: String, CaseIterable, Identifiable {
     }
 
     var opis: String {
-        if let reci { return "\(reci.opis) · \(UTakmicenju.rok(reci) / 60) min" }
+        if let reci { return "\(reci.opis), \(UTakmicenju.rok(reci) / 60) min" }
         return switch self {
         case .pro: "10 pitanja iz svega, brži odgovor nosi više"
         case .book: "10 pitanja iz književnosti"
@@ -36,7 +36,6 @@ enum IgraTakmicenja: String, CaseIterable, Identifiable {
         }
     }
 
-    var slika: String { "Igra_\(rawValue)" }
 
     /// Koliko stavki domaćin šalje u sobu: pitanja, tvrdnje (Brzi troši mnogo) ili reči.
     var broj: Int { reci != nil ? 1 : self == .brzi ? 60 : self == .vesanje ? 5 : Takmicenje.pitanja }
@@ -206,7 +205,7 @@ enum Takmicenje {
     // MARK: Server
 
     static func token() async throws -> String {
-        guard let t = try await Sesija.trenutna?.vazeciToken() else { throw Supabase.Greska(poruka: "Prijavi se da bi igrao sa drugima.") }
+        guard let t = try await Sesija.trenutna?.vazeciToken() else { throw Supabase.Greska(poruka: "Prijavi se da igraš sa drugima.") }
         return t
     }
 

@@ -14,8 +14,10 @@ import { TemaPrekidac } from './TemaPrekidac'
  * @example <Header />
  */
 const VEZE = [
-  { href: '/#osvajanje', label: 'Osvajač' },
-  { href: '/#igre', label: 'Igre' },
+  { href: '/#drustvo', label: 'Sa društvom' },
+  { href: '/#reci', label: 'Reči' },
+  { href: '/#mozgalice', label: 'Mozgalice' },
+  { href: '/#kviz', label: 'Kvizovi' },
   { href: '/ranglista', label: 'Rang lista' },
 ]
 
@@ -39,7 +41,7 @@ export default function Header() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-3">
-          <Link href="/ranglista" className="md:hidden text-[14px] font-medium">Rang lista</Link>
+          <Link href="/ranglista" className="md:hidden whitespace-nowrap text-[14px] font-medium">Rang lista</Link>
           <TemaPrekidac />
           <ProdavniceIkonice />
         </div>

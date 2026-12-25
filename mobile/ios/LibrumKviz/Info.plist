@@ -2,10 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>sr-Latn</string>
 	<key>CFBundleDisplayName</key>
-	<string>Librum kviz</string>
+	<string>Librum igre</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -58,11 +60,7 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>TealPocetak</string>
-		<key>UIImageName</key>
-		<string>Pocetak</string>
-		<key>UIImageRespectsSafeAreaInsets</key>
-		<true/>
+		<string>PocetakBoja</string>
 	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

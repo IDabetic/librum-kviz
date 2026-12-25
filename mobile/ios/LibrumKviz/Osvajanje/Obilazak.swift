@@ -26,21 +26,21 @@ struct KorakObilaska {
 
     /// Redosled koraka; korak čiji deo ekrana trenutno ne postoji prikazuje se na sredini, bez strelice.
     static let svi: [KorakObilaska] = [
-        .init(cilj: nil, naslov: "Dobro došao u Osvajača", tekst: "Za minut ti pokazujem šta je gde. Uvek možeš da ugasiš vodič na X."),
+        .init(cilj: nil, naslov: "Ovo je Osvajač", tekst: "Za minut ti pokazujem šta je gde. Uvek možeš da ugasiš vodič na X."),
         .init(cilj: .igraci, naslov: "Igrači", tekst: "Ovde su svi igrači i njihovi poeni. Dodirni igrača: vidiš njegovu vojsku i moći, šalješ mu poruku ili predlažeš savez. Kruna je kapiten, lanac je saveznik, a podignuta ruka izdajnik."),
-        .init(cilj: .krug, naslov: "Krugovi", tekst: "Koji je krug i koliko ih ima. Kad krugovi isteknu, pobeđuje najviše poena, osim ako neko pre toga ispuni tajnu misiju."),
+        .init(cilj: .krug, naslov: "Krugovi", tekst: "Crta na vrhu panela: jedan deo je jedan krug, žuti je sadašnji. Kad krugovi isteknu, pobeđuje najviše poena, osim ako neko pre toga ispuni tajnu misiju."),
         .init(cilj: .mapa, naslov: "Mapa", tekst: "Prvo dodirni \(Pravila.pocetnihDrzava) slobodnih država na svom kontinentu. Prva je tvoja prestonica (kruna). Zatim dodiruj svoje države da im dodaš vojsku. Mapa se uvećava prstima."),
-        .init(cilj: .uputstvo, naslov: "Šta sad radiš i sat", tekst: "Ovde uvek piše sledeći korak. Desno je sat poteza: poslednjih 10 sekundi je crveno, a na 5 sekundi čuješ sirenu. Isto važi za pitanja u bitki."),
+        .init(cilj: .uputstvo, naslov: "Šta sad radiš i sat", tekst: "Panel je u boji igrača na potezu i uvek te pita sledeći korak. Knjige su napadi koji su ti ostali. Desno je sat: poslednjih 10 sekundi požuti, a na 5 čuješ sirenu."),
         .init(cilj: nil, naslov: "Tvoj potez", tekst: "Na svom potezu dobijaš pojačanja, pa napadaš susedne države. Svaka bitka su pitanja: više tačnih i brže od rivala, i država je tvoja.",
-              ikonice: [("arrow.left.arrow.right", "Marš: prebaci vojsku"), ("scope", "Pohod: najavi region"), ("flag.checkered", "Tajna misija"),
+              ikonice: [("arrow.left.arrow.right", "Marš prebacuje vojsku"), ("scope", "Pohod najavljuje region"), ("flag.checkered", "Tajna misija"),
                         ("rectangle.portrait.on.rectangle.portrait", "Ratne karte"), ("lightbulb", "Savet: šta da radiš")]),
-        .init(cilj: .misija, naslov: "Tajna misija", tekst: "Posle izbora država vučeš okrenutu kartu misije. Ispuni je i drži do svog sledećeg poteza: pobeđuješ. Kad rival ispuni svoju, svi vide crvenu traku."),
+        .init(cilj: .misija, naslov: "Tajna misija", tekst: "Posle izbora država vučeš okrenutu kartu misije. Zastavica se puni kako je ispunjavaš, a dodir otvara tekst. Ispuni je i drži do svog sledećeg poteza: pobeđuješ. Kad rival ispuni svoju, svi vide crvenu traku na vrhu mape."),
         .init(cilj: nil, naslov: "Ratne karte", tekst: "Dve osvojene države u jednom potezu ili tri dobijene bitke zaredom donose kartu. Karte igraš u bitki: špijun, sabotaža, drugi pokušaj."),
         .init(cilj: .legenda, naslov: "Legenda", tekst: "Ne znaš šta znači zvezdica, krug oko ostrva ili linija preko mora? Ovde je objašnjeno sve sa mape."),
         .init(cilj: .savez, naslov: "Savez", tekst: "Predloži savez jednom rivalu. Saveznici se ne napadaju, šalju pomoć i pobeđuju zajedno. Izdaja košta: bez karata i bez moći dva kruga."),
         .init(cilj: .pauza, naslov: "Pauza", tekst: "Protiv računara možeš da staneš kad hoćeš: botovi i sat čekaju."),
         .init(cilj: .izlaz, naslov: "Izlaz", tekst: "Ovde izlaziš. Partija protiv računara se čuva i nastavljaš je sa početne."),
-        .init(cilj: nil, naslov: "Kreni u osvajanje!", tekst: "Vodič je dole do kraja prvog kruga i kaže ti svaki sledeći korak. Ovaj obilazak ponovo pokreneš iz legende (dugme ?)."),
+        .init(cilj: nil, naslov: "Kreni u osvajanje!", tekst: "Ovaj obilazak ponovo pokreneš iz legende (dugme ?)."),
     ]
 }
 
@@ -110,8 +110,8 @@ struct ObilazakView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Oznaka(tekst: "Vodič · \(korak + 1) od \(KorakObilaska.svi.count)", boja: .teal)
-                    Text(k.naslov).font(.naslov(24)).foregroundStyle(Color.mastilo)
+                    Text("\(korak + 1) od \(KorakObilaska.svi.count)").font(.tekst(15, .semibold)).foregroundStyle(Color.sivaTekst).monospacedDigit()
+                    Text(k.naslov).font(.naslov(28)).tracking(-0.8).foregroundStyle(Color.mastilo)
                 }
                 Spacer(minLength: 8)
                 Button(action: ugasi) {
@@ -122,12 +122,11 @@ struct ObilazakView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Ugasi vodič")
             }
-            Text(k.tekst).font(.tekst(15, .semibold)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
+            Text(k.tekst).font(.tekst(16)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
             ForEach(k.ikonice, id: \.0) { ik in
                 HStack(spacing: 10) {
                     Image(systemName: ik.0).font(.system(size: 14, weight: .bold)).foregroundStyle(Color.mastilo)
                         .frame(width: 34, height: 34).background(Color.kartica, in: RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mastilo, lineWidth: 1.5))
                     Text(ik.1).font(.tekst(14, .semibold)).foregroundStyle(Color.mastilo)
                 }
             }
@@ -139,6 +138,5 @@ struct ObilazakView: View {
         }
         .padding(16)
         .background(Color.krem, in: RoundedRectangle(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.mastilo, lineWidth: 2.5))
     }
 }

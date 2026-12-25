@@ -79,7 +79,7 @@ struct IgraciView: View {
                 TextField("Pronađi igrača po nadimku", text: $upit).font(.tekst(16)).autocorrectionDisabled().textInputAutocapitalization(.never)
             }
             .padding(.horizontal, 16).frame(height: 54)
-            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 18)).overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.mastilo, lineWidth: 2))
+            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 18))
             ScrollView {
                 VStack(spacing: 10) {
                     if !sesija.prijavljen {
@@ -159,7 +159,6 @@ struct DolazniIzazovi: View {
             ForEach(lista) { iz in
                 HStack(spacing: 12) {
                     Image(systemName: "bolt.fill").foregroundStyle(Color.tinta).frame(width: 44, height: 44).background(Color.zuta, in: Circle())
-                        .overlay(Circle().stroke(Color.mastilo, lineWidth: 2))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(imena[iz.od] ?? "Igrač") " + (iz.soba.map { "te zove: \($0.naziv)" } ?? "te izaziva na duel")).font(.tekst(15, .bold))
                         Text("Soba \(iz.kod_sobe ?? "")").font(.tekst(12)).foregroundStyle(Color.sivaTekst)

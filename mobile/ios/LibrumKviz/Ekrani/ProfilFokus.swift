@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Profil fokusiran na dve glavne igre (vlasnik 04.11): Osvajač (Osvajanje sveta) i Karijera.
-// Ostale igre su krugovi sa procentom po bojama (dodir otvara detalje), skorašnja aktivnost je iza dugmeta.
+// Ostale igre su knjige na polici, visina je procenat (dodir otvara detalje), skorašnja aktivnost je iza dugmeta.
 
 /// Osvajač i Karijera, prvo na profilu.
 struct ProfilFokus: View {
@@ -51,28 +51,22 @@ struct OsvajacKartica: View {
         let g = profil.igre.first { $0.igra == "osvajanje" }
         let n = profil.osvajanje_nacin
         NavigationLink { OsvajanjeUvodView() } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Oznaka(tekst: "Osvajač", boja: .white.opacity(0.8))
-                        Text("Osvajač").font(.naslov(30)).foregroundStyle(.white)
-                        Text(titula(g?.partija ?? 0)).font(.tekst(14, .semibold)).foregroundStyle(.white.opacity(0.85))
+            HStack(alignment: .bottom, spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Osvajač").font(.naslov(30))
+                    Text(titula(g?.partija ?? 0)).font(.tekst(16))
+                    if let n, n.sam + n.savez + n.zajedno > 0 {
+                        Text("Solo: \(n.sam), u savezu: \(n.savez), u timu: \(n.zajedno)\((n.izdaje ?? 0) > 0 ? ", izdaje: \(n.izdaje!)" : "")").font(.tekst(14))
                     }
-                    Spacer()
-                    Image("Igra_osvajanje").resizable().scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
+                    BrojeviURedu(stavke: [("\(g?.partija ?? 0)", "partija"), (g.map { $0.najbolje.srpski } ?? "–", "rekord"), (g?.tacnost.map { "\($0)%" } ?? "–", "tačno")], naBoji: true)
+                        .padding(.top, 14)
                 }
-                HStack(spacing: 8) {
-                    cip("\(g?.partija ?? 0)", "partija")
-                    cip(g.map { $0.najbolje.srpski } ?? "–", "rekord")
-                    cip(g?.tacnost.map { "\($0)%" } ?? "–", "tačno")
-                }
-                if let n, n.sam + n.savez + n.zajedno > 0 {
-                    Text("Sam \(n.sam) · u savezu \(n.savez) · u timu \(n.zajedno)\((n.izdaje ?? 0) > 0 ? " · izdaje \(n.izdaje!)" : "")")
-                        .font(.tekst(12, .semibold)).foregroundStyle(.white.opacity(0.85))
-                }
+                .multilineTextAlignment(.leading)
+                if let k = Knjiga.igra("osvajanje") { Korica(knjiga: k, sirina: 66, naslov: false) }
             }
+            .foregroundStyle(.white).environment(\.colorScheme, .dark)
             .padding(18)
-            .pop(.teal, radijus: 24)
+            .pop(Color(hex: 0x16503C), radijus: 24)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -80,17 +74,7 @@ struct OsvajacKartica: View {
 
     /// Titula Osvajača po broju partija.
     private func titula(_ p: Int) -> String {
-        switch p { case 0: "Još nije krenuo u osvajanje"; case 1..<5: "Izviđač"; case 5..<20: "Vojskovođa"; case 20..<50: "General"; default: "Car sveta" }
-    }
-
-    private func cip(_ v: String, _ n: String) -> some View {
-        VStack(spacing: 1) {
-            Text(v).font(.naslov(20)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(n).font(.tekst(11, .semibold)).opacity(0.8)
-        }
-        .foregroundStyle(.white)
-        .frame(maxWidth: .infinity).padding(.vertical, 8)
-        .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+        switch p { case 0: "Još bez osvajanja"; case 1..<5: "Izviđač"; case 5..<20: "Vojskovođa"; case 20..<50: "General"; default: "Car sveta" }
     }
 }
 
@@ -165,54 +149,43 @@ struct KarijeraProfilKartica: View {
 
     private func kartica(_ c: Karijera.CV) -> some View {
         let firma = c.firme.first
-        return HStack(alignment: .bottom, spacing: 10) {
-            VStack(alignment: .leading, spacing: 8) {
-                Oznaka(tekst: "Karijerista", boja: .white.opacity(0.8))
-                Text("\(Karijera.titule[min(c.titula, 3)]) · \(c.pozicija ?? "")").font(.naslov(22)).foregroundStyle(.white)
-                    .lineLimit(2).minimumScaleFactor(0.8)
-                Text(firma.map { "Vlasnik: \($0.ime)" } ?? c.posao.map { "Radi u: \($0.ime)" } ?? "Bez posla")
-                    .font(.tekst(13, .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
-                HStack(spacing: 8) {
-                    cip(Karijera.novac(c.neto), "neto")
-                    cip("\(c.ugled)", "ugled")
-                    cip("\(c.firme.count)", c.firme.count == 1 ? "firma" : "firmi")
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .bottom, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Karijerista").font(.naslov(30))
+                    Text("\(Karijera.titule[min(c.titula, 3)]), \((c.pozicija ?? "").lowercased())").font(.tekst(16))
+                    Text(firma.map { "Vlasnik firme \($0.ime)" } ?? c.posao.map { "Radi u firmi \($0.ime)" } ?? "Bez posla").font(.tekst(14))
                 }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(firma?.slika ?? "Karijera_Zgrada_1_1").resizable().scaledToFit().frame(maxWidth: 110, maxHeight: 110).accessibilityHidden(true)
             }
-            Image(firma?.slika ?? "Karijera_Zgrada_1_1").resizable().scaledToFit().frame(width: 74).accessibilityHidden(true)
+            BrojeviURedu(stavke: [(Karijera.novac(c.neto), "neto"), (Karijera.novac(Double(c.ugled)), "ugled"), ("\(c.firme.count)", c.firme.count == 1 ? "firma" : "firmi")], naBoji: true)
         }
+        .foregroundStyle(.white).environment(\.colorScheme, .dark)
         .padding(18)
-        .pop(KarijeraKartica.plava, radijus: 24)
+        .pop(Color.plava, radijus: 24)
         .accessibilityElement(children: .combine)
     }
 
     private var prazna: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Oznaka(tekst: "Karijerista", boja: .white.opacity(0.8))
-                Text("Kreni u karijeru").font(.naslov(22)).foregroundStyle(.white)
-                Text("Probni rad, svoj office i duel za tuđu firmu.").font(.tekst(13, .semibold)).foregroundStyle(.white.opacity(0.85))
+                Text("Karijerista").font(.naslov(30))
+                Text("Kreni od probnog rada i sagradi svoj neboder.").font(.tekst(16)).multilineTextAlignment(.leading)
             }
-            Spacer()
-            Image("Karijera_Zgrada_1_1").resizable().scaledToFit().frame(width: 74).accessibilityHidden(true)
-        }
-        .padding(18)
-        .pop(KarijeraKartica.plava, radijus: 24)
-    }
-
-    private func cip(_ v: String, _ n: String) -> some View {
-        VStack(spacing: 1) {
-            Text(v).font(.naslov(17)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(n).font(.tekst(11, .semibold)).opacity(0.8)
+            Spacer(minLength: 0)
+            Image("Karijera_Zgrada_1_1").resizable().scaledToFit().frame(width: 100).accessibilityHidden(true)
         }
         .foregroundStyle(.white)
-        .frame(maxWidth: .infinity).padding(.vertical, 7)
-        .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+        .padding(18)
+        .pop(Color.plava, radijus: 24)
     }
 }
 
-// MARK: Ostale igre kao krugovi
+// MARK: Ostale igre kao police
 
-/// Jedna igra kao krug: procenat (tačnost ili uspeh) u boji igre, dodir otvara detalje.
+/// Jedna igra je hrbat knjige: što bolji procenat, to viša knjiga; dodir otvara detalje.
 struct IgreKrugovi: View {
     let profil: ProfilIgracaView.Profil
     @State private var otvorena: Krug?
@@ -269,30 +242,26 @@ struct IgreKrugovi: View {
         let l = krugovi
         if !l.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Ostale igre").font(.naslov(22))
-                // Jedan red: tri kruga staju na ekran, ostale igre se otkrivaju svajpom.
-                GeometryReader { g in
+                Text("Ostale igre").font(.naslov(24))
+                VStack(spacing: 0) {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 10) {
-                            ForEach(l) { k in
-                                Button { otvorena = k } label: { krug(k) }.buttonStyle(.plain)
-                                    .frame(width: (g.size.width - 20) / 3)
-                            }
+                        HStack(alignment: .bottom, spacing: 6) {
+                            ForEach(l) { k in Button { otvorena = k } label: { hrbat(k) }.buttonStyle(.plain) }
                         }
-                        .scrollTargetLayout()
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, 16)
                     }
-                    .scrollTargetBehavior(.viewAligned)
+                    Daska()
                 }
-                .frame(height: 128)
+                .padding(.horizontal, -16)
             }
             .fullScreenCover(item: $otvorena) { k in
                 ZStack {
                     DonjiList(zatvori: { otvorena = nil }) {
                         VStack(alignment: .leading, spacing: 12) {
-                            HStack(spacing: 14) {
-                                prsten(k, velicina: 64)
-                                Naslov(tekst: k.naziv, velicina: 26)
+                            HStack(alignment: .firstTextBaseline) {
+                                Naslov(tekst: k.naziv, velicina: 30)
+                                Spacer()
+                                if let p = k.procenat { Text("\(p)%").font(.naslov(30)).monospacedDigit() }
                             }
                             VStack(spacing: 0) {
                                 ForEach(Array(k.redovi.enumerated()), id: \.offset) { i, r in
@@ -312,25 +281,11 @@ struct IgreKrugovi: View {
         }
     }
 
-    private func krug(_ k: Krug) -> some View {
-        VStack(spacing: 6) {
-            prsten(k, velicina: 76)
-            Text(k.naziv).font(.tekst(12, .bold)).foregroundStyle(Color.mastilo).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(k.naziv), \(k.procenat.map { "\($0) posto" } ?? "bez procenta"), detalji")
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func prsten(_ k: Krug, velicina: CGFloat) -> some View {
-        ZStack {
-            Circle().stroke(k.boja.opacity(0.22), lineWidth: velicina * 0.12)
-            Circle().trim(from: 0, to: Double(k.procenat ?? 0) / 100)
-                .stroke(k.boja, style: StrokeStyle(lineWidth: velicina * 0.12, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text(k.procenat.map { "\($0)%" } ?? "–").font(.naslov(velicina * 0.24)).foregroundStyle(Color.mastilo).monospacedDigit()
-        }
-        .frame(width: velicina, height: velicina)
+    private func hrbat(_ k: Krug) -> some View {
+        let knjiga = Knjiga.igra(k.id)
+        return Hrbat(naslov: k.naziv, boja: knjiga?.boja ?? k.boja, slova: knjiga.map { $0.id == "pro" ? .white : $0.slova } ?? (k.boja == .zuta || k.boja == .narandzasta ? .tinta : .white),
+                     sirina: 54, visina: 150 + CGFloat(k.procenat ?? 0) * 0.9, broj: k.procenat.map { "\($0)%" })
+            .accessibilityLabel("\(k.naziv), \(k.procenat.map { "\($0) posto" } ?? "bez procenta"), detalji")
+            .accessibilityAddTraits(.isButton)
     }
 }

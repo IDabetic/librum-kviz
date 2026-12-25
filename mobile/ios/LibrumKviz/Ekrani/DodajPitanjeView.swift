@@ -43,7 +43,6 @@ struct DodajPitanjeView: View {
                         TextField("Na primer: Koja reka protiče kroz Beograd i Novi Sad?", text: $n.pitanje, axis: .vertical)
                             .font(.tekst(16)).lineLimit(2...5).padding(14)
                             .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.kremTamnija, lineWidth: 1.5))
                     }
                     PoljeUnosa(naziv: "Tačan odgovor", tekst: $n.tacan, stanje: n.tacan.isEmpty ? .obicno : .uRedu("Tačan"))
                     ForEach(0..<3, id: \.self) { i in PoljeUnosa(naziv: "Netačan odgovor \(i + 1)", tekst: $n.netacni[i]) }
@@ -86,7 +85,7 @@ struct DodajPitanjeView: View {
 
     private func posalji() async {
         sacuvajNacrt()
-        guard let t = try? await sesija.vazeciToken() else { stanje = .greska("Prijavi se da bi poslao predlog."); return }
+        guard let t = try? await sesija.vazeciToken() else { stanje = .greska("Prijavi se da pošalješ predlog."); return }
         stanje = .salje
         struct Odgovor: Decodable { let ok: Bool; let greska: String? }
         do {

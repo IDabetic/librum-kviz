@@ -1,19 +1,16 @@
-# Librum kviz
+# Librum igre
 
-> Librum kviz je besplatna aplikacija sa igrama znanja na srpskom jeziku, za iPhone i Android, sa istim nalogom i rang listom na sajtu kviz.librum.club. Deo je Librum zajednice (librum.club, librum.rs, librum.house).
+> Librum igre su besplatna aplikacija sa preko 30 igara na srpskom jeziku: društvene igre, kvizovi, igre reči i mozgalice. Deo je Librum zajednice (librum.club, librum.rs, librum.house).
 
-Ažurirano: 2026-11-05
+Ažurirano: 2026-12-25
 
 ## Igre (u aplikaciji)
-Sve igre se igraju u aplikaciji; opis je na [naslovnoj strani](https://kviz.librum.club/).
-- [Osvajač](https://kviz.librum.club/#osvajanje): strateški kviz na mapi sveta sa 171 državom i 17 regiona; svaka bitka je jedno pitanje, do 12 igrača, protiv računara ili prijatelja.
-- [Karijerista](https://kviz.librum.club/#karijerista): od probnog rada u Korporaciji do sopstvene firme, sve na pitanjima iz izabrane struke.
-- PRO kviz: survival kviz sa 10 života, kombo nizovima i nedeljnom rang listom.
-- Book kviz: pisci, dela i likovi; 168 klasika sa svojim pitanjima.
-- Duel: jedan na jedan uživo ili izazov prijatelju sa profila.
-- Slikari: ko je naslikao delo; 1.167 dela, od Leonarda do Pikasa.
-- Brzi kviz: tačno ili netačno, 60 sekundi.
-- Vešanje: pogađanje reči slovo po slovo, sa našom azbukom.
+- Svako na svom telefonu: Mafija, Žurka, Dvostruki agent, Ne ljuti se čoveče, Karavan, Potapanje brodova, Jamb, Puzzle zajedno. Soba se otvara kodom, za istim stolom ili na daljinu.
+- Ko će dalje: Do krova!, Neboder, Složi policu, Od slova do biblioteke.
+- Jedan telefon za sve: Zabranjene reči.
+- Reči: Na slovo na slovo, Lažno značenje, Uljez, Kaladont, Najduža reč i šest dnevnih zagonetki (Pet slova, Premetaljka, Lanac, Šifra, Mini ukrštenica, Zmija).
+- Mozgalice, po 100 nivoa: Izvuci knjigu, Lavirint, Nacrtaj put, Složi po boji.
+- Kvizovi: Osvajač (mapa od 171 države), Karijerista, PRO kviz, Duel, Slikari, Brzi kviz, Vešanje, Book kviz. Više od 165.000 pitanja.
 
 ## Aplikacija
 - [App Store (iPhone)](https://apps.apple.com/rs/app/librum-kviz/id6830091653)

@@ -14,10 +14,11 @@ struct Nebo: View {
         }
         var boje: [Color] {
             switch self {
-            case .jutro: [Color(hex: 0xF9C9A8), Color(hex: 0xFCE6C7), Color(hex: 0xBFE3F2)]
-            case .dan: [Color(hex: 0x7FC8F0), Color(hex: 0xB9E2F7), Color(hex: 0xE6F5FC)]
-            case .vece: [Color(hex: 0x3B2F6B), Color(hex: 0xC8608A), Color(hex: 0xF4A35C)]
-            case .noc: [Color(hex: 0x0B1330), Color(hex: 0x1B2A55), Color(hex: 0x2C3D6E)]
+            // Ravne boje (izgled „polica”), bez preliva.
+            case .jutro: [Color(hex: 0xF6C9A8)]
+            case .dan: [Color(hex: 0xBFD9F2)]
+            case .vece: [Color(hex: 0xF0A07C)]
+            case .noc: [Color(hex: 0x3B4FA3)]
             }
         }
     }
@@ -56,7 +57,7 @@ struct Nebo: View {
             Canvas { ctx, size in
                 if doba == .noc {
                     if v.zvezde && v.nebo != .kisa { zvezde(ctx, size, t) } else { mesec(ctx, size) }
-                    if v.oblaciNocu || v.nebo != .vedro { oblaci(ctx, size, t, boja: Color(hex: 0x3A4A7A).opacity(0.85), broj: v.nebo == .vedro ? 2 : 3) }
+                    if v.oblaciNocu || v.nebo != .vedro { oblaci(ctx, size, t, boja: Color(hex: 0x566ABA), broj: v.nebo == .vedro ? 2 : 3) }
                 } else {
                     if v.nebo != .kisa { sunce(ctx, size) }
                     oblaci(ctx, size, t, boja: v.nebo == .vedro ? nil : Color(hex: 0xC9D2DC).opacity(0.95), broj: v.nebo == .vedro ? 2 : 3)
@@ -72,10 +73,10 @@ struct Nebo: View {
     }
 
     private func mesec(_ ctx: GraphicsContext, _ s: CGSize) {
-        let d = min(40, min(s.width, s.height) * 0.16)
-        let m = CGRect(x: s.width * 0.78, y: s.height * 0.08, width: d, height: d)
+        let d = min(84, min(s.width, s.height) * 0.22)
+        let m = CGRect(x: s.width * 0.7, y: s.height * 0.32, width: d, height: d)
         ctx.fill(Path(ellipseIn: m), with: .color(Color(hex: 0xF4EFD8)))
-        ctx.fill(Path(ellipseIn: m.offsetBy(dx: d * 0.28, dy: -d * 0.15)), with: .color(Color(hex: 0x0B1330)))
+        ctx.fill(Path(ellipseIn: m.offsetBy(dx: d * 0.28, dy: -d * 0.15)), with: .color(Color(hex: 0x3B4FA3)))
     }
 
     private func kisa(_ ctx: GraphicsContext, _ s: CGSize, _ t: Double) {
@@ -110,10 +111,9 @@ struct Nebo: View {
         case .vece: (s.width * 0.82, s.height * 0.55)
         default: (s.width * 0.8, s.height * 0.16)
         }
-        let r: CGFloat = min(26, min(s.width, s.height) * 0.1)
-        ctx.fill(Path(ellipseIn: CGRect(x: x - r * 1.8, y: y - r * 1.8, width: r * 3.6, height: r * 3.6)), with: .color(.white.opacity(0.18)))
+        let r: CGFloat = min(58, min(s.width, s.height) * 0.16)
         ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                 with: .color(doba == .vece ? Color(hex: 0xFFB36B) : Color(hex: 0xFFE27A)))
+                 with: .color(doba == .vece ? Color(hex: 0xD2441F) : doba == .jutro ? Color(hex: 0xF4B705) : .white))
     }
 
     private func zvezde(_ ctx: GraphicsContext, _ s: CGSize, _ t: Double) {
@@ -122,13 +122,15 @@ struct Nebo: View {
         for i in 0..<70 {
             let x = CGFloat(g.sledeci()) * s.width, y = CGFloat(g.sledeci()) * s.height * 0.75
             let r = 0.6 + CGFloat(g.sledeci()) * 1.4
+            // Gore levo stoji naslov: tu nema zvezda.
+            if x < s.width * 0.72 && y < s.height * 0.42 { continue }
             let svetlo = 0.45 + 0.55 * abs(sin(t * 0.8 + Double(i)))
             ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: r * 2, height: r * 2)), with: .color(.white.opacity(svetlo)))
         }
-        let d = min(40, min(s.width, s.height) * 0.16)
-        let m = CGRect(x: s.width * 0.78, y: s.height * 0.08, width: d, height: d)
+        let d = min(84, min(s.width, s.height) * 0.22)
+        let m = CGRect(x: s.width * 0.7, y: s.height * 0.32, width: d, height: d)
         ctx.fill(Path(ellipseIn: m), with: .color(Color(hex: 0xF4EFD8)))
-        ctx.fill(Path(ellipseIn: m.offsetBy(dx: d * 0.28, dy: -d * 0.15)), with: .color(Color(hex: 0x0B1330)))
+        ctx.fill(Path(ellipseIn: m.offsetBy(dx: d * 0.28, dy: -d * 0.15)), with: .color(Color(hex: 0x3B4FA3)))
     }
 
     private func oblaci(_ ctx: GraphicsContext, _ s: CGSize, _ t: Double, boja posebna: Color? = nil, broj: Int = 3) {

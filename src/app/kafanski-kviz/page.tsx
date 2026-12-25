@@ -15,15 +15,15 @@ export const metadata: Metadata = {
     'kviz za kafanu', 'kviz za prijatelje', 'muzički kviz', 'kviz o muzici',
     'kviz o pesmama', 'kviz o pevačima', 'domaća muzika kviz',
     'ex yu muzika kviz', 'kafanski muzički kviz', 'kviz za kućno druženje',
-    'pitanja za pub kviz', 'kviz za ekipu', 'Librum kviz',
+    'pitanja za pub kviz', 'kviz za ekipu', 'Librum igre',
   ],
   alternates: { canonical: '/kafanski-kviz' },
   openGraph: {
-    title: 'Kafanski kviz – muzički pub kviz | Librum Kviz',
+    title: 'Kafanski kviz – muzički pub kviz | Librum igre',
     description: 'Preko 1000 pitanja o domaćoj i ex YU muzici. Pub kviz za društvo i kafanu.',
     url: 'https://kviz.librum.club/kafanski-kviz',
     type: 'website',
-    images: ['/og-share.jpg?v=6'],
+    images: ['/og-share.jpg?v=7'],
   },
 }
 
@@ -94,7 +94,7 @@ export default async function KafanskiKvizLanding() {
             sub="Narodnjaci, pop, rock, klasici — sve što se peva u kafani." />
           <Rule icon={<span className="text-[18px]">❌</span>}
             title="Bez pomoći"
-            sub="Nema pola-pola, nema preskakanja. Sam protiv pitanja." />
+            sub="Nema pola-pola, nema preskakanja. Samo ti i pitanja." />
         </div>
 
         <Link href={user ? '/kafanski-kviz/start' : '/auth/prijava?redirect=/kafanski-kviz/start'}

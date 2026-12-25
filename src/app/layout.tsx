@@ -8,8 +8,7 @@ import { TEMA_SKRIPTA } from '@/components/TemaPrekidac'
 // Imena promenljivih ostaju (--font-archivo/--font-grotesk) da strane ne traže prepravku.
 const display = Rubik({
   subsets: ['latin', 'latin-ext'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
+  weight: ['600', '800'],
   variable: '--font-archivo',
   display: 'swap',
 })
@@ -23,24 +22,24 @@ const sans = Rubik({
 })
 
 const SITE_URL = 'https://kviz.librum.club'
-const SITE_NAME = 'Librum Kviz'
+const SITE_NAME = 'Librum igre'
 // Title kept under ~580px and with no repeated word ("kviz" once, as
 // the brand). Description trimmed to ~150 chars so it doesn't get cut
 // in SERPs (Seobility flagged the old one as 199px over the limit).
-const DEFAULT_TITLE = 'Librum kviz – besplatne online igre znanja na srpskom'
-const DEFAULT_DESC = 'Librum kviz: aplikacija sa igrama znanja na srpskom. Osvajač, PRO i Book kviz, trivia duel, vešanje i brzi kviz.'
+const DEFAULT_TITLE = 'Librum igre: društvene igre, kviz i zagonetke na srpskom'
+const DEFAULT_DESC = 'Besplatna aplikacija sa preko 30 igara na srpskom: Mafija, jamb, potapanje brodova, kviz, igre reči i mozgalice. Sa društvom ili solo.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: DEFAULT_TITLE,
-    template: '%s | Librum Kviz',
+    template: '%s | Librum igre',
   },
   description: DEFAULT_DESC,
   applicationName: SITE_NAME,
   keywords: [
     // Brand + core
-    'Librum kviz', 'Librum', 'online kviz', 'kviz online', 'besplatan online kviz',
+    'Librum igre', 'Librum', 'online kviz', 'kviz online', 'besplatan online kviz',
     'kviz znanja', 'igre znanja', 'kvizoman', 'pub kviz', 'trivia kviz',
     // Modes
     'PRO kviz', 'survival kviz', 'kviz sa životima', 'najteži kviz znanja',
@@ -71,7 +70,7 @@ export const metadata: Metadata = {
     description: DEFAULT_DESC,
     url: SITE_URL,
     siteName: SITE_NAME,
-    images: [{ url: '/og-share.jpg?v=6', width: 1200, height: 628, alt: 'Librum Kviz', type: 'image/jpeg' }],
+    images: [{ url: '/og-share.jpg?v=7', width: 1200, height: 628, alt: 'Librum igre', type: 'image/jpeg' }],
     locale: 'sr_RS',
     type: 'website',
   },
@@ -79,7 +78,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESC,
-    images: ['/og-share.jpg?v=6'],
+    images: ['/og-share.jpg?v=7'],
   },
   robots: {
     index: true,
@@ -96,7 +95,7 @@ export const metadata: Metadata = {
   other: { google: 'notranslate' },
   appleWebApp: {
     capable: true,
-    title: 'Librum kviz',
+    title: 'Librum igre',
     statusBarStyle: 'default',
   },
 }
@@ -121,7 +120,7 @@ const appSchema = {
   inLanguage: 'sr',
   operatingSystem: 'iOS, Android',
   applicationCategory: 'GameApplication',
-  genre: 'Trivia',
+  genre: ['Party', 'Trivia', 'Word', 'Puzzle', 'Board'],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'RSD' },
   installUrl: [APP_STORE, GOOGLE_PLAY],
   sameAs: [APP_STORE, GOOGLE_PLAY],

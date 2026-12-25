@@ -241,8 +241,11 @@ enum Karijera {
     // MARK: Pozivi
 
     static func rpc<T: Decodable>(_ ime: String, _ p: [String: Any] = [:]) async throws -> T {
+        #if DEBUG
+        if let d = Proba.odgovor(ime) { return try JSONDecoder().decode(T.self, from: d) }
+        #endif
         let token = try await Sesija.trenutna?.vazeciToken()
-        guard let token else { throw Supabase.Greska(poruka: "Prijavi se da bi igrao Karijeristu.") }
+        guard let token else { throw Supabase.Greska(poruka: "Prijavi se da igraš Karijeristu.") }
         return try await Supabase.deljeni.rpc(ime, p, token: token)
     }
 
@@ -257,6 +260,8 @@ enum Karijera {
     /// Talenti koje primenjuje aplikacija (ostale server); čuvaju se pri ulasku u Karijeru.
     @MainActor static var mojiTalenti: Set<String> = []
     @MainActor static var mojPol: String = "m"
+    /// „muški|ženski” oblik po polu izabranom u Karijeristi.
+    @MainActor static func rod(_ s: String) -> String { Sef.oblik("{\(s)}", zensko: mojPol == "z") }
     /// Mirni režim (Podešavanja): šef najviše blag, bez ometanja; igrač nema dodatak za stres.
     @MainActor static var mirni = false
     /// 4 izabrane pomoći (KarijeraPomoc.sve); stare naloge bez izbora dočekuju prve četiri.
@@ -348,10 +353,10 @@ enum Karijera {
 
     static func udeoNaziv(_ u: String) -> String {
         switch u {
-        case "skrt": "Škrt · 50% plata"
-        case "izdasan": "Izdašan · 80% plata"
-        case "korporacija": "Korporacija · 40% plata"
-        default: "Pošten · 65% plata"
+        case "skrt": "Škrt, 50% plata"
+        case "izdasan": "Izdašan, 80% plata"
+        case "korporacija": "Korporacija, 40% plata"
+        default: "Pošten, 65% plata"
         }
     }
 

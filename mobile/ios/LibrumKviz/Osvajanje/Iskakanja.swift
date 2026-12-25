@@ -10,22 +10,17 @@ struct NovaKartaView: View {
 
     var body: some View {
         ZStack {
-            Color.senka.opacity(ulaz ? 0.55 : 0).ignoresSafeArea().onTapGesture(perform: zatvori)
+            Color.senka.opacity(ulaz ? 0.82 : 0).ignoresSafeArea().onTapGesture(perform: zatvori)
             VStack(spacing: 12) {
-                Oznaka(tekst: "Nova ratna karta", boja: .zuta)
-                VStack(spacing: 10) {
-                    Image(systemName: karta.ikonica).font(.system(size: 44, weight: .bold)).foregroundStyle(Color.tinta)
-                        .frame(width: 84, height: 84).background(Color.zuta, in: Circle())
-                        .overlay(Circle().stroke(Color.tinta, lineWidth: 3))
-                    Text(karta.naziv).font(.naslov(28)).foregroundStyle(Color.mastilo)
-                    Text(karta.opis).font(.tekst(15, .semibold)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(karta.naMapi ? "Igraš je na mapi, iz dugmeta Karte." : "Igraš je u bitki.").font(.tekst(12, .bold)).foregroundStyle(Color.teal)
+                RatnaKartaView(karta: karta, sirina: 210)
+                    .rotationEffect(.degrees(-4))
+                    .rotation3DEffect(.degrees(okrenuta || manjeKretanja ? 0 : 90), axis: (x: 0, y: 1, z: 0))
+                VStack(spacing: 6) {
+                    Text("Nova ratna karta").font(.naslov(28)).tracking(-0.8)
+                    Text(karta.opis).font(.tekst(17)).fixedSize(horizontal: false, vertical: true)
+                    Text(karta.naMapi ? "Igraš je na mapi, iz karata u ruci." : "Igraš je u bitki.").font(.tekst(16, .bold)).foregroundStyle(Color.zuta)
                 }
-                .padding(22).frame(width: 260)
-                .background(Color.kartica, in: RoundedRectangle(cornerRadius: 24))
-                .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.tinta, lineWidth: 3))
-                .rotation3DEffect(.degrees(okrenuta || manjeKretanja ? 0 : 90), axis: (x: 0, y: 1, z: 0))
+                .foregroundStyle(.white).multilineTextAlignment(.center).frame(maxWidth: 300).padding(.top, 16)
             }
             .scaleEffect(ulaz ? 1 : 0.3)
             .offset(y: ulaz ? 0 : 300)
@@ -45,33 +40,63 @@ struct NovaKartaView: View {
     }
 }
 
-/// Saveznik je poslao vojsku: kartica pri vrhu sa imenom, koliko i gde; dodir vodi kameru na tu državu.
-struct PrimljenaPomocView: View {
-    let pomoc: OsvajanjeModel.PrimljenaPomoc
-    let pokazi: () -> Void
-    let zatvori: () -> Void
+/// Vest na mapi. Bez `dodir` i običan dodir je sklanja (prevlačenje ne sme da bude jedini način).
+struct Vest: Identifiable {
+    let id: String
+    var ikonica = ""
+    var igrac: Igrac? = nil
+    let naslov: String
+    var tekst: String? = nil
+    let boja: Color
+    /// Posle koliko sekundi se sama sklanja; nil: dok važi.
+    var trajanje: Double? = nil
+    var dodir: (() -> Void)? = nil
+    var sklonjena: (() -> Void)? = nil
+}
+
+/// Mala kartica koja prati prst: prevuci levo, desno ili gore i nema je.
+struct VestKartica: View {
+    let vest: Vest
+    let skloni: () -> Void
+    @State private var pomak: CGSize = .zero
 
     var body: some View {
-        Button(action: pokazi) {
-            HStack(spacing: 10) {
-                Image(systemName: "arrow.right.circle.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 36, height: 36).background(Color(hex: pomoc.boja), in: RoundedRectangle(cornerRadius: 10))
-                VStack(alignment: .leading, spacing: 1) {
-                    Oznaka(tekst: "Pomoć saveznika", boja: .teal)
-                    Text("\(pomoc.od): +\(Pravila.vojskiPomociSavezniku) vojske u \(Mapa.oblast(pomoc.u).ime)").font(.tekst(15, .bold)).foregroundStyle(Color.mastilo)
-                    Text("iz \(Mapa.oblast(pomoc.iz).ime) · dodirni da vidiš").font(.tekst(12)).foregroundStyle(Color.sivaTekst)
-                }
-                Spacer(minLength: 0)
+        let slova: Color = vest.boja == .krem ? .mastilo : vest.boja.slova
+        HStack(spacing: 8) {
+            if let p = vest.igrac {
+                AvatarSlika(avatar: p.covek ? nil : AvatarSlika.bota(p.ime), velicina: 26).overlay(Circle().stroke(Color(hex: p.boja), lineWidth: 2))
+            } else {
+                Image(systemName: vest.ikonica).font(.system(size: 14, weight: .bold)).frame(width: 18)
             }
-            .padding(10)
-            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(hex: pomoc.boja), lineWidth: 2.5))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(vest.naslov).font(.tekst(13, .bold)).lineLimit(3)
+                if let t = vest.tekst { Text(t).font(.tekst(13)).lineLimit(2) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 12).padding(.top, 118)
-        .transition(.move(edge: .top).combined(with: .opacity))
-        .task { try? await Task.sleep(for: .seconds(6)); zatvori() }
-        .accessibilityHint("Pokazuje državu na mapi")
+        .foregroundStyle(slova).padding(.horizontal, 10).padding(.vertical, 7)
+        .background(vest.boja, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(Rectangle())
+        .offset(pomak)
+        .opacity(1 - min(0.8, max(abs(pomak.width), -pomak.height) / 200))
+        .onTapGesture { if let d = vest.dodir { d() } else { skloni() } }
+        .gesture(
+            DragGesture(minimumDistance: 8)
+                .onChanged { pomak = CGSize(width: $0.translation.width, height: min(0, $0.translation.height)) }
+                .onEnded { d in
+                    let k = d.predictedEndTranslation
+                    guard abs(k.width) > 70 || k.height < -35 else { withAnimation(.spring(duration: 0.3)) { pomak = .zero }; return }
+                    withAnimation(.easeOut(duration: 0.18)) { pomak = abs(k.width) > -k.height ? CGSize(width: k.width > 0 ? 420 : -420, height: 0) : CGSize(width: 0, height: -160) } completion: { skloni() }
+                }
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: "Skloni", skloni)
+        .task(id: vest.id) {
+            guard let t = vest.trajanje else { return }
+            try? await Task.sleep(for: .seconds(t))
+            if !Task.isCancelled { skloni() }
+        }
     }
 }
 
@@ -93,11 +118,10 @@ struct KarteList: View {
                 ForEach(Karta.allCases) { k in
                     let broj = ruka.filter { $0 == k }.count
                     HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: k.ikonica).font(.system(size: 18, weight: .bold)).foregroundStyle(Color.tinta)
-                            .frame(width: 42, height: 42).background(broj > 0 ? Color.zuta : Color.udubljeno, in: RoundedRectangle(cornerRadius: 12))
+                        RatnaKartaView(karta: k, sirina: 62).saturation(broj > 0 ? 1 : 0)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(broj > 0 ? "\(k.naziv) · \(broj)" : k.naziv).font(.tekst(15, .bold))
-                            Text(k.opis).font(.tekst(13)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
+                            Text(broj > 1 ? "\(k.naziv), imaš \(broj)" : k.naziv).font(.tekst(17, .bold))
+                            Text(k.opis).font(.tekst(15)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
                         if k.naMapi && broj > 0 && model.covekNaPotezu && model.stanje.faza == .napad {
@@ -130,7 +154,6 @@ struct LegendaList: View {
                     Button(action: vodic) {
                         Label("Ponovi vodič kroz igru", systemImage: "figure.wave").font(.tekst(15, .bold)).foregroundStyle(Color.tinta)
                             .frame(maxWidth: .infinity).frame(height: 46).background(Color.zuta, in: RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.tinta, lineWidth: 2))
                     }
                     .buttonStyle(.plain)
                 }
@@ -148,7 +171,7 @@ struct LegendaList: View {
                         Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(Color.zuta)
                             .frame(width: 26, height: 26).background(Color.tinta, in: Circle())
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("\(c.naziv) · \(Mapa.oblast(c.oblast).ime)").font(.tekst(14, .bold))
+                            Text("\(c.naziv), \(Mapa.oblast(c.oblast).ime)").font(.tekst(14, .bold))
                             Text(c.opis).font(.tekst(13)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
@@ -166,8 +189,8 @@ struct LegendaList: View {
 
     private func red(_ ikonica: String, _ boja: Color, _ naslov: String, _ opis: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: ikonica).font(.system(size: 16, weight: .bold)).foregroundStyle(boja)
-                .frame(width: 38, height: 38).background(Color.udubljeno, in: RoundedRectangle(cornerRadius: 10))
+            Image(systemName: ikonica).font(.system(size: 16, weight: .bold)).foregroundStyle(boja == .zuta ? Color.tinta : boja)
+                .frame(width: 38, height: 38).background(boja == .zuta ? Color.zuta : Color.kartica, in: RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 1) {
                 Text(naslov).font(.tekst(15, .bold))
                 Text(opis).font(.tekst(13)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
@@ -189,7 +212,7 @@ struct EfekatView: View {
         case .kombo(let n): ("Kombo ×\(n)!", n >= Pravila.probojSvakih ? "Proboj: +\(Pravila.probojBonus) vojske i karta" : "Osvajaj dalje!", .roze, n >= 3)
         case .region(let r): ("Ceo region!", r, .teal, true)
         case .prestonica: ("Prestonica pala!", "+\(Pravila.plenPrestonice) vojski plena", .narandzasta, true)
-        case .izgubio: ("Izgubio si državu", nil, .crvena, false)
+        case .izgubio: ("Država je izgubljena", nil, .crvena, false)
         case .tvojPotez: ("Tvoj potez!", nil, .zuta, false)
         case .pobeda: ("Pobeda!", nil, .teal, true)
         }
@@ -205,7 +228,6 @@ struct EfekatView: View {
             }
             .padding(.horizontal, 26).padding(.vertical, 14)
             .background(t.boja, in: RoundedRectangle(cornerRadius: 22))
-            .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.tinta, lineWidth: 3))
             .rotationEffect(.degrees(ulaz ? -3 : -18))
             .scaleEffect(ulaz ? 1 : 0.2)
             .opacity(ulaz ? 1 : 0)

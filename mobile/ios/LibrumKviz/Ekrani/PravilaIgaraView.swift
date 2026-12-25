@@ -22,7 +22,7 @@ struct PravilaIgaraView: View {
                 Naslov(tekst: "Pravila igara", velicina: 34)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Za sve igre").font(.tekst(17, .bold)).foregroundStyle(Color.mastilo)
-                    ForEach(Array(Self.zaSve.enumerated()), id: \.offset) { _, t in stavka(t, boja: 0xFFD84D) }
+                    ForEach(Array(Self.zaSve.enumerated()), id: \.offset) { _, t in stavka(t, boja: 0xF4B705) }
                 }
                 .padding(16).mirna()
                 ForEach(igre) { igra in
@@ -57,7 +57,7 @@ struct PravilaIgaraView: View {
 
     private func stavka(_ t: String, boja: UInt32) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Circle().fill(Color(hex: boja)).overlay(Circle().stroke(Color.mastilo, lineWidth: 1.5)).frame(width: 10, height: 10).padding(.top, 6)
+            Circle().fill(Color(hex: boja)).frame(width: 10, height: 10).padding(.top, 6)
             Text(t).font(.tekst(15)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
         }
     }

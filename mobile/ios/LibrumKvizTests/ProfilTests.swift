@@ -24,7 +24,7 @@ final class ProfilTests: XCTestCase {
         XCTAssertEqual(p.pratilaca, 12)
         // Profil iscrtan u sliku, da se izgled proveri i bez servera (Supabase blokiran 02.11).
         let prikaz = VStack(spacing: 18) {
-                ProfilZaglavlje(profil: p, nivo: 4) { Button("Uredi profil") {}.buttonStyle(.sekundarno) }
+                ProfilZaglavlje(profil: p) { Button("Uredi profil") {}.buttonStyle(.sekundarno) }
                 ProfilStatistike(profil: p)
             }
             .padding(16).frame(width: 402).background(Color(hex: 0xF3F0E6))

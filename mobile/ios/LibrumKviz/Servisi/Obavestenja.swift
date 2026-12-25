@@ -5,6 +5,10 @@ import MetricKit
 /// Obaveštenja (izazov na duel, novi pratilac): APNs token ide u tabelu push_tokeni,
 /// a server (Supabase funkcija obavesti) šalje preko Firebase/APNs. Bez naloga se ne prijavljuje.
 final class AplikacijaDelegat: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        UIDevice.current.userInterfaceIdiom == .pad ? .all : Okretanje.dozvoljeno ? .allButUpsideDown : .portrait
+    }
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         // Pad 03.11 nije mogao da se ponovi: Apple predaje izveštaj o padu pri sledećem pokretanju, a on ide u bazu.

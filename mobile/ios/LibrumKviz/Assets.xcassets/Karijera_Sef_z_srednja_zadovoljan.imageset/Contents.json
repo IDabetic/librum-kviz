@@ -1,12 +1,15 @@
 {
   "images": [
     {
-      "filename": "Sef_z_srednja_zadovoljan.png",
+      "filename": "Karijera_Sef_z_srednja_zadovoljan.svg",
       "idiom": "universal"
     }
   ],
   "info": {
     "author": "xcode",
     "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": true
   }
 }

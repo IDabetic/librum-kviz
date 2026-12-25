@@ -1,5 +1,6 @@
 'use client'
 
+import { slikaAvatara } from '@/components/Avatar'
 import { useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -104,7 +105,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
         <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#6F6C66' }}>Avatar</p>
         <div className="flex items-center gap-4 mb-4">
           <div className="w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 ring-2" style={{ ['--tw-ring-color' as string]: '#12907E' }}>
-            <Image src={`/avatars/${avatar}`} alt="Avatar" width={56} height={56} className="w-full h-full object-cover" />
+            <Image src={avatar.startsWith('animal_') ? `/avatars/${avatar}` : slikaAvatara(avatar) ?? `/avatars/${AVATAR_LIST[0]}`} alt="Avatar" width={56} height={56} className="w-full h-full object-cover" />
           </div>
           <div className="text-[12px]" style={{ color: '#6F6C66' }}>Trenutni avatar</div>
         </div>

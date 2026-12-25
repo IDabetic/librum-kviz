@@ -91,7 +91,7 @@ const COPY: Record<GameKey, GameCopy> = {
     faq: [
       { q: 'Da li Book kviz pokriva domaću književnost?', a: 'Da — pored svetskih klasika, pitanja obuhvataju i domaće pisce, dela i likove.' },
       { q: 'Šta znači „najjači žanr” na kraju?', a: 'Sistem broji tačne odgovore po žanru i na kraju ti pokazuje u kom žanru imaš najbolji procenat tačnosti.' },
-      { q: 'Da li je Book kviz besplatan?', a: 'Jeste, kao i sve igre na Librum kvizu.' },
+      { q: 'Da li je Book kviz besplatan?', a: 'Jeste, kao i sve Librum igre.' },
     ],
   },
   kafana: {
@@ -104,7 +104,7 @@ const COPY: Record<GameKey, GameCopy> = {
       title: 'Kako se igra Kafanski kviz',
       body:
         'Dobijaš pitanje o pesmi, izvođaču ili stihu i četiri ponuđena odgovora, sa 15 sekundi ' +
-        'po pitanju i bez pomoći. Tačni odgovori nose bodove i grade niz. Možeš igrati sam radi ' +
+        'po pitanju i bez pomoći. Tačni odgovori nose bodove i grade niz. Možeš igrati i solo, radi ' +
         'rekorda na rang-listi ili u duelu protiv prijatelja.',
     },
     topics: {
@@ -152,7 +152,7 @@ const COPY: Record<GameKey, GameCopy> = {
         'oba igrača dobijaju identičan set. Idealan za prijatelje, parove i kolege.',
     },
     faq: [
-      { q: 'Treba li prijatelju nalog da bi igrao duel?', a: 'Da, oba igrača treba da budu prijavljena kako bi se rezultati ispravno upisali.' },
+      { q: 'Treba li prijatelju nalog za duel?', a: 'Da, oba igrača treba da budu prijavljena kako bi se rezultati ispravno upisali.' },
       { q: 'Mogu li da igram revanš?', a: 'Možeš — posle partije oba igrača na jedan klik pokreću novi duel iste dužine.' },
       { q: 'Da li su pitanja ista za oba igrača?', a: 'Jesu — to je suština duela; oboje dobijate identičan set pitanja u istom redosledu.' },
     ],
@@ -269,7 +269,7 @@ export default function GameSeoContent({ game }: { game: GameKey }) {
           ))}
         </div>
 
-        <h3 className="font-bold text-[16px] pt-2" style={{ color: 'var(--ink)' }}>Ostale igre na Librum kvizu</h3>
+        <h3 className="font-bold text-[16px] pt-2" style={{ color: 'var(--ink)' }}>Ostale igre</h3>
         <p>
           Probaj i druge besplatne igre znanja:{' '}
           {FAQ_ANCHOR_LINKS.filter(l => COPY_KEY_FOR_HREF[l.href] !== game).map((l, i, arr) => (

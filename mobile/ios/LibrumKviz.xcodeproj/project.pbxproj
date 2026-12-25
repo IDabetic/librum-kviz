@@ -15,27 +15,39 @@
 		06BA4D5B8CA7240288124DEF /* SvajpNazad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66D02E65DEA3DEAC6DE55323 /* SvajpNazad.swift */; };
 		088B4DE616F5653E2D7FDFF8 /* KarijeraFirmaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4F93A5F9CE826F189F6EF69 /* KarijeraFirmaView.swift */; };
 		0A140B4E34C656314FDF1E71 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11EB472B5832198C4CAE86B2 /* Assets.xcassets */; };
+		0ADEFAD224DE93CD705190EB /* Skejter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2909863A6F57A915C1946693 /* Skejter.swift */; };
 		0AFF14C7991FE2FB32F8C26A /* Dijalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00104B1D862D97641324820C /* Dijalog.swift */; };
+		0BD14F944EB401D9A7AC9983 /* StoMafije.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9542365C9566C5C737D03D9 /* StoMafije.swift */; };
+		0C6392058E8E75CAED72BF6A /* mozgalice.json in Resources */ = {isa = PBXBuildFile; fileRef = 0DF4B0946D340ED80FFD165E /* mozgalice.json */; };
 		0CE75257CC63950632E2EF51 /* Tema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A49D2BE31CA5BBE238AC26 /* Tema.swift */; };
+		0E3ACB3D40B9F7D36558369C /* BrodoviView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9EDDAEBB0D5B25FD99355F4 /* BrodoviView.swift */; };
 		119EC4F3F0885C5F4F362CC4 /* KarijeraIgraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF770D2C16FF4794DB1C947F /* KarijeraIgraView.swift */; };
+		1411806698DD2AD74A959E31 /* MozgaliceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE67D5D445E8B40477F2C4B /* MozgaliceView.swift */; };
 		16409048EC9FB0A317033722 /* IgreReciModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAFFCA3548DA34D481D4CB06 /* IgreReciModel.swift */; };
 		168AFC74242CD1A315C70869 /* ArchivoBlack-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BC122E2F95BBB621DCED093 /* ArchivoBlack-Regular.ttf */; };
 		169CB97CDDF9684EBEE9E499 /* UvodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3B900417CC7C158B4CD0455 /* UvodView.swift */; };
+		18CC0549E0E7AED78BCA7407 /* AgentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DE22BD71C50FF79431AE598 /* AgentView.swift */; };
 		1943C95750E68728C9455CFC /* igre in Resources */ = {isa = PBXBuildFile; fileRef = C19BD79E1511E1ED3C5A3839 /* igre */; };
 		1AC6AB3BE9D9BED5ADE6093B /* ProfilView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377BF226B4D8E93DA5296310 /* ProfilView.swift */; };
+		1CD9611B1EF4F41D007624D5 /* Korice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FD79347C316101239FE3A4D /* Korice.swift */; };
 		1FFE5D234ABCD8B8C481A724 /* zanimljivosti.json in Resources */ = {isa = PBXBuildFile; fileRef = 3ECE1807307127290BC2A8A2 /* zanimljivosti.json */; };
 		212ACE895CF4DE3FFE3B2B16 /* ZmijaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229A92ECF44D177249BF8DAA /* ZmijaView.swift */; };
 		226CE5BBDFFDE207B6D780DC /* Ulica.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78A9C8422D11CA30E684D18A /* Ulica.swift */; };
 		232A65EEA93A852EB5C5FB09 /* OsvajanjeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A888EF4247356C4BAE44843E /* OsvajanjeView.swift */; };
+		23C2F4DD49773425B57B03BD /* Karavan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1945DDD0C20598A3B107F59D /* Karavan.swift */; };
 		25034178039F0047BE36C1C2 /* Iskakanja.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07EFF7AD79F8D2B6161CF43F /* Iskakanja.swift */; };
 		25600111DE23585B32DE0FBB /* PravilaIgara.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30A3F1D8E5729330DA828B8E /* PravilaIgara.swift */; };
+		2576BE31D3A9356BB1AAED39 /* JedanTelefonPravila.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A96098E2769A2AAD3FA0B8 /* JedanTelefonPravila.swift */; };
 		261B382FDDCAFAA8C53F2083 /* Stanja.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9F64A8AFFE39B4C750940D /* Stanja.swift */; };
 		26D858BE8481581B323693B7 /* Obavestenja.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A716D686174F9669BEE6D1 /* Obavestenja.swift */; };
+		2A9CA2BDD6D1113C65A3187E /* TrkaUVis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75311C1FF780603EF73FC974 /* TrkaUVis.swift */; };
 		2C4463F75E1A523C629CD94D /* rezervna-pitanja.json in Resources */ = {isa = PBXBuildFile; fileRef = ED18EE7D3B6358D185964D21 /* rezervna-pitanja.json */; };
 		2CE48B3BD9669831B76FB487 /* PetSlovaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0ADE40E70EA72D254906509 /* PetSlovaView.swift */; };
 		2D8443C5A3EC57DD1DF3914D /* LanacView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA29766305ACBC4993112B9E /* LanacView.swift */; };
 		2F2A5B2083A815BC2207536F /* SpaceGrotesk.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 54904A90E4F31096FFC39BC3 /* SpaceGrotesk.ttf */; };
+		30F3259845E224F858193A66 /* Agent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B9822A95D36FDA5E2F2E12 /* Agent.swift */; };
 		3527521AD1FF0D977ABB364A /* ProKviz.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4B80D0067FB0FF1E210FA7 /* ProKviz.swift */; };
+		37120DAF388C97430352A2D7 /* DrustvoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96C33631B7C7BBD74C9B45A6 /* DrustvoView.swift */; };
 		37F25E7B50B965E5E85F1201 /* IstraziView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05C7AF96D425523C288508F2 /* IstraziView.swift */; };
 		3BF7E2FAF67C7A5F4F781EEA /* Obilazak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09E266FED6A49B6F5D0693F3 /* Obilazak.swift */; };
 		3C1CC6F402F2D11415801700 /* RangListaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F10249862B69C9DB1C2FE3C /* RangListaView.swift */; };
@@ -43,21 +55,47 @@
 		3D00D47993EFA8CC8E52EC12 /* svet.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F1564D794D2693A00D0D719 /* svet.json */; };
 		3E662A73A9D855F28C5C8B02 /* DodajPitanjeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A374466371527B9D03EABDED /* DodajPitanjeView.swift */; };
 		428931F2312484F1CDD4C376 /* IgraciView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F0EABC211BDBE5F2FAA8CB /* IgraciView.swift */; };
+		446DB44BB049580DE2722483 /* GradCrtez.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38788D6A34EB7A50F7CF9E41 /* GradCrtez.swift */; };
+		44B2631D00709C477B9620C2 /* NaSlovoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057AB792A7EF2DB657A29A7D /* NaSlovoView.swift */; };
 		45897423F282A9F4149E881A /* KvizIgraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81EA136C8D52FFD7F5E1877D /* KvizIgraView.swift */; };
+		46C72329E610DAB06888B3C8 /* JambView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD22F0A7B4CF097058962FF /* JambView.swift */; };
 		46F4F57BFFF9FC3D1614C520 /* PravilaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F6710AA06B54EA34503FFA1 /* PravilaTests.swift */; };
+		47E7072CEFC5E173D712C9A3 /* MozgaliceIgre.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFDBE406AB6512596EF02310 /* MozgaliceIgre.swift */; };
+		48F2A6008DD490359D05770D /* IgraonicaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B60D50E34B44AEB5159C93F /* IgraonicaView.swift */; };
+		4AB5C992F57B92E3AAC20136 /* MozgaliceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0660E860594CE34A4F831 /* MozgaliceTests.swift */; };
+		4ECBE2F52D44AC4A8AB5AB1C /* Jezik.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43753B6C34A21880EDFB85F8 /* Jezik.swift */; };
 		50324E525E263ECBAFA7CA22 /* Partija.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF23D03C5EDB331D59A95605 /* Partija.swift */; };
 		52A6CB51F2774A27AB5E9FE8 /* Katalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2735B64623C0DCC699BAC21A /* Katalog.swift */; };
+		54BFF7F50979A44D81E7D561 /* MojRecnik.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E613CC7E48E66839A299A4B /* MojRecnik.swift */; };
 		57AF1AC728C4AF4670868DC8 /* IgreReciSoba.swift in Sources */ = {isa = PBXBuildFile; fileRef = D31D872355B690729461CF6C /* IgreReciSoba.swift */; };
 		583EF28111F53188EA0E898E /* PocetnaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C5AC4CC3916A6E90BB355C /* PocetnaView.swift */; };
+		5A2DE830F72291BD514FC62D /* Polica.swift in Sources */ = {isa = PBXBuildFile; fileRef = C244224A256236FDA2EBBBA6 /* Polica.swift */; };
+		5F21FE5276AAD6A0F0B9F224 /* LigaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93BEB7A38325FDEE02E16105 /* LigaView.swift */; };
+		62EC157D709212A2EB6D24F7 /* JedanTelefonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9F648093E84519FE52356C /* JedanTelefonView.swift */; };
 		665DBBCB7AA19249993E081B /* PravniTekstView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61866EE0EF66243C12882DE3 /* PravniTekstView.swift */; };
 		69B3F895B86AFDB5433CFDA9 /* ReprodukcijaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC35EF24968986A42EF3EEFC /* ReprodukcijaView.swift */; };
+		6A3EEA9C5702CA3AF005C727 /* NeLjutiSe.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2F45A98FA661406D1CD585E /* NeLjutiSe.swift */; };
+		6C2FC7D8EDC13890B0C9ECAD /* Neboder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B42882C8AF2CB4E8016AB99 /* Neboder.swift */; };
+		6C59DF045DD9D939144D230F /* ZurkaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44FAE303BB3EEA79A0BF6FFA /* ZurkaView.swift */; };
+		6DC1A38608A4D12C0361A096 /* NeLjutiSeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69F5869E758670A9D60ED1F6 /* NeLjutiSeView.swift */; };
 		6E7C2DDB0843ED38A1D2642D /* MapaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A53034F0CC8C1D196D136 /* MapaView.swift */; };
+		6EFD66EF53DA9A093A09DB77 /* MozgalicePravila.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA04B8DADF96C36E1A11315 /* MozgalicePravila.swift */; };
 		7016CB2273430A0742F52BF9 /* Takmicenje.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FE28FC6FABA95A3BD956609 /* Takmicenje.swift */; };
 		70203C908BBD6D9059387F05 /* cinjenice.json in Resources */ = {isa = PBXBuildFile; fileRef = D370A58A8A6F237287D8C8A5 /* cinjenice.json */; };
+		70B77AE59A425DBD4958FA17 /* ParkCrtez.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB21F109B5D27151D7248CF /* ParkCrtez.swift */; };
+		70FDBAD10792DA8779F0490B /* PolicaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7355CDBDBF8CA5083D8FD9B4 /* PolicaView.swift */; };
 		716E26AD7BF3ED3A524DEF4F /* VezaOsvajanja.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EBF51989642885311008168 /* VezaOsvajanja.swift */; };
 		71712F6A7F4A8B220A1D668A /* ProKvizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439C9475647BD63A6D08009F /* ProKvizView.swift */; };
 		73997394D3DA009D5F171A26 /* Supabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31F7FFAE025C531368758B6B /* Supabase.swift */; };
+		739C08B65FED8F96177F5BAF /* DrustvoPitanja.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C6C8FF54B5E2BC616E7B19 /* DrustvoPitanja.swift */; };
+		74B394B55C99A6B74A5333FD /* OsvajacDelovi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80CEDEF6573092D268ADBDA8 /* OsvajacDelovi.swift */; };
+		750E5994FDF901AD4F585C5D /* NeboderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5D2865772783F5DDB8E7D8 /* NeboderView.swift */; };
+		763FCB86B51511DCC66DEE73 /* PolicaSvet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C2DA8D79E99F06DAE2AAA9 /* PolicaSvet.swift */; };
+		76E7978B8C238B84E35DAAE7 /* Puzzle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E38E659F6A223911D7CC86E2 /* Puzzle.swift */; };
 		77F63A8FCF16590CFF5F6605 /* Pomoci.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7ADDBDB840BC23F5F260BF6 /* Pomoci.swift */; };
+		781686F0D8815E67461E78D3 /* SpajanjeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4893B226387AE75496921418 /* SpajanjeView.swift */; };
+		78AB06CE48C75193C958F5DB /* Proba.swift in Sources */ = {isa = PBXBuildFile; fileRef = DED0E304286F54D192564758 /* Proba.swift */; };
+		7A458B72274CA34E8BE5BA81 /* Muzika.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF2CD7401429D17E147B6986 /* Muzika.swift */; };
 		7DA75BC772EC4344C84E7F74 /* ProfilDelovi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD48DD303A60EBF63230C73 /* ProfilDelovi.swift */; };
 		7FFCC0CE9EE1B912E103EAA2 /* PozivView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C39395986B0EF2616D14E42D /* PozivView.swift */; };
 		8738212FF8FDF688D8A33D50 /* Kes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC90A9F24AA0752A86061A56 /* Kes.swift */; };
@@ -66,11 +104,14 @@
 		89354779655AA3DBAA89BF20 /* KarijeraVodic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E7796AA3458158A8D9A6799 /* KarijeraVodic.swift */; };
 		903540472589505ABC4A05FF /* Sesija.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA657A4E3E3FACD279AAAFF6 /* Sesija.swift */; };
 		90470CF5ABF49C8B3AB7515E /* Zvuk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2483BC76902BF318AFB375A7 /* Zvuk.swift */; };
+		94127E201500D9A4111340F9 /* KaravanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEC340A3C59E4DF6FA296F89 /* KaravanView.swift */; };
 		94A40F6389BB4BF54FD2D83C /* CekaonicaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F7AE28C4768AD156522D1E9 /* CekaonicaView.swift */; };
 		95611F5D5C1E2A93B7B1E6E0 /* IgreReciDelovi.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33A85D1ACB8AEC76CFE459C /* IgreReciDelovi.swift */; };
 		96BA7A00456182AE56F945EE /* zvuci in Resources */ = {isa = PBXBuildFile; fileRef = C3149020E63844C84F392134 /* zvuci */; };
 		97C0163363EB6191EB57F710 /* KarijeraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0C841829352954C00ECF74A /* KarijeraView.swift */; };
 		97F9E9744B01B51C873087D0 /* Strategija.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33B2A6EBB529E67DD79F10A8 /* Strategija.swift */; };
+		982E70710D8A00DFAF8A714D /* Mafija.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F49B7B99CC47A1A5DAD813 /* Mafija.swift */; };
+		9CC254213677AFC32EB33428 /* Brodovi.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8AD0502E4034F25207E7C5C /* Brodovi.swift */; };
 		9CD555FBE9D2697A940E4220 /* Deljenje.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2856025DB812ADE6E90E185 /* Deljenje.swift */; };
 		9CED7A42B00E80536D13BEE9 /* DeljenjeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26009EDFA71CD993EFB9CD91 /* DeljenjeTests.swift */; };
 		9E42BFA4679D26432E5E7329 /* KlasicniKviz.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A28076E53EBB4D859B09B8 /* KlasicniKviz.swift */; };
@@ -79,29 +120,52 @@
 		AB7E513DA24E5A6C2E85353A /* Sef.swift in Sources */ = {isa = PBXBuildFile; fileRef = A005F987A3873107F5EDBA7B /* Sef.swift */; };
 		AC2CFAE64A14E4388853526C /* ProfilFokus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71C1BCDE9889B03F9B8E1847 /* ProfilFokus.swift */; };
 		B1B33A040695D19CE2E90DDF /* PremetaljkaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A885919E83228A7D1899F0EE /* PremetaljkaView.swift */; };
+		B51C69CDDBE1F6B93FBC6FFE /* Zurka.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5665CF3C4BC2FD5946D23EC /* Zurka.swift */; };
 		B56A496BE96619CA4DCC3E0D /* PrijavaTok.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2D4930B06633BBCB815E047 /* PrijavaTok.swift */; };
 		B693FED31E83ACAE9BD09C7C /* KarijeraModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A3CF7C1328FA8B0CEC8B25 /* KarijeraModel.swift */; };
+		B74A3112F0109F2AEBAFEAE9 /* PuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A020865854654374AAB698 /* PuzzleView.swift */; };
 		B994164AE2407DED38809E06 /* TakmicenjeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 850029BBB58B689721AB9046 /* TakmicenjeView.swift */; };
+		BABC74A00832E01534F1B67D /* ScenaTeme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F79F451A28F4AA6230028883 /* ScenaTeme.swift */; };
 		BB2668A58EBAFDF2DE16049A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B5722E36D4D10B82CA29702D /* PrivacyInfo.xcprivacy */; };
 		BBCB7350D0962129AC532351 /* PitanjeKartica.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6EBAC1E7BB1A11085267361 /* PitanjeKartica.swift */; };
+		BC97002FC14C306072E74C0A /* SpajanjeSvet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0021E83A74B7EF55A42585DB /* SpajanjeSvet.swift */; };
 		BC9883237C17D6AFD2E2F27C /* DuelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5B01F4A078C87D64CDF316 /* DuelModel.swift */; };
+		BCC9C8F12C987D0533B236C7 /* SobaDrustva.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8BE2368003366217B4C48B5 /* SobaDrustva.swift */; };
+		BE432365E2C8986E864E90F1 /* DrustvenaIgra.swift in Sources */ = {isa = PBXBuildFile; fileRef = E45ED257998A60BA0C990865 /* DrustvenaIgra.swift */; };
 		BED1E2AF720FCFAAB3E150A3 /* PocetakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD3B22B0092C8C5E229F31E2 /* PocetakView.swift */; };
+		C0514E9475FCA6B536EE8A3D /* NaSlovo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A08997491553D98FE0C6F2C4 /* NaSlovo.swift */; };
+		C079B533F004E1D519172751 /* Okretanje.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992052E3B1F4E1BA7C6B7C63 /* Okretanje.swift */; };
 		C09D8D54B44C7B8854C34CBB /* Mreza.swift in Sources */ = {isa = PBXBuildFile; fileRef = C46E3F9E4B91BE3482AF4C62 /* Mreza.swift */; };
 		C262FF36BD777C5EA09895F2 /* IgreReciView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2DC24E34303965E9E62503 /* IgreReciView.swift */; };
 		C2B3C862025B8B089F8A7009 /* PravilaIgaraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40C85D88E3A852C800880AE /* PravilaIgaraView.swift */; };
+		C32FF0BE29D4BD1B6F116263 /* KaravanCrtez.swift in Sources */ = {isa = PBXBuildFile; fileRef = C444D7E9B1A83E885DCC540D /* KaravanCrtez.swift */; };
 		C36FD053D30EB4B0B092DD13 /* Zajednica.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91918B251164FE864A3ACAE6 /* Zajednica.swift */; };
 		C3EAF42A951C277C6DE54E25 /* SefBanke.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE6D6224B3FAAA1B954DBAD /* SefBanke.swift */; };
 		C54B9D6BABAC640CC05CCDAF /* ProfilTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A637CA3173D06B74590C1FC /* ProfilTests.swift */; };
+		CCED72EDC9CBB7D84F8610F1 /* BrodoviCrtez.swift in Sources */ = {isa = PBXBuildFile; fileRef = F07AE1A024912DCE9252A167 /* BrodoviCrtez.swift */; };
+		D1F1008FF18D3869C267841C /* Jamb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50EDBCC5B008CF35925FB861 /* Jamb.swift */; };
+		D979A070DB3814970D53E615 /* NeboderCrtez.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10AFB1E898F964BB6CA5C5A2 /* NeboderCrtez.swift */; };
+		DA8978104FC0B6FD057CBA57 /* DrustvoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AA3E32B74052465A2B82B34 /* DrustvoTests.swift */; };
 		DB02143D99E7EA871FAF6BC4 /* IsoGrad.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECAB312008C88139BF1D0849 /* IsoGrad.swift */; };
 		DC383F369D43372F30E58D7F /* KarteMisijaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E2CBDFF15665A79F1ED5FB /* KarteMisijaView.swift */; };
+		DD388167B644913B29C0A5BE /* ReciCrtezi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB45BC8F5EC4AF0FAB563F4 /* ReciCrtezi.swift */; };
+		DF71F64E5128F3C7FB0CADA0 /* Pozadine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52F56EF7597EFB7B9EA69D20 /* Pozadine.swift */; };
 		E00FDA337B41597BB54B5DFC /* GradProba.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31FCF83603B4A92B38B50C05 /* GradProba.swift */; };
 		E017208ECD1E8EBA4BFB6B72 /* Strategija2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DB38265F93AC81E82D2383 /* Strategija2.swift */; };
 		E2485F1C49D34F7E21F4C64A /* LibrumKvizApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC227D8E84CCA578950E363A /* LibrumKvizApp.swift */; };
 		E38F45BDB585442A35A140EC /* Napredak.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8DAF98DC73C562F246D261F /* Napredak.swift */; };
+		E6675B41901863C0FA94D312 /* MafijaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F0E1484C818779C3E7D88F /* MafijaView.swift */; };
+		EA4085403A893BFF915F5022 /* DrustvoReci.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97F8DBBC0A3BEB758E6228C4 /* DrustvoReci.swift */; };
+		EC7D341583AF0F92748B9611 /* SkejterCrtez.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF8317C28334A5E86B53380D /* SkejterCrtez.swift */; };
 		EC98C10A81AEE13704265DA7 /* BrziKvizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4398B59F97C72B843ADF0FC9 /* BrziKvizView.swift */; };
 		ED409784350F1256195B3AA3 /* SifraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0A00F246C5B17AD51C6151 /* SifraView.swift */; };
 		EEB388B84A027D625EC2BF06 /* avatari in Resources */ = {isa = PBXBuildFile; fileRef = E8673969A4CAB7BE98C82B6C /* avatari */; };
+		EF6962B113016F880422C55E /* KarijeraDelovi.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEEDA304E8A678B515F77BEF /* KarijeraDelovi.swift */; };
+		F3F566B7C6423A934688C7E8 /* ReciPravila.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4E8C1B2F6A4A90ECE147662 /* ReciPravila.swift */; };
+		F76C17A885BF79FC4E92C57D /* Ucinak.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC8CC4284BBCA6394C88D77 /* Ucinak.swift */; };
+		F9F8711DE25A16690FDED00A /* SkejterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AF058FECC044F42F54EB73A /* SkejterView.swift */; };
 		FA014B7195A7B3453DF34F47 /* KvizTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BABBAF67F52C5607DA7A66E0 /* KvizTests.swift */; };
+		FB883187D5266D8CB144A66B /* ReciView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AAF4A07FFFE1834A639D3CE /* ReciView.swift */; };
 		FC3DB799164BCDB3F3F119D0 /* VesanjeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB7B9F3BC8EA4C361AEF287B /* VesanjeView.swift */; };
 		FE1CF6DDA39C272D6CAACC7D /* UkrstenicaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F13FE2D3298EE172B82590A8 /* UkrstenicaView.swift */; };
 		FFE179CB00A9781DA98CB236 /* kancelarija.json in Resources */ = {isa = PBXBuildFile; fileRef = F497C6AB04EE6D6C7E3315D6 /* kancelarija.json */; };
@@ -119,18 +183,29 @@
 
 /* Begin PBXFileReference section */
 		00104B1D862D97641324820C /* Dijalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dijalog.swift; sourceTree = "<group>"; };
+		0021E83A74B7EF55A42585DB /* SpajanjeSvet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpajanjeSvet.swift; sourceTree = "<group>"; };
+		00F49B7B99CC47A1A5DAD813 /* Mafija.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mafija.swift; sourceTree = "<group>"; };
 		03A716D686174F9669BEE6D1 /* Obavestenja.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Obavestenja.swift; sourceTree = "<group>"; };
 		03E2CBDFF15665A79F1ED5FB /* KarteMisijaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KarteMisijaView.swift; sourceTree = "<group>"; };
+		057AB792A7EF2DB657A29A7D /* NaSlovoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaSlovoView.swift; sourceTree = "<group>"; };
 		05C7AF96D425523C288508F2 /* IstraziView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IstraziView.swift; sourceTree = "<group>"; };
+		05F0E1484C818779C3E7D88F /* MafijaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MafijaView.swift; sourceTree = "<group>"; };
 		07EFF7AD79F8D2B6161CF43F /* Iskakanja.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Iskakanja.swift; sourceTree = "<group>"; };
 		096154B7FE7443B80C4E5CA7 /* PaketPitanja.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaketPitanja.swift; sourceTree = "<group>"; };
 		09E266FED6A49B6F5D0693F3 /* Obilazak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Obilazak.swift; sourceTree = "<group>"; };
+		0AA3E32B74052465A2B82B34 /* DrustvoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrustvoTests.swift; sourceTree = "<group>"; };
 		0D48064B32341C34B07F6ED9 /* OsvajanjeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OsvajanjeModel.swift; sourceTree = "<group>"; };
+		0DF4B0946D340ED80FFD165E /* mozgalice.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = mozgalice.json; sourceTree = "<group>"; };
+		10AFB1E898F964BB6CA5C5A2 /* NeboderCrtez.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeboderCrtez.swift; sourceTree = "<group>"; };
 		11EB472B5832198C4CAE86B2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1945DDD0C20598A3B107F59D /* Karavan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Karavan.swift; sourceTree = "<group>"; };
 		229A92ECF44D177249BF8DAA /* ZmijaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZmijaView.swift; sourceTree = "<group>"; };
+		22A96098E2769A2AAD3FA0B8 /* JedanTelefonPravila.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JedanTelefonPravila.swift; sourceTree = "<group>"; };
 		2483BC76902BF318AFB375A7 /* Zvuk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Zvuk.swift; sourceTree = "<group>"; };
 		26009EDFA71CD993EFB9CD91 /* DeljenjeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeljenjeTests.swift; sourceTree = "<group>"; };
 		2735B64623C0DCC699BAC21A /* Katalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Katalog.swift; sourceTree = "<group>"; };
+		2909863A6F57A915C1946693 /* Skejter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Skejter.swift; sourceTree = "<group>"; };
+		2B60D50E34B44AEB5159C93F /* IgraonicaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IgraonicaView.swift; sourceTree = "<group>"; };
 		2EBF51989642885311008168 /* VezaOsvajanja.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VezaOsvajanja.swift; sourceTree = "<group>"; };
 		2FF3937835EE161D1EC5C164 /* LibrumKviz.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LibrumKviz.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		30A3F1D8E5729330DA828B8E /* PravilaIgara.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PravilaIgara.swift; sourceTree = "<group>"; };
@@ -138,92 +213,194 @@
 		31FCF83603B4A92B38B50C05 /* GradProba.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradProba.swift; sourceTree = "<group>"; };
 		33B2A6EBB529E67DD79F10A8 /* Strategija.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strategija.swift; sourceTree = "<group>"; };
 		377BF226B4D8E93DA5296310 /* ProfilView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilView.swift; sourceTree = "<group>"; };
+		38788D6A34EB7A50F7CF9E41 /* GradCrtez.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradCrtez.swift; sourceTree = "<group>"; };
 		3AD48DD303A60EBF63230C73 /* ProfilDelovi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilDelovi.swift; sourceTree = "<group>"; };
+		3B42882C8AF2CB4E8016AB99 /* Neboder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Neboder.swift; sourceTree = "<group>"; };
 		3ECE1807307127290BC2A8A2 /* zanimljivosti.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = zanimljivosti.json; sourceTree = "<group>"; };
+		3FD79347C316101239FE3A4D /* Korice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Korice.swift; sourceTree = "<group>"; };
+		43753B6C34A21880EDFB85F8 /* Jezik.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Jezik.swift; sourceTree = "<group>"; };
 		4398B59F97C72B843ADF0FC9 /* BrziKvizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrziKvizView.swift; sourceTree = "<group>"; };
 		439C9475647BD63A6D08009F /* ProKvizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProKvizView.swift; sourceTree = "<group>"; };
+		44FAE303BB3EEA79A0BF6FFA /* ZurkaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZurkaView.swift; sourceTree = "<group>"; };
+		4893B226387AE75496921418 /* SpajanjeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpajanjeView.swift; sourceTree = "<group>"; };
+		4AF058FECC044F42F54EB73A /* SkejterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkejterView.swift; sourceTree = "<group>"; };
 		4C5B01F4A078C87D64CDF316 /* DuelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelModel.swift; sourceTree = "<group>"; };
 		4E7796AA3458158A8D9A6799 /* KarijeraVodic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KarijeraVodic.swift; sourceTree = "<group>"; };
+		50EDBCC5B008CF35925FB861 /* Jamb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Jamb.swift; sourceTree = "<group>"; };
+		52F56EF7597EFB7B9EA69D20 /* Pozadine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pozadine.swift; sourceTree = "<group>"; };
 		54904A90E4F31096FFC39BC3 /* SpaceGrotesk.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = SpaceGrotesk.ttf; sourceTree = "<group>"; };
 		54F0EABC211BDBE5F2FAA8CB /* IgraciView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IgraciView.swift; sourceTree = "<group>"; };
+		57C2DA8D79E99F06DAE2AAA9 /* PolicaSvet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolicaSvet.swift; sourceTree = "<group>"; };
 		5BC122E2F95BBB621DCED093 /* ArchivoBlack-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ArchivoBlack-Regular.ttf"; sourceTree = "<group>"; };
 		5F6710AA06B54EA34503FFA1 /* PravilaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PravilaTests.swift; sourceTree = "<group>"; };
 		5F7AE28C4768AD156522D1E9 /* CekaonicaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CekaonicaView.swift; sourceTree = "<group>"; };
 		61866EE0EF66243C12882DE3 /* PravniTekstView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PravniTekstView.swift; sourceTree = "<group>"; };
 		63DB38265F93AC81E82D2383 /* Strategija2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strategija2.swift; sourceTree = "<group>"; };
 		66D02E65DEA3DEAC6DE55323 /* SvajpNazad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SvajpNazad.swift; sourceTree = "<group>"; };
+		69F5869E758670A9D60ED1F6 /* NeLjutiSeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeLjutiSeView.swift; sourceTree = "<group>"; };
 		6A637CA3173D06B74590C1FC /* ProfilTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilTests.swift; sourceTree = "<group>"; };
+		6AAF4A07FFFE1834A639D3CE /* ReciView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReciView.swift; sourceTree = "<group>"; };
 		6B163B87CAB64E3714EF7F6E /* KarijeraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KarijeraTests.swift; sourceTree = "<group>"; };
+		6DB45BC8F5EC4AF0FAB563F4 /* ReciCrtezi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReciCrtezi.swift; sourceTree = "<group>"; };
+		6E5D2865772783F5DDB8E7D8 /* NeboderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeboderView.swift; sourceTree = "<group>"; };
+		6E613CC7E48E66839A299A4B /* MojRecnik.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MojRecnik.swift; sourceTree = "<group>"; };
+		6EB21F109B5D27151D7248CF /* ParkCrtez.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkCrtez.swift; sourceTree = "<group>"; };
 		6F10249862B69C9DB1C2FE3C /* RangListaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangListaView.swift; sourceTree = "<group>"; };
 		71C1BCDE9889B03F9B8E1847 /* ProfilFokus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilFokus.swift; sourceTree = "<group>"; };
+		7355CDBDBF8CA5083D8FD9B4 /* PolicaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolicaView.swift; sourceTree = "<group>"; };
+		75311C1FF780603EF73FC974 /* TrkaUVis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrkaUVis.swift; sourceTree = "<group>"; };
 		78A9C8422D11CA30E684D18A /* Ulica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ulica.swift; sourceTree = "<group>"; };
 		7BE6D6224B3FAAA1B954DBAD /* SefBanke.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SefBanke.swift; sourceTree = "<group>"; };
 		7C2DC24E34303965E9E62503 /* IgreReciView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IgreReciView.swift; sourceTree = "<group>"; };
 		7F1564D794D2693A00D0D719 /* svet.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = svet.json; sourceTree = "<group>"; };
+		80CEDEF6573092D268ADBDA8 /* OsvajacDelovi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OsvajacDelovi.swift; sourceTree = "<group>"; };
+		81A020865854654374AAB698 /* PuzzleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleView.swift; sourceTree = "<group>"; };
 		81EA136C8D52FFD7F5E1877D /* KvizIgraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KvizIgraView.swift; sourceTree = "<group>"; };
 		850029BBB58B689721AB9046 /* TakmicenjeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakmicenjeView.swift; sourceTree = "<group>"; };
 		8C4222EFF42A2FE500717495 /* LibrumKvizTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LibrumKvizTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8DE22BD71C50FF79431AE598 /* AgentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentView.swift; sourceTree = "<group>"; };
 		8E23BC38A1A6DF9E968C7A2B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		8EE67D5D445E8B40477F2C4B /* MozgaliceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MozgaliceView.swift; sourceTree = "<group>"; };
 		91918B251164FE864A3ACAE6 /* Zajednica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Zajednica.swift; sourceTree = "<group>"; };
 		92A49D2BE31CA5BBE238AC26 /* Tema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tema.swift; sourceTree = "<group>"; };
+		92B9822A95D36FDA5E2F2E12 /* Agent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Agent.swift; sourceTree = "<group>"; };
+		93BEB7A38325FDEE02E16105 /* LigaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LigaView.swift; sourceTree = "<group>"; };
 		94A28076E53EBB4D859B09B8 /* KlasicniKviz.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KlasicniKviz.swift; sourceTree = "<group>"; };
 		9520C70477E53D17559C0BF0 /* Nebo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nebo.swift; sourceTree = "<group>"; };
+		96C33631B7C7BBD74C9B45A6 /* DrustvoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrustvoView.swift; sourceTree = "<group>"; };
+		97F8DBBC0A3BEB758E6228C4 /* DrustvoReci.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrustvoReci.swift; sourceTree = "<group>"; };
+		98C6C8FF54B5E2BC616E7B19 /* DrustvoPitanja.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrustvoPitanja.swift; sourceTree = "<group>"; };
+		992052E3B1F4E1BA7C6B7C63 /* Okretanje.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Okretanje.swift; sourceTree = "<group>"; };
 		9AA1A6BD0343112C3C4A3D70 /* LibrumKviz.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LibrumKviz.entitlements; sourceTree = "<group>"; };
 		9FE28FC6FABA95A3BD956609 /* Takmicenje.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Takmicenje.swift; sourceTree = "<group>"; };
 		9FED500CF38EA749232AE59B /* Pravila.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pravila.swift; sourceTree = "<group>"; };
 		A005F987A3873107F5EDBA7B /* Sef.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sef.swift; sourceTree = "<group>"; };
+		A08997491553D98FE0C6F2C4 /* NaSlovo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaSlovo.swift; sourceTree = "<group>"; };
+		A1D0660E860594CE34A4F831 /* MozgaliceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MozgaliceTests.swift; sourceTree = "<group>"; };
 		A374466371527B9D03EABDED /* DodajPitanjeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DodajPitanjeView.swift; sourceTree = "<group>"; };
+		A4E8C1B2F6A4A90ECE147662 /* ReciPravila.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReciPravila.swift; sourceTree = "<group>"; };
 		A885919E83228A7D1899F0EE /* PremetaljkaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremetaljkaView.swift; sourceTree = "<group>"; };
 		A888EF4247356C4BAE44843E /* OsvajanjeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OsvajanjeView.swift; sourceTree = "<group>"; };
 		AA657A4E3E3FACD279AAAFF6 /* Sesija.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sesija.swift; sourceTree = "<group>"; };
+		AF2CD7401429D17E147B6986 /* Muzika.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Muzika.swift; sourceTree = "<group>"; };
 		B2C5AC4CC3916A6E90BB355C /* PocetnaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocetnaView.swift; sourceTree = "<group>"; };
 		B34A53034F0CC8C1D196D136 /* MapaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapaView.swift; sourceTree = "<group>"; };
 		B5722E36D4D10B82CA29702D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B8BE2368003366217B4C48B5 /* SobaDrustva.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SobaDrustva.swift; sourceTree = "<group>"; };
+		BA9F648093E84519FE52356C /* JedanTelefonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JedanTelefonView.swift; sourceTree = "<group>"; };
 		BABBAF67F52C5607DA7A66E0 /* KvizTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KvizTests.swift; sourceTree = "<group>"; };
 		BAFFCA3548DA34D481D4CB06 /* IgreReciModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IgreReciModel.swift; sourceTree = "<group>"; };
 		BB7B9F3BC8EA4C361AEF287B /* VesanjeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VesanjeView.swift; sourceTree = "<group>"; };
 		BF0A00F246C5B17AD51C6151 /* SifraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SifraView.swift; sourceTree = "<group>"; };
 		C0C841829352954C00ECF74A /* KarijeraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KarijeraView.swift; sourceTree = "<group>"; };
 		C19BD79E1511E1ED3C5A3839 /* igre */ = {isa = PBXFileReference; lastKnownFileType = folder; name = igre; path = ../../src/lib/igre; sourceTree = SOURCE_ROOT; };
+		C244224A256236FDA2EBBBA6 /* Polica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Polica.swift; sourceTree = "<group>"; };
 		C252B80B896419F11D4AAC60 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		C3149020E63844C84F392134 /* zvuci */ = {isa = PBXFileReference; lastKnownFileType = folder; name = zvuci; path = ../zvuci; sourceTree = SOURCE_ROOT; };
 		C33A85D1ACB8AEC76CFE459C /* IgreReciDelovi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IgreReciDelovi.swift; sourceTree = "<group>"; };
 		C39395986B0EF2616D14E42D /* PozivView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PozivView.swift; sourceTree = "<group>"; };
+		C444D7E9B1A83E885DCC540D /* KaravanCrtez.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaravanCrtez.swift; sourceTree = "<group>"; };
 		C46E3F9E4B91BE3482AF4C62 /* Mreza.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mreza.swift; sourceTree = "<group>"; };
 		C4F93A5F9CE826F189F6EF69 /* KarijeraFirmaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KarijeraFirmaView.swift; sourceTree = "<group>"; };
+		C8AD0502E4034F25207E7C5C /* Brodovi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brodovi.swift; sourceTree = "<group>"; };
+		C9542365C9566C5C737D03D9 /* StoMafije.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoMafije.swift; sourceTree = "<group>"; };
 		CB9F64A8AFFE39B4C750940D /* Stanja.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stanja.swift; sourceTree = "<group>"; };
 		CC227D8E84CCA578950E363A /* LibrumKvizApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrumKvizApp.swift; sourceTree = "<group>"; };
 		CC90A9F24AA0752A86061A56 /* Kes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Kes.swift; sourceTree = "<group>"; };
+		CEEDA304E8A678B515F77BEF /* KarijeraDelovi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KarijeraDelovi.swift; sourceTree = "<group>"; };
 		D2856025DB812ADE6E90E185 /* Deljenje.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Deljenje.swift; sourceTree = "<group>"; };
 		D31D872355B690729461CF6C /* IgreReciSoba.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IgreReciSoba.swift; sourceTree = "<group>"; };
 		D370A58A8A6F237287D8C8A5 /* cinjenice.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = cinjenice.json; sourceTree = "<group>"; };
 		D5A3CF7C1328FA8B0CEC8B25 /* KarijeraModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KarijeraModel.swift; sourceTree = "<group>"; };
 		D8DAF98DC73C562F246D261F /* Napredak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Napredak.swift; sourceTree = "<group>"; };
 		DC35EF24968986A42EF3EEFC /* ReprodukcijaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReprodukcijaView.swift; sourceTree = "<group>"; };
+		DDA04B8DADF96C36E1A11315 /* MozgalicePravila.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MozgalicePravila.swift; sourceTree = "<group>"; };
+		DED0E304286F54D192564758 /* Proba.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Proba.swift; sourceTree = "<group>"; };
 		DF770D2C16FF4794DB1C947F /* KarijeraIgraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KarijeraIgraView.swift; sourceTree = "<group>"; };
 		E02146981A810C211882E971 /* DuelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelView.swift; sourceTree = "<group>"; };
 		E0ADE40E70EA72D254906509 /* PetSlovaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetSlovaView.swift; sourceTree = "<group>"; };
 		E2D4930B06633BBCB815E047 /* PrijavaTok.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrijavaTok.swift; sourceTree = "<group>"; };
+		E38E659F6A223911D7CC86E2 /* Puzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle.swift; sourceTree = "<group>"; };
 		E3B900417CC7C158B4CD0455 /* UvodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UvodView.swift; sourceTree = "<group>"; };
 		E40C85D88E3A852C800880AE /* PravilaIgaraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PravilaIgaraView.swift; sourceTree = "<group>"; };
+		E45ED257998A60BA0C990865 /* DrustvenaIgra.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrustvenaIgra.swift; sourceTree = "<group>"; };
+		E5665CF3C4BC2FD5946D23EC /* Zurka.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Zurka.swift; sourceTree = "<group>"; };
 		E6EBAC1E7BB1A11085267361 /* PitanjeKartica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitanjeKartica.swift; sourceTree = "<group>"; };
 		E8673969A4CAB7BE98C82B6C /* avatari */ = {isa = PBXFileReference; lastKnownFileType = folder; name = avatari; path = ../../public/avatari; sourceTree = SOURCE_ROOT; };
 		ECAB312008C88139BF1D0849 /* IsoGrad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IsoGrad.swift; sourceTree = "<group>"; };
 		ED18EE7D3B6358D185964D21 /* rezervna-pitanja.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "rezervna-pitanja.json"; sourceTree = "<group>"; };
 		EE4B80D0067FB0FF1E210FA7 /* ProKviz.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProKviz.swift; sourceTree = "<group>"; };
 		EEE3D9241CAA2BC2F498AE86 /* SlikeUnapred.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlikeUnapred.swift; sourceTree = "<group>"; };
+		F07AE1A024912DCE9252A167 /* BrodoviCrtez.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrodoviCrtez.swift; sourceTree = "<group>"; };
 		F13FE2D3298EE172B82590A8 /* UkrstenicaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UkrstenicaView.swift; sourceTree = "<group>"; };
+		F2F45A98FA661406D1CD585E /* NeLjutiSe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeLjutiSe.swift; sourceTree = "<group>"; };
 		F3AB3B786514F9B55415ED5B /* BitkaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitkaView.swift; sourceTree = "<group>"; };
 		F497C6AB04EE6D6C7E3315D6 /* kancelarija.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = kancelarija.json; sourceTree = "<group>"; };
 		F583C72551710F26BE8F03A4 /* Konfiguracija.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Konfiguracija.xcconfig; sourceTree = "<group>"; };
 		F67BBE2A1B825BFE6E2F177F /* GradView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradView.swift; sourceTree = "<group>"; };
+		F79F451A28F4AA6230028883 /* ScenaTeme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenaTeme.swift; sourceTree = "<group>"; };
 		F7ADDBDB840BC23F5F260BF6 /* Pomoci.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pomoci.swift; sourceTree = "<group>"; };
+		F9EDDAEBB0D5B25FD99355F4 /* BrodoviView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrodoviView.swift; sourceTree = "<group>"; };
 		FA29766305ACBC4993112B9E /* LanacView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanacView.swift; sourceTree = "<group>"; };
+		FCD22F0A7B4CF097058962FF /* JambView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JambView.swift; sourceTree = "<group>"; };
 		FD3B22B0092C8C5E229F31E2 /* PocetakView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocetakView.swift; sourceTree = "<group>"; };
+		FEC340A3C59E4DF6FA296F89 /* KaravanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaravanView.swift; sourceTree = "<group>"; };
 		FF23D03C5EDB331D59A95605 /* Partija.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Partija.swift; sourceTree = "<group>"; };
+		FF8317C28334A5E86B53380D /* SkejterCrtez.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkejterCrtez.swift; sourceTree = "<group>"; };
+		FFC8CC4284BBCA6394C88D77 /* Ucinak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ucinak.swift; sourceTree = "<group>"; };
+		FFDBE406AB6512596EF02310 /* MozgaliceIgre.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MozgaliceIgre.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		0C1063BBD5B670314861477A /* Jamb */ = {
+			isa = PBXGroup;
+			children = (
+				50EDBCC5B008CF35925FB861 /* Jamb.swift */,
+				FCD22F0A7B4CF097058962FF /* JambView.swift */,
+			);
+			path = Jamb;
+			sourceTree = "<group>";
+		};
+		159329150BA8D43397717C6B /* Drustvo */ = {
+			isa = PBXGroup;
+			children = (
+				E45ED257998A60BA0C990865 /* DrustvenaIgra.swift */,
+				98C6C8FF54B5E2BC616E7B19 /* DrustvoPitanja.swift */,
+				97F8DBBC0A3BEB758E6228C4 /* DrustvoReci.swift */,
+				96C33631B7C7BBD74C9B45A6 /* DrustvoView.swift */,
+				B8BE2368003366217B4C48B5 /* SobaDrustva.swift */,
+				75311C1FF780603EF73FC974 /* TrkaUVis.swift */,
+				704A6650966B9BECB919E118 /* Agent */,
+				39726FE0CF82B5B18F8C9629 /* Brodovi */,
+				9EBF9D5DA2DBAFEDBF2A3D9F /* Igraonica */,
+				0C1063BBD5B670314861477A /* Jamb */,
+				72C5342D57E5F4A82EC95404 /* JedanTelefon */,
+				7C6A99B78AD39127343BA31B /* Karavan */,
+				C02E26921EDF649E5DFC6832 /* Liga */,
+				7387FDA0DB96DED423BC9D06 /* Mafija */,
+				87BBB05498B438722C70691C /* NaSlovo */,
+				4218D9A913A29690899DF399 /* Neboder */,
+				16316138216B22ED7CB0EFEB /* NeLjutiSe */,
+				646C3D4073BDAA94A058F446 /* Polica */,
+				23E30C5E4D46BB79CDACE237 /* Puzzle */,
+				6BB5EC42DE4E161AB18ED63D /* Reci */,
+				98418FD7C0AE64148EC540FC /* Skejter */,
+				D3D103D6167C086B7A2023DD /* Spajanje */,
+				5A9047B887AE645B176CE16B /* Zurka */,
+			);
+			path = Drustvo;
+			sourceTree = "<group>";
+		};
+		16316138216B22ED7CB0EFEB /* NeLjutiSe */ = {
+			isa = PBXGroup;
+			children = (
+				F2F45A98FA661406D1CD585E /* NeLjutiSe.swift */,
+				69F5869E758670A9D60ED1F6 /* NeLjutiSeView.swift */,
+				6EB21F109B5D27151D7248CF /* ParkCrtez.swift */,
+			);
+			path = NeLjutiSe;
+			sourceTree = "<group>";
+		};
 		163A60252FB2261532248E3E /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -241,6 +418,17 @@
 			path = src;
 			sourceTree = "<group>";
 		};
+		18FB24FA72163542F82E65FB /* Mozgalice */ = {
+			isa = PBXGroup;
+			children = (
+				0DF4B0946D340ED80FFD165E /* mozgalice.json */,
+				FFDBE406AB6512596EF02310 /* MozgaliceIgre.swift */,
+				DDA04B8DADF96C36E1A11315 /* MozgalicePravila.swift */,
+				8EE67D5D445E8B40477F2C4B /* MozgaliceView.swift */,
+			);
+			path = Mozgalice;
+			sourceTree = "<group>";
+		};
 		219B2CE7639D162169DF8144 /* Osvajanje */ = {
 			isa = PBXGroup;
 			children = (
@@ -250,6 +438,7 @@
 				03E2CBDFF15665A79F1ED5FB /* KarteMisijaView.swift */,
 				B34A53034F0CC8C1D196D136 /* MapaView.swift */,
 				09E266FED6A49B6F5D0693F3 /* Obilazak.swift */,
+				80CEDEF6573092D268ADBDA8 /* OsvajacDelovi.swift */,
 				0D48064B32341C34B07F6ED9 /* OsvajanjeModel.swift */,
 				A888EF4247356C4BAE44843E /* OsvajanjeView.swift */,
 				C39395986B0EF2616D14E42D /* PozivView.swift */,
@@ -262,6 +451,15 @@
 			path = Osvajanje;
 			sourceTree = "<group>";
 		};
+		23E30C5E4D46BB79CDACE237 /* Puzzle */ = {
+			isa = PBXGroup;
+			children = (
+				E38E659F6A223911D7CC86E2 /* Puzzle.swift */,
+				81A020865854654374AAB698 /* PuzzleView.swift */,
+			);
+			path = Puzzle;
+			sourceTree = "<group>";
+		};
 		31802D1E5471965562D2C828 /* public */ = {
 			isa = PBXGroup;
 			children = (
@@ -270,12 +468,23 @@
 			path = public;
 			sourceTree = "<group>";
 		};
+		39726FE0CF82B5B18F8C9629 /* Brodovi */ = {
+			isa = PBXGroup;
+			children = (
+				C8AD0502E4034F25207E7C5C /* Brodovi.swift */,
+				F07AE1A024912DCE9252A167 /* BrodoviCrtez.swift */,
+				F9EDDAEBB0D5B25FD99355F4 /* BrodoviView.swift */,
+			);
+			path = Brodovi;
+			sourceTree = "<group>";
+		};
 		3ACCE4B9BD0C16150CE784AE /* Karijera */ = {
 			isa = PBXGroup;
 			children = (
 				31FCF83603B4A92B38B50C05 /* GradProba.swift */,
 				F67BBE2A1B825BFE6E2F177F /* GradView.swift */,
 				ECAB312008C88139BF1D0849 /* IsoGrad.swift */,
+				CEEDA304E8A678B515F77BEF /* KarijeraDelovi.swift */,
 				C4F93A5F9CE826F189F6EF69 /* KarijeraFirmaView.swift */,
 				DF770D2C16FF4794DB1C947F /* KarijeraIgraView.swift */,
 				D5A3CF7C1328FA8B0CEC8B25 /* KarijeraModel.swift */,
@@ -283,6 +492,7 @@
 				4E7796AA3458158A8D9A6799 /* KarijeraVodic.swift */,
 				9520C70477E53D17559C0BF0 /* Nebo.swift */,
 				F7ADDBDB840BC23F5F260BF6 /* Pomoci.swift */,
+				DED0E304286F54D192564758 /* Proba.swift */,
 				A005F987A3873107F5EDBA7B /* Sef.swift */,
 				7BE6D6224B3FAAA1B954DBAD /* SefBanke.swift */,
 				78A9C8422D11CA30E684D18A /* Ulica.swift */,
@@ -301,11 +511,13 @@
 				B5722E36D4D10B82CA29702D /* PrivacyInfo.xcprivacy */,
 				92A49D2BE31CA5BBE238AC26 /* Tema.swift */,
 				8F4ABDFA90E8239B23D013E0 /* Dizajn */,
+				159329150BA8D43397717C6B /* Drustvo */,
 				EF6D70F0CFF21107F30F514C /* Ekrani */,
 				AE28ECC56D08EB8D685A7E1C /* Igre */,
 				4BA692CC061F34B6694F7CCC /* IgreReci */,
 				3ACCE4B9BD0C16150CE784AE /* Karijera */,
 				CFAAEF7B6592B58208A64F26 /* Kviz */,
+				18FB24FA72163542F82E65FB /* Mozgalice */,
 				219B2CE7639D162169DF8144 /* Osvajanje */,
 				FE92F6E5A138D9C1F058E426 /* Prijava */,
 				48A29603421E0369DDFDA5C2 /* ProKviz */,
@@ -315,6 +527,16 @@
 				83332F763C8284A69B7728A2 /* Zajednicko */,
 			);
 			path = LibrumKviz;
+			sourceTree = "<group>";
+		};
+		4218D9A913A29690899DF399 /* Neboder */ = {
+			isa = PBXGroup;
+			children = (
+				3B42882C8AF2CB4E8016AB99 /* Neboder.swift */,
+				10AFB1E898F964BB6CA5C5A2 /* NeboderCrtez.swift */,
+				6E5D2865772783F5DDB8E7D8 /* NeboderView.swift */,
+			);
+			path = Neboder;
 			sourceTree = "<group>";
 		};
 		484EABD61678477105AE1E71 /* Uvod */ = {
@@ -342,6 +564,7 @@
 				D31D872355B690729461CF6C /* IgreReciSoba.swift */,
 				7C2DC24E34303965E9E62503 /* IgreReciView.swift */,
 				FA29766305ACBC4993112B9E /* LanacView.swift */,
+				6E613CC7E48E66839A299A4B /* MojRecnik.swift */,
 				E0ADE40E70EA72D254906509 /* PetSlovaView.swift */,
 				A885919E83228A7D1899F0EE /* PremetaljkaView.swift */,
 				BF0A00F246C5B17AD51C6151 /* SifraView.swift */,
@@ -357,6 +580,73 @@
 				F583C72551710F26BE8F03A4 /* Konfiguracija.xcconfig */,
 			);
 			path = ios;
+			sourceTree = "<group>";
+		};
+		5A9047B887AE645B176CE16B /* Zurka */ = {
+			isa = PBXGroup;
+			children = (
+				E5665CF3C4BC2FD5946D23EC /* Zurka.swift */,
+				44FAE303BB3EEA79A0BF6FFA /* ZurkaView.swift */,
+			);
+			path = Zurka;
+			sourceTree = "<group>";
+		};
+		646C3D4073BDAA94A058F446 /* Polica */ = {
+			isa = PBXGroup;
+			children = (
+				57C2DA8D79E99F06DAE2AAA9 /* PolicaSvet.swift */,
+				7355CDBDBF8CA5083D8FD9B4 /* PolicaView.swift */,
+			);
+			path = Polica;
+			sourceTree = "<group>";
+		};
+		6BB5EC42DE4E161AB18ED63D /* Reci */ = {
+			isa = PBXGroup;
+			children = (
+				6DB45BC8F5EC4AF0FAB563F4 /* ReciCrtezi.swift */,
+				A4E8C1B2F6A4A90ECE147662 /* ReciPravila.swift */,
+				6AAF4A07FFFE1834A639D3CE /* ReciView.swift */,
+			);
+			path = Reci;
+			sourceTree = "<group>";
+		};
+		704A6650966B9BECB919E118 /* Agent */ = {
+			isa = PBXGroup;
+			children = (
+				92B9822A95D36FDA5E2F2E12 /* Agent.swift */,
+				8DE22BD71C50FF79431AE598 /* AgentView.swift */,
+			);
+			path = Agent;
+			sourceTree = "<group>";
+		};
+		72C5342D57E5F4A82EC95404 /* JedanTelefon */ = {
+			isa = PBXGroup;
+			children = (
+				22A96098E2769A2AAD3FA0B8 /* JedanTelefonPravila.swift */,
+				BA9F648093E84519FE52356C /* JedanTelefonView.swift */,
+			);
+			path = JedanTelefon;
+			sourceTree = "<group>";
+		};
+		7387FDA0DB96DED423BC9D06 /* Mafija */ = {
+			isa = PBXGroup;
+			children = (
+				38788D6A34EB7A50F7CF9E41 /* GradCrtez.swift */,
+				00F49B7B99CC47A1A5DAD813 /* Mafija.swift */,
+				05F0E1484C818779C3E7D88F /* MafijaView.swift */,
+				C9542365C9566C5C737D03D9 /* StoMafije.swift */,
+			);
+			path = Mafija;
+			sourceTree = "<group>";
+		};
+		7C6A99B78AD39127343BA31B /* Karavan */ = {
+			isa = PBXGroup;
+			children = (
+				1945DDD0C20598A3B107F59D /* Karavan.swift */,
+				C444D7E9B1A83E885DCC540D /* KaravanCrtez.swift */,
+				FEC340A3C59E4DF6FA296F89 /* KaravanView.swift */,
+			);
+			path = Karavan;
 			sourceTree = "<group>";
 		};
 		80ECC8199A86528A75924A57 /* mobile */ = {
@@ -385,11 +675,21 @@
 			children = (
 				D2856025DB812ADE6E90E185 /* Deljenje.swift */,
 				00104B1D862D97641324820C /* Dijalog.swift */,
+				43753B6C34A21880EDFB85F8 /* Jezik.swift */,
 				CC90A9F24AA0752A86061A56 /* Kes.swift */,
 				E6EBAC1E7BB1A11085267361 /* PitanjeKartica.swift */,
 				CB9F64A8AFFE39B4C750940D /* Stanja.swift */,
 			);
 			path = Zajednicko;
+			sourceTree = "<group>";
+		};
+		87BBB05498B438722C70691C /* NaSlovo */ = {
+			isa = PBXGroup;
+			children = (
+				A08997491553D98FE0C6F2C4 /* NaSlovo.swift */,
+				057AB792A7EF2DB657A29A7D /* NaSlovoView.swift */,
+			);
+			path = NaSlovo;
 			sourceTree = "<group>";
 		};
 		8AEF404A633140F41A5EB9DC /* Zajednica */ = {
@@ -404,6 +704,8 @@
 			isa = PBXGroup;
 			children = (
 				FD3B22B0092C8C5E229F31E2 /* PocetakView.swift */,
+				C244224A256236FDA2EBBBA6 /* Polica.swift */,
+				52F56EF7597EFB7B9EA69D20 /* Pozadine.swift */,
 				66D02E65DEA3DEAC6DE55323 /* SvajpNazad.swift */,
 			);
 			path = Dizajn;
@@ -413,8 +715,10 @@
 			isa = PBXGroup;
 			children = (
 				C46E3F9E4B91BE3482AF4C62 /* Mreza.swift */,
+				AF2CD7401429D17E147B6986 /* Muzika.swift */,
 				D8DAF98DC73C562F246D261F /* Napredak.swift */,
 				03A716D686174F9669BEE6D1 /* Obavestenja.swift */,
+				992052E3B1F4E1BA7C6B7C63 /* Okretanje.swift */,
 				096154B7FE7443B80C4E5CA7 /* PaketPitanja.swift */,
 				FF23D03C5EDB331D59A95605 /* Partija.swift */,
 				AA657A4E3E3FACD279AAAFF6 /* Sesija.swift */,
@@ -430,12 +734,24 @@
 			isa = PBXGroup;
 			children = (
 				26009EDFA71CD993EFB9CD91 /* DeljenjeTests.swift */,
+				0AA3E32B74052465A2B82B34 /* DrustvoTests.swift */,
 				6B163B87CAB64E3714EF7F6E /* KarijeraTests.swift */,
 				BABBAF67F52C5607DA7A66E0 /* KvizTests.swift */,
+				A1D0660E860594CE34A4F831 /* MozgaliceTests.swift */,
 				5F6710AA06B54EA34503FFA1 /* PravilaTests.swift */,
 				6A637CA3173D06B74590C1FC /* ProfilTests.swift */,
 			);
 			path = LibrumKvizTests;
+			sourceTree = "<group>";
+		};
+		98418FD7C0AE64148EC540FC /* Skejter */ = {
+			isa = PBXGroup;
+			children = (
+				2909863A6F57A915C1946693 /* Skejter.swift */,
+				FF8317C28334A5E86B53380D /* SkejterCrtez.swift */,
+				4AF058FECC044F42F54EB73A /* SkejterView.swift */,
+			);
+			path = Skejter;
 			sourceTree = "<group>";
 		};
 		98C65BF22B4DCABCC2E5C3FD /* lib */ = {
@@ -446,6 +762,15 @@
 				831BACEC9F2E24A759484D74 /* osvajanje */,
 			);
 			path = lib;
+			sourceTree = "<group>";
+		};
+		9EBF9D5DA2DBAFEDBF2A3D9F /* Igraonica */ = {
+			isa = PBXGroup;
+			children = (
+				2B60D50E34B44AEB5159C93F /* IgraonicaView.swift */,
+				3FD79347C316101239FE3A4D /* Korice.swift */,
+			);
+			path = Igraonica;
 			sourceTree = "<group>";
 		};
 		AE28ECC56D08EB8D685A7E1C /* Igre */ = {
@@ -471,6 +796,15 @@
 			path = ../..;
 			sourceTree = "<group>";
 		};
+		C02E26921EDF649E5DFC6832 /* Liga */ = {
+			isa = PBXGroup;
+			children = (
+				93BEB7A38325FDEE02E16105 /* LigaView.swift */,
+				FFC8CC4284BBCA6394C88D77 /* Ucinak.swift */,
+			);
+			path = Liga;
+			sourceTree = "<group>";
+		};
 		C07D844869F2682159014641 /* fontovi */ = {
 			isa = PBXGroup;
 			children = (
@@ -487,8 +821,18 @@
 				2735B64623C0DCC699BAC21A /* Katalog.swift */,
 				94A28076E53EBB4D859B09B8 /* KlasicniKviz.swift */,
 				81EA136C8D52FFD7F5E1877D /* KvizIgraView.swift */,
+				F79F451A28F4AA6230028883 /* ScenaTeme.swift */,
 			);
 			path = Kviz;
+			sourceTree = "<group>";
+		};
+		D3D103D6167C086B7A2023DD /* Spajanje */ = {
+			isa = PBXGroup;
+			children = (
+				0021E83A74B7EF55A42585DB /* SpajanjeSvet.swift */,
+				4893B226387AE75496921418 /* SpajanjeView.swift */,
+			);
+			path = Spajanje;
 			sourceTree = "<group>";
 		};
 		E06B05CB28CE43A87A51BB9B /* igre */ = {
@@ -627,6 +971,7 @@
 				70203C908BBD6D9059387F05 /* cinjenice.json in Resources */,
 				1943C95750E68728C9455CFC /* igre in Resources */,
 				FFE179CB00A9781DA98CB236 /* kancelarija.json in Resources */,
+				0C6392058E8E75CAED72BF6A /* mozgalice.json in Resources */,
 				2C4463F75E1A523C629CD94D /* rezervna-pitanja.json in Resources */,
 				3D00D47993EFA8CC8E52EC12 /* svet.json in Resources */,
 				1FFE5D234ABCD8B8C481A724 /* zanimljivosti.json in Resources */,
@@ -641,17 +986,28 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				30F3259845E224F858193A66 /* Agent.swift in Sources */,
+				18CC0549E0E7AED78BCA7407 /* AgentView.swift in Sources */,
 				0217F5CB6F824AFF3B0DB6C1 /* BitkaView.swift in Sources */,
+				9CC254213677AFC32EB33428 /* Brodovi.swift in Sources */,
+				CCED72EDC9CBB7D84F8610F1 /* BrodoviCrtez.swift in Sources */,
+				0E3ACB3D40B9F7D36558369C /* BrodoviView.swift in Sources */,
 				EC98C10A81AEE13704265DA7 /* BrziKvizView.swift in Sources */,
 				94A40F6389BB4BF54FD2D83C /* CekaonicaView.swift in Sources */,
 				9CD555FBE9D2697A940E4220 /* Deljenje.swift in Sources */,
 				0AFF14C7991FE2FB32F8C26A /* Dijalog.swift in Sources */,
 				3E662A73A9D855F28C5C8B02 /* DodajPitanjeView.swift in Sources */,
+				BE432365E2C8986E864E90F1 /* DrustvenaIgra.swift in Sources */,
+				739C08B65FED8F96177F5BAF /* DrustvoPitanja.swift in Sources */,
+				EA4085403A893BFF915F5022 /* DrustvoReci.swift in Sources */,
+				37120DAF388C97430352A2D7 /* DrustvoView.swift in Sources */,
 				BC9883237C17D6AFD2E2F27C /* DuelModel.swift in Sources */,
 				06865E40A9FF1DACC1F4AE96 /* DuelView.swift in Sources */,
+				446DB44BB049580DE2722483 /* GradCrtez.swift in Sources */,
 				E00FDA337B41597BB54B5DFC /* GradProba.swift in Sources */,
 				04EDFDCFABA326EBDCA92493 /* GradView.swift in Sources */,
 				428931F2312484F1CDD4C376 /* IgraciView.swift in Sources */,
+				48F2A6008DD490359D05770D /* IgraonicaView.swift in Sources */,
 				95611F5D5C1E2A93B7B1E6E0 /* IgreReciDelovi.swift in Sources */,
 				16409048EC9FB0A317033722 /* IgreReciModel.swift in Sources */,
 				57AF1AC728C4AF4670868DC8 /* IgreReciSoba.swift in Sources */,
@@ -659,6 +1015,15 @@
 				25034178039F0047BE36C1C2 /* Iskakanja.swift in Sources */,
 				DB02143D99E7EA871FAF6BC4 /* IsoGrad.swift in Sources */,
 				37F25E7B50B965E5E85F1201 /* IstraziView.swift in Sources */,
+				D1F1008FF18D3869C267841C /* Jamb.swift in Sources */,
+				46C72329E610DAB06888B3C8 /* JambView.swift in Sources */,
+				2576BE31D3A9356BB1AAED39 /* JedanTelefonPravila.swift in Sources */,
+				62EC157D709212A2EB6D24F7 /* JedanTelefonView.swift in Sources */,
+				4ECBE2F52D44AC4A8AB5AB1C /* Jezik.swift in Sources */,
+				23C2F4DD49773425B57B03BD /* Karavan.swift in Sources */,
+				C32FF0BE29D4BD1B6F116263 /* KaravanCrtez.swift in Sources */,
+				94127E201500D9A4111340F9 /* KaravanView.swift in Sources */,
+				EF6962B113016F880422C55E /* KarijeraDelovi.swift in Sources */,
 				088B4DE616F5653E2D7FDFF8 /* KarijeraFirmaView.swift in Sources */,
 				119EC4F3F0885C5F4F362CC4 /* KarijeraIgraView.swift in Sources */,
 				B693FED31E83ACAE9BD09C7C /* KarijeraModel.swift in Sources */,
@@ -668,24 +1033,47 @@
 				52A6CB51F2774A27AB5E9FE8 /* Katalog.swift in Sources */,
 				8738212FF8FDF688D8A33D50 /* Kes.swift in Sources */,
 				9E42BFA4679D26432E5E7329 /* KlasicniKviz.swift in Sources */,
+				1CD9611B1EF4F41D007624D5 /* Korice.swift in Sources */,
 				45897423F282A9F4149E881A /* KvizIgraView.swift in Sources */,
 				2D8443C5A3EC57DD1DF3914D /* LanacView.swift in Sources */,
 				E2485F1C49D34F7E21F4C64A /* LibrumKvizApp.swift in Sources */,
+				5F21FE5276AAD6A0F0B9F224 /* LigaView.swift in Sources */,
+				982E70710D8A00DFAF8A714D /* Mafija.swift in Sources */,
+				E6675B41901863C0FA94D312 /* MafijaView.swift in Sources */,
 				6E7C2DDB0843ED38A1D2642D /* MapaView.swift in Sources */,
+				54BFF7F50979A44D81E7D561 /* MojRecnik.swift in Sources */,
+				47E7072CEFC5E173D712C9A3 /* MozgaliceIgre.swift in Sources */,
+				6EFD66EF53DA9A093A09DB77 /* MozgalicePravila.swift in Sources */,
+				1411806698DD2AD74A959E31 /* MozgaliceView.swift in Sources */,
 				C09D8D54B44C7B8854C34CBB /* Mreza.swift in Sources */,
+				7A458B72274CA34E8BE5BA81 /* Muzika.swift in Sources */,
+				C0514E9475FCA6B536EE8A3D /* NaSlovo.swift in Sources */,
+				44B2631D00709C477B9620C2 /* NaSlovoView.swift in Sources */,
 				E38F45BDB585442A35A140EC /* Napredak.swift in Sources */,
+				6A3EEA9C5702CA3AF005C727 /* NeLjutiSe.swift in Sources */,
+				6DC1A38608A4D12C0361A096 /* NeLjutiSeView.swift in Sources */,
 				87ECFA94D7844AB111665264 /* Nebo.swift in Sources */,
+				6C2FC7D8EDC13890B0C9ECAD /* Neboder.swift in Sources */,
+				D979A070DB3814970D53E615 /* NeboderCrtez.swift in Sources */,
+				750E5994FDF901AD4F585C5D /* NeboderView.swift in Sources */,
 				26D858BE8481581B323693B7 /* Obavestenja.swift in Sources */,
 				3BF7E2FAF67C7A5F4F781EEA /* Obilazak.swift in Sources */,
+				C079B533F004E1D519172751 /* Okretanje.swift in Sources */,
+				74B394B55C99A6B74A5333FD /* OsvajacDelovi.swift in Sources */,
 				874B81797EA899D9CE393254 /* OsvajanjeModel.swift in Sources */,
 				232A65EEA93A852EB5C5FB09 /* OsvajanjeView.swift in Sources */,
 				043BF82E3453077BB6A12411 /* PaketPitanja.swift in Sources */,
+				70B77AE59A425DBD4958FA17 /* ParkCrtez.swift in Sources */,
 				50324E525E263ECBAFA7CA22 /* Partija.swift in Sources */,
 				2CE48B3BD9669831B76FB487 /* PetSlovaView.swift in Sources */,
 				BBCB7350D0962129AC532351 /* PitanjeKartica.swift in Sources */,
 				BED1E2AF720FCFAAB3E150A3 /* PocetakView.swift in Sources */,
 				583EF28111F53188EA0E898E /* PocetnaView.swift in Sources */,
+				5A2DE830F72291BD514FC62D /* Polica.swift in Sources */,
+				763FCB86B51511DCC66DEE73 /* PolicaSvet.swift in Sources */,
+				70FDBAD10792DA8779F0490B /* PolicaView.swift in Sources */,
 				77F63A8FCF16590CFF5F6605 /* Pomoci.swift in Sources */,
+				DF71F64E5128F3C7FB0CADA0 /* Pozadine.swift in Sources */,
 				7FFCC0CE9EE1B912E103EAA2 /* PozivView.swift in Sources */,
 				A87F1B20734FF29CF0E7B773 /* Pravila.swift in Sources */,
 				25600111DE23585B32DE0FBB /* PravilaIgara.swift in Sources */,
@@ -695,17 +1083,31 @@
 				B56A496BE96619CA4DCC3E0D /* PrijavaTok.swift in Sources */,
 				3527521AD1FF0D977ABB364A /* ProKviz.swift in Sources */,
 				71712F6A7F4A8B220A1D668A /* ProKvizView.swift in Sources */,
+				78AB06CE48C75193C958F5DB /* Proba.swift in Sources */,
 				7DA75BC772EC4344C84E7F74 /* ProfilDelovi.swift in Sources */,
 				AC2CFAE64A14E4388853526C /* ProfilFokus.swift in Sources */,
 				1AC6AB3BE9D9BED5ADE6093B /* ProfilView.swift in Sources */,
+				76E7978B8C238B84E35DAAE7 /* Puzzle.swift in Sources */,
+				B74A3112F0109F2AEBAFEAE9 /* PuzzleView.swift in Sources */,
 				3C1CC6F402F2D11415801700 /* RangListaView.swift in Sources */,
+				DD388167B644913B29C0A5BE /* ReciCrtezi.swift in Sources */,
+				F3F566B7C6423A934688C7E8 /* ReciPravila.swift in Sources */,
+				FB883187D5266D8CB144A66B /* ReciView.swift in Sources */,
 				69B3F895B86AFDB5433CFDA9 /* ReprodukcijaView.swift in Sources */,
+				BABC74A00832E01534F1B67D /* ScenaTeme.swift in Sources */,
 				AB7E513DA24E5A6C2E85353A /* Sef.swift in Sources */,
 				C3EAF42A951C277C6DE54E25 /* SefBanke.swift in Sources */,
 				903540472589505ABC4A05FF /* Sesija.swift in Sources */,
 				ED409784350F1256195B3AA3 /* SifraView.swift in Sources */,
+				0ADEFAD224DE93CD705190EB /* Skejter.swift in Sources */,
+				EC7D341583AF0F92748B9611 /* SkejterCrtez.swift in Sources */,
+				F9F8711DE25A16690FDED00A /* SkejterView.swift in Sources */,
 				3C85BC0FB014229319F3517B /* SlikeUnapred.swift in Sources */,
+				BCC9C8F12C987D0533B236C7 /* SobaDrustva.swift in Sources */,
+				BC97002FC14C306072E74C0A /* SpajanjeSvet.swift in Sources */,
+				781686F0D8815E67461E78D3 /* SpajanjeView.swift in Sources */,
 				261B382FDDCAFAA8C53F2083 /* Stanja.swift in Sources */,
+				0BD14F944EB401D9A7AC9983 /* StoMafije.swift in Sources */,
 				97F9E9744B01B51C873087D0 /* Strategija.swift in Sources */,
 				E017208ECD1E8EBA4BFB6B72 /* Strategija2.swift in Sources */,
 				73997394D3DA009D5F171A26 /* Supabase.swift in Sources */,
@@ -713,6 +1115,8 @@
 				7016CB2273430A0742F52BF9 /* Takmicenje.swift in Sources */,
 				B994164AE2407DED38809E06 /* TakmicenjeView.swift in Sources */,
 				0CE75257CC63950632E2EF51 /* Tema.swift in Sources */,
+				2A9CA2BDD6D1113C65A3187E /* TrkaUVis.swift in Sources */,
+				F76C17A885BF79FC4E92C57D /* Ucinak.swift in Sources */,
 				FE1CF6DDA39C272D6CAACC7D /* UkrstenicaView.swift in Sources */,
 				226CE5BBDFFDE207B6D780DC /* Ulica.swift in Sources */,
 				169CB97CDDF9684EBEE9E499 /* UvodView.swift in Sources */,
@@ -720,6 +1124,8 @@
 				716E26AD7BF3ED3A524DEF4F /* VezaOsvajanja.swift in Sources */,
 				C36FD053D30EB4B0B092DD13 /* Zajednica.swift in Sources */,
 				212ACE895CF4DE3FFE3B2B16 /* ZmijaView.swift in Sources */,
+				B51C69CDDBE1F6B93FBC6FFE /* Zurka.swift in Sources */,
+				6C59DF045DD9D939144D230F /* ZurkaView.swift in Sources */,
 				90470CF5ABF49C8B3AB7515E /* Zvuk.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -729,8 +1135,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				9CED7A42B00E80536D13BEE9 /* DeljenjeTests.swift in Sources */,
+				DA8978104FC0B6FD057CBA57 /* DrustvoTests.swift in Sources */,
 				009E1C1EB7224E011F3528FE /* KarijeraTests.swift in Sources */,
 				FA014B7195A7B3453DF34F47 /* KvizTests.swift in Sources */,
+				4AB5C992F57B92E3AAC20136 /* MozgaliceTests.swift in Sources */,
 				46F4F57BFFF9FC3D1614C520 /* PravilaTests.swift in Sources */,
 				C54B9D6BABAC640CC05CCDAF /* ProfilTests.swift in Sources */,
 			);
@@ -849,7 +1257,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -934,7 +1342,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

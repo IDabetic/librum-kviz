@@ -664,7 +664,7 @@ export default function HangmanLivePage() {
               {hostName || 'Domaćin'} je napustio
             </h3>
             <p className="text-[13px]" style={{ color: 'var(--ink-2)' }}>
-              Pobedio/la si — bonus +50 bodova upisan na rang listu.
+              Pobeda! Bonus od 50 bodova je upisan na rang-listu.
             </p>
           </div>
         </div>
@@ -677,7 +677,7 @@ function EndCard({ room, isHost, isGuest }: { room: Room; isHost: boolean; isGue
   const won = !!room.result_won
   const headline = isGuest
     ? (won ? 'Bravo!' : 'Kraj igre')
-    : (won ? 'Pogodili su!' : 'Pobedio si — nisu pogodili')
+    : (won ? 'Pogodili su!' : 'Pobeda! Niko nije pogodio')
 
   return (
     <div className="card-soft p-7 mt-4 text-center" style={{ background: won ? '#E8F6EF' : '#FFE3EA' }}>

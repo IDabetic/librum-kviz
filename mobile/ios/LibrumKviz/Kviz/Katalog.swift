@@ -29,8 +29,8 @@ struct KvizStavka: Identifiable, Hashable {
             "Partija na poziv: „Pozovi prijatelje” pravi sobu sa kodom (timovi po dvoje ili svako za sebe, do 12 igrača). Prijatelji ulaze kodom, linkom ili porukom iz aplikacije, a partija kreće kad domaćin pritisne „Počni”; prazna mesta preuzimaju botovi.",
             "Pre partije biraš vojsku: Legija (+1 tačan u napadu), Garda (+1 tačan u odbrani), Graditelji (+1 vojska po celom regionu), Izvidnica (više karata), Konjica (2 napada više) ili Mudraci (+5 s po pitanju).",
             "Svaka vojska ima jednu svoju moć u pitanjima bitke i dve iste za sve (Promena pitanja, +10 sekundi), svaku jednom po krugu: Legija Siguran udar (svaki odgovor je tačan, pogodak vredi dva), Garda Štit (greška se briše uz novo pitanje), Graditelji Vreme stoji, Izvidnica Pola-pola, Konjica Juriš (sledeći tačan vredi dva), Mudraci Tačan odgovor.",
-            "Pre prvog kruga sam biraš 6 država na svom kontinentu (prva je prestonica) i raspoređuješ 15 vojski; svaka država ima bar jednu.",
-            "Na početku poteza stižu pojačanja: polovina tvojih država (najmanje 3) plus bonus za svaki ceo region. Sam ih raspoređuješ dodirom po svojim državama (ili „Rasporedi sam”); kad istekne vreme, ostatak ide na granice.",
+            "Pre prvog kruga biraš 6 država na svom kontinentu (prva je prestonica) i raspoređuješ 15 vojski; svaka država ima bar jednu.",
+            "Na početku poteza stižu pojačanja: polovina tvojih država (najmanje 3) plus bonus za svaki ceo region. Ti ih raspoređuješ dodirom po svojim državama (ili „Automatski”); kad istekne vreme, ostatak ide na granice.",
             "Napadaš samo susede (preko mora idu isprekidani morski putevi), iz države sa bar 2 vojske, do 5 napada po potezu.",
             "Prazna država je jedno pitanje: tačno je osvajaš, a sa 3 ili više vojske u napadu greška ne košta vojsku. Država igrača je 5 pitanja po 20 sekundi: više tačnih pobeđuje, kod istog broja brži.",
             "Vojska vredi: svaka vojska više od protivnika daje +1 tačan, najviše +2. Kad napadaš sa 4 vojske na 1, protivniku trebaju 3 tačna više.",
@@ -87,7 +87,7 @@ struct KvizStavka: Identifiable, Hashable {
     }
     /// Vreme po pitanju u kvizovima sa ponuđenim odgovorima (vlasnik 03.11: 20 s podrazumevano).
     var sekundi: Int { 20 }
-    /// Ilustracija iz Assets (Igra_osvajanje…); teme po žanru je nemaju.
+    /// Znak sa korice iz Assets (Korica_osvajanje…); teme po žanru je nemaju.
     var ilustracija: String? {
         let kljuc: String? = switch vrsta {
         case .igra(let i): i.rawValue
@@ -95,16 +95,18 @@ struct KvizStavka: Identifiable, Hashable {
         case .tema(fond: "dnevni", _, _): "brzi"
         default: nil
         }
-        return kljuc.map { "Igra_\($0)" }
+        return kljuc.map { "Korica_\($0)" }
     }
-    var tekstBoja: Color { [0xFFD84D, 0xF4A33C, 0x6EC3F2, 0xFF5FA2].contains(boja) ? .tinta : .white }
+    var tekstBoja: Color { [0xF4B705, 0xF6C9A8, 0xC5D4EF].contains(boja) ? .tinta : .white }
+    /// Boja celog ekrana dok se igra: svetle korice dobijaju tamnu, da beo tekst ostane čitljiv.
+    var bojaIgre: Color { Color(hex: ScenaTeme.tamna(id)) }
 }
 
 enum KvizKatalog {
     static let kategorije: [(naziv: String, ikonica: String, boja: UInt32)] = [
-        ("Igre", "gamecontroller", 0x6D4BC9), ("Opšte znanje", "lightbulb", 0xF4A33C),
-        ("Knjige", "book", 0x12907E), ("Geografija", "globe.europe.africa", 0x6EC3F2), ("Umetnost", "paintpalette", 0xFF5FA2),
-        ("Teme", "square.grid.2x2", 0xE5385C),
+        ("Igre", "gamecontroller", 0x24347A), ("Opšte znanje", "lightbulb", 0xF6C9A8),
+        ("Knjige", "book", 0x1B7A5A), ("Geografija", "globe.europe.africa", 0xC5D4EF), ("Umetnost", "paintpalette", 0xD2441F),
+        ("Teme", "square.grid.2x2", 0x77263D),
     ]
 
     /// Kategorije opšteg fonda (questions.tags, uvoz 03.11): naslov, tag u bazi, ikonica, opis.
@@ -118,7 +120,7 @@ enum KvizKatalog {
         ("Jezik", "jezik", "textformat", "Reči, izrazi, poreklo i pravopis."),
         ("Nauka", "nauka", "atom", "Fizika, hemija, biologija i svemir."),
         ("Priroda", "priroda", "leaf", "Životinje, biljke i pojave."),
-        // „Klasici” (Librum eBook, 3.357 pitanja) čekaju vlasnikovu doradu; pitanja su isključena u bazi.
+        // „Klasici” čekaju doradu; pitanja su isključena u bazi.
         ("Kultura i tradicija", "kultura", "theatermasks", "Običaji, praznici, umetnost Srbije."),
         ("Religija i mitologija", "religija i mitologija", "sparkles", "Bogovi, mitovi i sveti spisi."),
         ("Hrana i piće", "hrana i piće", "fork.knife", "Kuhinje sveta i domaća jela."),
@@ -150,34 +152,34 @@ enum KvizKatalog {
     static let sve: [KvizStavka] = {
         var l: [KvizStavka] = [
             KvizStavka(id: "dnevni", naslov: "Dnevni izazov", opis: "Istih 10 pitanja za sve danas. Jedan pokušaj, rang lista dana.", kategorija: "Opšte znanje",
-                       boja: 0xFFD84D, maskota: .lumi, vrsta: .tema(fond: "dnevni", zanr: nil, tesko: false), tezina: "Dnevno", ikonica: "calendar"),
+                       boja: 0xD2441F, maskota: .lumi, vrsta: .tema(fond: "dnevni", zanr: nil, tesko: false), tezina: "Dnevno", ikonica: "calendar"),
             KvizStavka(id: "osvajanje", naslov: "Osvajač", opis: "171 država, vojske i bitke znanja protiv rivala.", kategorija: "Geografija",
-                       boja: 0x12907E, maskota: .mimi, vrsta: .igra(.osvajanje), tezina: "Strategija", ikonica: "globe.europe.africa"),
+                       boja: 0x1B7A5A, maskota: .mimi, vrsta: .igra(.osvajanje), tezina: "Strategija", ikonica: "globe.europe.africa"),
             KvizStavka(id: "opste", naslov: "Opšte znanje", opis: "Deset pitanja iz svega pomalo, 20 sekundi po pitanju.", kategorija: "Opšte znanje",
-                       boja: 0xF4A33C, maskota: .bloop, vrsta: .tema(fond: "opste", zanr: nil, tesko: false), ikonica: "lightbulb", quizId: opsteZnanje),
+                       boja: 0xF6C9A8, maskota: .bloop, vrsta: .tema(fond: "opste", zanr: nil, tesko: false), ikonica: "lightbulb", quizId: opsteZnanje),
             KvizStavka(id: "duel", naslov: "Duel", opis: "Jedan na jedan, uživo, ili izazovi drugara.", kategorija: "Igre",
                        boja: 0x151515, maskota: .zig, vrsta: .igra(.duel), tezina: "Uživo", ikonica: "person.2"),
             KvizStavka(id: "pro", naslov: "PRO kviz", opis: "Deset života, kombo bonusi i nedeljna rang lista.", kategorija: "Igre",
-                       boja: 0x6D4BC9, maskota: .lumi, vrsta: .igra(.pro), tezina: "Preživljavanje", ikonica: "crown"),
+                       boja: 0x24347A, maskota: .lumi, vrsta: .igra(.pro), tezina: "Preživljavanje", ikonica: "crown"),
             KvizStavka(id: "knjige", naslov: "Knjige", opis: "Pisci, dela i likovi iz svih žanrova.", kategorija: "Knjige",
-                       boja: 0x12907E, maskota: .zig, vrsta: .tema(fond: "book", zanr: nil, tesko: false), ikonica: "book", quizId: knjizevnost),
+                       boja: 0x1B7A5A, maskota: .zig, vrsta: .tema(fond: "book", zanr: nil, tesko: false), ikonica: "book", quizId: knjizevnost),
             KvizStavka(id: "book", naslov: "Book kviz", opis: "Preživljavanje sa knjiškim pitanjima.", kategorija: "Knjige",
-                       boja: 0xF4A33C, maskota: .zig, vrsta: .igra(.book), tezina: "Preživljavanje", ikonica: "books.vertical"),
+                       boja: 0xF6C9A8, maskota: .zig, vrsta: .igra(.book), tezina: "Preživljavanje", ikonica: "books.vertical"),
             KvizStavka(id: "brzi", naslov: "Brzi kviz", opis: "Tačno ili netačno, 60 sekundi.", kategorija: "Igre",
-                       boja: 0xFFD84D, maskota: .zig, vrsta: .igra(.brzi), tezina: "Brzina", ikonica: "bolt"),
+                       boja: 0xF4B705, maskota: .zig, vrsta: .igra(.brzi), tezina: "Brzina", ikonica: "bolt"),
             KvizStavka(id: "vesanje", naslov: "Vešanje", opis: "Pogodi reč slovo po slovo.", kategorija: "Igre",
-                       boja: 0x6EC3F2, maskota: .lumi, vrsta: .igra(.vesanje), tezina: "Reči", ikonica: "textformat.abc"),
+                       boja: 0xC5D4EF, maskota: .lumi, vrsta: .igra(.vesanje), tezina: "Reči", ikonica: "textformat.abc"),
             KvizStavka(id: "slikari", naslov: "Slikari", opis: "Ko je naslikao ovo delo? 1.167 dela, od Leonarda do Pikasa.", kategorija: "Umetnost",
-                       boja: 0xFF5FA2, maskota: .lumi, vrsta: .tema(fond: "slikari", zanr: nil, tesko: false), tezina: "Mešovito",
+                       boja: 0xD2441F, maskota: .lumi, vrsta: .tema(fond: "slikari", zanr: nil, tesko: false), tezina: "Mešovito",
                        ikonica: "paintpalette", quizId: kulturaUmetnost),
             KvizStavka(id: "slikari-tesko", naslov: "Slikari: majstori", opis: "Samo manje poznata dela. Za one koji idu po muzejima.", kategorija: "Umetnost",
-                       boja: 0x6D4BC9, maskota: .zig, vrsta: .tema(fond: "slikari", zanr: nil, tesko: true), nivo: 2, tezina: "Teško",
+                       boja: 0x24347A, maskota: .zig, vrsta: .tema(fond: "slikari", zanr: nil, tesko: true), nivo: 2, tezina: "Teško",
                        ikonica: "building.columns", quizId: kulturaUmetnost),
             KvizStavka(id: "tesko", naslov: "Nemoguća pitanja", opis: "Samo najteža pitanja iz baze. Otključava se na nivou 3.", kategorija: "Opšte znanje",
-                       boja: 0xE5385C, maskota: .lumi, vrsta: .tema(fond: "opste", zanr: nil, tesko: true), nivo: 3, tezina: "Teško",
+                       boja: 0x77263D, maskota: .lumi, vrsta: .tema(fond: "opste", zanr: nil, tesko: true), nivo: 3, tezina: "Teško",
                        ikonica: "flame", quizId: opsteZnanje),
         ]
-        let boje: [UInt32] = [0xFF5FA2, 0x6D4BC9, 0x6EC3F2, 0xF4A33C, 0x12907E, 0xFFD84D]
+        let boje: [UInt32] = [0xD2441F, 0x24347A, 0xC5D4EF, 0xF6C9A8, 0x1B7A5A, 0xF4B705]
         let maskote: [Maskota] = [.mimi, .zig, .bloop, .lumi]
         for (i, t) in teme.enumerated() {
             l.append(KvizStavka(id: "tema-\(t.tag)", naslov: t.naslov, opis: t.opis, kategorija: "Teme",
@@ -208,39 +210,5 @@ struct KvizOdrediste: View {
         case .igra(.brzi): BrziKvizView().bezSvajpaNazad()
         case .tema: KvizDetaljiView(stavka: stavka)
         }
-    }
-}
-
-/// Kartica kviza u spisku (kategorija, pretraga).
-struct KvizRed: View {
-    @Environment(Napredak.self) private var napredak
-    let stavka: KvizStavka
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: stavka.ikonica).font(.system(size: 20, weight: .semibold)).foregroundStyle(stavka.tekstBoja)
-                .frame(width: 52, height: 52).background(Color(hex: stavka.boja), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(stavka.naslov).font(.tekst(16, .bold)).foregroundStyle(Color.mastilo)
-                Text(podnaslov).font(.tekst(13)).foregroundStyle(Color.sivaTekst).lineLimit(1)
-            }
-            Spacer()
-            if napredak.nivo < stavka.nivo {
-                Image(systemName: "lock.fill").foregroundStyle(Color.sivaTekst).accessibilityLabel("Zaključano")
-            } else {
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.sivaTekst)
-            }
-        }
-        .padding(12)
-        .pop(radijus: 20)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var podnaslov: String {
-        if case .tema = stavka.vrsta {
-            let naj = napredak.s.najbolje[stavka.id].map { " · najbolje \($0)/10" } ?? " · neodigrano"
-            return "\(stavka.brojPitanja) pitanja · \(stavka.tezina)\(naj)"
-        }
-        return "\(stavka.tezina) · \(stavka.kategorija)"
     }
 }

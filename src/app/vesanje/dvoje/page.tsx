@@ -92,7 +92,7 @@ export default function VesanjeDvojePage() {
           </p>
           <button onClick={() => router.push('/vesanje/start?mode=custom')}
             className="btn btn-primary btn-lg w-full">
-            Spreman/na sam — kreni
+            Kreni
           </button>
           <button onClick={() => setStep('enter')}
             className="block w-full mt-4 text-[13px] font-medium transition-opacity hover:opacity-70"

@@ -178,7 +178,7 @@ struct Ishod: Equatable {
 }
 
 /// Deterministički generator (mulberry32), isti kao na vebu.
-struct Slucajno {
+struct Slucajno: Codable {
     private var a: UInt32
     init(seme: UInt32) { a = seme }
     mutating func sledeci() -> Double {
@@ -403,9 +403,9 @@ struct Stanje: Equatable, Codable {
     }
 
     static let podrazumevani: [NoviIgrac] = [
-        NoviIgrac(id: "ti", ime: "Ti", boja: 0x12907E, covek: true),
-        NoviIgrac(id: "mimi", ime: "Mimi", boja: 0xFF5FA2, covek: false),
-        NoviIgrac(id: "zig", ime: "Zig", boja: 0x6D4BC9, covek: false),
+        NoviIgrac(id: "ti", ime: "Ti", boja: 0x1B7A5A, covek: true),
+        NoviIgrac(id: "mimi", ime: "Mimi", boja: 0xE2573A, covek: false),
+        NoviIgrac(id: "zig", ime: "Zig", boja: 0x2F5BB7, covek: false),
     ]
 
     /// Nova partija: prestonica na izabranom kontinentu (ili u regionu koji niko nema),

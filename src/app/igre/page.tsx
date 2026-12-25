@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     'besplatne igre znanja', 'edukativne igre online', 'igre za mozak',
     'kviz', 'online kviz', 'kviz online', 'kviz na srpskom',
     'PRO kviz', 'Book kviz', 'kafanski kviz', 'trivia duel',
-    'igra vešanja', 'brzi kviz', 'Librum kviz',
+    'igra vešanja', 'brzi kviz', 'Librum igre',
   ],
   alternates: { canonical: '/igre' },
 }

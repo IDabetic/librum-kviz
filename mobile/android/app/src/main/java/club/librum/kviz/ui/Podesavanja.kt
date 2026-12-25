@@ -153,7 +153,7 @@ fun PodesavanjaEkran(sesija: Sesija, idi: (String) -> Unit, nazad: () -> Unit) {
         }
         if (nalog != null) Column(Modifier.fillMaxWidth().mirna().padding(top = 8.dp)) { KRed("Odjavi se", boja = Boje.crvena) { odjava = true } }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text("Librum kviz ${BuildConfig.VERSION_NAME}", style = tekst(12.sp, boja = Boje.sivaTekst))
+            Text("Librum igre ${BuildConfig.VERSION_NAME}", style = tekst(12.sp, boja = Boje.sivaTekst))
             if (nalog != null) Text("  ·  Obriši nalog", style = tekst(12.sp, FontWeight.Bold, Boje.crvena), modifier = Modifier.clickable(role = Role.Button) { brisanje = true }.padding(8.dp))
         }
     }

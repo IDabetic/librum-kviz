@@ -1,3 +1,4 @@
+import { vokativ } from '@/lib/vokativ'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import Header from '@/components/Header'
@@ -14,15 +15,15 @@ export const metadata: Metadata = {
     'PRO kviz', 'survival kviz', 'kviz sa životima', 'najteži kviz znanja',
     'kviz opšteg znanja', 'online kviz znanja', 'kviz sa rang-listom',
     'kviz za takmičenje', 'kviz izazov', 'kviz za pametne',
-    'besplatan online kviz', 'kviz znanja na srpskom', 'Librum kviz',
+    'besplatan online kviz', 'kviz znanja na srpskom', 'Librum igre',
   ],
   alternates: { canonical: '/pro-kviz' },
   openGraph: {
-    title: 'PRO kviz – survival igra znanja | Librum Kviz',
+    title: 'PRO kviz – survival igra znanja | Librum igre',
     description: '10 života, kombo bonus i rang-lista. Najteži kviz opšteg znanja na srpskom.',
     url: 'https://kviz.librum.club/pro-kviz',
     type: 'website',
-    images: ['/og-share.jpg?v=6'],
+    images: ['/og-share.jpg?v=7'],
   },
 }
 
@@ -217,7 +218,7 @@ export default async function IgrajLandingPage() {
         </Link>
 
         <p className="text-center text-[11px] mt-5" style={{ color: 'var(--ink-2)' }}>
-          {profile?.first_name ? `Spreman/na, ${profile.first_name}?` : 'Spreman/na?'}
+          {vokativ(profile?.first_name) ? `Krećemo, ${vokativ(profile?.first_name)}?` : 'Krećemo?'}
         </p>
       </main>
       <GameSeoContent game="pro" />

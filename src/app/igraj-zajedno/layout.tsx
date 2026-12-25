@@ -7,15 +7,15 @@ export const metadata: Metadata = {
     'trivia duel', 'duel kviz', 'kviz protiv prijatelja',
     'online kviz sa prijateljem', 'kviz za dvoje', 'izazovi prijatelja kviz',
     'multiplayer kviz', 'kviz takmičenje online', 'online trivia igra',
-    'kviz duel', 'igraj kviz protiv prijatelja', 'Librum kviz',
+    'kviz duel', 'igraj kviz protiv prijatelja', 'Librum igre',
   ],
   alternates: { canonical: '/igraj-zajedno' },
   openGraph: {
-    title: 'Trivia duel – kviz protiv prijatelja | Librum Kviz',
+    title: 'Trivia duel – kviz protiv prijatelja | Librum igre',
     description: 'Multiplayer kviz uživo. Pozovi prijatelja kodom i odmerite znanje.',
     url: 'https://kviz.librum.club/igraj-zajedno',
     type: 'website',
-    images: ['/og-share.jpg?v=6'],
+    images: ['/og-share.jpg?v=7'],
   },
 }
 

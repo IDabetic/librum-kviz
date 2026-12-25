@@ -250,7 +250,7 @@ export default function DuelEndPage() {
 
   const heroBg = r.isDraw ? '#FFF5E0' : r.iWon ? '#E8F6EF' : '#FFE3EA'
   const heroFg = r.isDraw ? '#8A6A12' : r.iWon ? '#0A4C35' : '#C42B4F'
-  const headline = r.isDraw ? 'Nerešeno!' : r.iWon ? 'Pobedio/la si!' : 'Izgubio/la si!'
+  const headline = r.isDraw ? 'Nerešeno!' : r.iWon ? 'Pobeda!' : 'Poraz'
 
   // Pick the rematch button label based on the joint state.
   let rematchLabel: string
@@ -341,10 +341,10 @@ export default function DuelEndPage() {
           gameLabel="Trivia duelu"
           score={r.myScore}
           extra={r.iWon
-            ? `Pobedio/la sam ${r.opName} sa ${r.myScore}:${r.opScore}!`
+            ? `Moja pobeda ${r.myScore}:${r.opScore}! Rival: ${r.opName}.`
             : r.isDraw
-              ? `Nerešeno ${r.myScore}:${r.opScore} protiv ${r.opName}.`
-              : `Igrao/la sam protiv ${r.opName}: ${r.myScore}:${r.opScore}.`}
+              ? `Nerešeno ${r.myScore}:${r.opScore} rival: ${r.opName}.`
+              : `Rival: ${r.opName}, rezultat ${r.myScore}:${r.opScore}.`}
           accent="blue"
           className="w-full"
         />

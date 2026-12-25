@@ -40,7 +40,7 @@ object Podsetnik {
         val otvori = PendingIntent.getActivity(k, ID, Intent(k, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val o = NotificationCompat.Builder(k, KANAL)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Librum kviz")
+            .setContentTitle("Librum igre")
             .setContentText("Niz od ${maxOf(1, runCatching { Napredak.deljeni.s.nizDana }.getOrDefault(1))} dana te čeka. Jedan kviz i čuvaš ga.")
             .setContentIntent(otvori)
             .setAutoCancel(true)

@@ -156,7 +156,7 @@ export default function BookKvizEnd() {
           <ShareResultButton
             gameLabel="Book kvizu"
             score={r.score}
-            extra={r.topGenre ? `Najjači sam u žanru: ${r.topGenre}.` : `${r.correct} tačnih · ${Math.round(r.accuracy)}% tačnosti.`}
+            extra={r.topGenre ? `Moj najjači žanr: ${r.topGenre}.` : `${r.correct} tačnih · ${Math.round(r.accuracy)}% tačnosti.`}
             accent="gold"
             className="w-full"
           />

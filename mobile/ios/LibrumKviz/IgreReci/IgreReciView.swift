@@ -8,12 +8,20 @@ struct IgreReciView: View {
     var body: some View {
         ZStack {
             Papir()
+            #if DEBUG
+            if case .gotovo(let d) = stanje.dan, let ime = Proba.ime, ime.hasPrefix("rec-") {
+                odrediste(IgraReci.allCases.first { "rec-\($0.rawValue)" == ime } ?? .petSlova, d).zIndex(1)
+            }
+            #endif
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     GornjaTraka()
+                        .overlay(alignment: .trailing) {
+                            NavigationLink { MojRecnikView() } label: { Image(systemName: "bookmark").font(.system(size: 21, weight: .bold)).foregroundStyle(Color.mastilo).frame(width: 44, height: 44) }.accessibilityLabel("Moj rečnik")
+                        }
                     Naslov(tekst: "Igre reči")
-                    Text("Šest novih zagonetki svaki dan. Ista zagonetka za sve, rang lista do ponoći.")
-                        .font(.tekst(15)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
+                    Text(podnaslov)
+                        .font(.tekst(17)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
                     switch stanje.dan {
                     case .ucitava:
                         UcitavanjeMaskota(maskota: .lumi, tekst: "Slažem zagonetke…").frame(maxWidth: .infinity).padding(.top, 40)
@@ -22,32 +30,15 @@ struct IgreReciView: View {
                             Task { await stanje.ucitaj(sesija) }
                         }
                     case .gotovo(let d):
-                        if let t = d.igre.petSlova?.tezina {
-                            // nedelja ide od lakog ka teškom (alati/igre_reci.py tezina_dana)
-                            Text(t == "lako" ? "Danas: lake zagonetke" : t == "tesko" ? "Danas: teške zagonetke (vikend)" : "Danas: srednje zagonetke")
-                                .font(.tekst(14, .bold)).foregroundStyle(t == "tesko" ? Color.crvena : t == "lako" ? Color.teal : Color.narandzasta)
+                        VStack(spacing: 22) {
+                            polica([.premetaljka, .petSlova, .lanac], d)
+                            polica([.sifra, .ukrstenica, .zmija], d)
                         }
+                        .padding(.top, 8)
                         NavigationLink { TakmicenjeView(pocetnaIgra: .petSlova) } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "person.3.fill").font(.system(size: 18, weight: .bold)).foregroundStyle(Color.tinta)
-                                    .frame(width: 44, height: 44).background(Color.zuta, in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mastilo, lineWidth: 2))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Igraj sa drugima").font(.tekst(16, .bold))
-                                    Text("2–8 igrača, ista zagonetka, lako do teško").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.sivaTekst)
-                            }
-                            .foregroundStyle(Color.mastilo).padding(12).pop(radijus: 18)
+                            Text("Igraj sa drugima")
                         }
-                        .buttonStyle(.plain)
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                            ForEach(IgraReci.allCases) { igra in
-                                NavigationLink { odrediste(igra, d) } label: { kartica(igra) }
-                                    .buttonStyle(.plain)
-                            }
-                        }
+                        .buttonStyle(.primarno).padding(.top, 14)
                     }
                 }
                 .padding(16)
@@ -70,66 +61,75 @@ struct IgreReciView: View {
             }
         }
         .bezSvajpaNazad()
+        .statusBarHidden()
     }
 
-    private func kartica(_ igra: IgraReci) -> some View {
-        let moj = stanje.moj(igra)
-        let niz = stanje.niz(igra)
-        return VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: igra.ikonica).font(.system(size: 22, weight: .bold))
-                .foregroundStyle(igra.boja == .zuta || igra.boja == .narandzasta || igra.boja == .nebo ? Color.tinta : Color.white)
-                .frame(width: 48, height: 48)
-                .background(igra.boja, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(igra.naslov).font(.tekst(16, .bold)).foregroundStyle(Color.mastilo).lineLimit(1).minimumScaleFactor(0.8)
-                Text(igra.opis).font(.tekst(13)).foregroundStyle(Color.sivaTekst).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: 6) {
-                if let moj {
-                    Image(systemName: moj.resio ? "checkmark.circle.fill" : "xmark.circle.fill").foregroundStyle(moj.resio ? Color.teal : Color.crvena)
-                    Text(AzbukaReci.vreme(moj.sekundi)).monospacedDigit()
-                } else {
-                    Image(systemName: "play.fill")
-                    Text("Igraj")
+    private var podnaslov: String {
+        guard case .gotovo(let d) = stanje.dan, let t = d.igre.petSlova?.tezina else { return "Šest novih svaki dan, iste za sve." }
+        // nedelja ide od lakog ka teškom (alati/igre_reci.py tezina_dana)
+        return "Šest novih svaki dan, iste za sve. Danas su " + (t == "lako" ? "lake." : t == "tesko" ? "teške." : "srednje.")
+    }
+
+    /// Tri zagonetke na jednoj dasci, ispod svake stanje za danas.
+    private func polica(_ igre: [IgraReci], _ d: DanReci) -> some View {
+        VStack(spacing: 10) {
+            VStack(spacing: 0) {
+                HStack(alignment: .bottom, spacing: 12) {
+                    ForEach(igre) { igra in
+                        NavigationLink { odrediste(igra, d) } label: {
+                            GeometryReader { g in KoricaReci(igra: igra, sirina: g.size.width) }.aspectRatio(2 / 3, contentMode: .fit)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(opis(igra))
+                    }
                 }
-                Spacer()
-                if niz > 0 {
-                    Image(systemName: "calendar")
-                    Text("\(niz)").monospacedDigit()
+                Daska().padding(.horizontal, -16)
+            }
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(igre) { igra in
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let moj = stanje.moj(igra) {
+                            HStack(spacing: 5) {
+                                Image(systemName: moj.resio ? "checkmark" : "xmark").font(.system(size: 13, weight: .heavy)).foregroundStyle(moj.resio ? Color.teal : Color.crvena)
+                                Text(AzbukaReci.vreme(moj.sekundi)).font(.tekst(15, .bold)).monospacedDigit()
+                            }
+                        } else {
+                            Text(igra.opis).font(.tekst(13)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
+                        }
+                        if stanje.niz(igra) > 1 { Text("\(stanje.niz(igra)) dana zaredom").font(.tekst(12, .semibold)).foregroundStyle(Color.sivaTekst) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .font(.tekst(13, .bold)).foregroundStyle(Color.mastilo)
+            .accessibilityHidden(true)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
-        .pop(radijus: 20)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(igra.naslov). \(igra.opis). " + (moj.map { $0.resio ? "Rešeno danas." : "Odigrano danas." } ?? "Nije odigrano.") + (niz > 0 ? " Niz \(niz) dana." : ""))
+    }
+
+    private func opis(_ igra: IgraReci) -> String {
+        let niz = stanje.niz(igra)
+        return "\(igra.naslov). \(igra.opis). " + (stanje.moj(igra).map { $0.resio ? "Rešeno danas." : "Odigrano danas." } ?? "Nije odigrano.") + (niz > 0 ? " Niz \(niz) dana." : "")
     }
 }
 
-/// Kartica na početnoj: ulaz u šest igara reči.
-struct IgreReciKartica: View {
+extension IgraReci {
+    var slova: Color { boja == .zuta || boja == .narandzasta || boja == .nebo ? .tinta : .white }
+}
+
+/// Zagonetka okrenuta koricom: naslov gore, znak igre preko donje polovine.
+struct KoricaReci: View {
+    let igra: IgraReci
+    let sirina: CGFloat
     var body: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: -10) {
-                ForEach([IgraReci.premetaljka, .petSlova, .zmija], id: \.self) { igra in
-                    Image(systemName: igra.ikonica).font(.system(size: 15, weight: .bold)).foregroundStyle(Color.tinta)
-                        .frame(width: 36, height: 36)
-                        .background(igra.boja, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
-                }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Igre reči").font(.tekst(16, .bold))
-                Text("6 novih zagonetki svaki dan").font(.tekst(13)).foregroundStyle(Color.sivaTekst).lineLimit(1)
-            }
-            Spacer()
-            Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.sivaTekst)
+        ZStack(alignment: .topLeading) {
+            igra.boja
+            Image(systemName: igra.ikonica).font(.system(size: sirina * 0.62, weight: .bold)).foregroundStyle(igra.slova)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, sirina * 0.16)
+            Text(igra.naslov).font(.system(size: sirina * 0.147, weight: .heavy)).foregroundStyle(igra.slova)
+                .lineLimit(2).minimumScaleFactor(0.8).padding(sirina * 0.1)
         }
-        .foregroundStyle(Color.mastilo).padding(12).pop(radijus: 20)
-        .accessibilityElement(children: .combine)
+        .frame(width: sirina, height: sirina * 1.5)
+        .clipShape(RoundedRectangle(cornerRadius: max(4, sirina * 0.09), style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(igra.naslov)
     }
 }

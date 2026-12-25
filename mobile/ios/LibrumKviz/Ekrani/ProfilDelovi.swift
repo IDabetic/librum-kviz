@@ -6,41 +6,27 @@ import SwiftUI
 /// Radnje (Uredi profil, ili Prati i Izazovi) prosleđuje ekran, jer se razlikuju za moj i tuđi profil.
 struct ProfilZaglavlje<Radnje: View>: View {
     let profil: ProfilIgracaView.Profil
-    var nivo: Int? = nil
+    /// Moj izbor sa telefona ima prednost nad onim sa servera.
+    var cover: Int? = nil
+    var promeniCover: (() -> Void)? = nil
     @ViewBuilder let radnje: Radnje
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 18) {
-                AvatarSlika(avatar: profil.avatar, velicina: 88)
-                    .overlay(alignment: .bottom) {
-                        if let nivo {
-                            Text("NV \(nivo)").font(.tekst(11, .bold)).foregroundStyle(Color.naMastilu).padding(.horizontal, 8).padding(.vertical, 3)
-                                .background(Color.mastilo, in: RoundedRectangle(cornerRadius: 8)).offset(y: 8)
-                        }
-                    }
-                HStack(spacing: 0) {
-                    broj(profil.partija ?? profil.igre.reduce(0) { $0 + $1.partija }, "partija")
-                    if let id = profil.id {
-                        NavigationLink { PracenjaView(id: id, vrsta: .pratioci) } label: { broj(profil.pratilaca ?? 0, "pratilaca") }.buttonStyle(.plain)
-                        NavigationLink { PracenjaView(id: id, vrsta: .prati) } label: { broj(profil.prati ?? 0, "prati") }.buttonStyle(.plain)
-                    }
+            GlavaProfila(avatar: profil.avatar, ime: profil.nadimak, red: [profil.ime == profil.nadimak ? nil : profil.ime, profil.grad].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "),
+                         cover: cover ?? profil.cover ?? UmetnickaPozadina.za(profil.nadimak), promeni: promeniCover)
+            HStack(spacing: 0) {
+                broj(profil.partija ?? profil.igre.reduce(0) { $0 + $1.partija }, "partija")
+                if let id = profil.id {
+                    NavigationLink { PracenjaView(id: id, vrsta: .pratioci) } label: { broj(profil.pratilaca ?? 0, "pratilaca") }.buttonStyle(.plain)
+                    NavigationLink { PracenjaView(id: id, vrsta: .prati) } label: { broj(profil.prati ?? 0, "prati") }.buttonStyle(.plain)
                 }
-                .frame(maxWidth: .infinity)
             }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(profil.nadimak).font(.naslov(24))
-                if let ime = profil.ime, ime != profil.nadimak { Text(ime).font(.tekst(14, .semibold)) }
-                if let bio = profil.bio, !bio.isEmpty { Text(bio).font(.tekst(14)).fixedSize(horizontal: false, vertical: true) }
-                HStack(spacing: 12) {
-                    if let grad = profil.grad, !grad.isEmpty { Label(grad, systemImage: "mappin") }
-                    if let od = profil.od?.prefix(4) { Label("od \(od).", systemImage: "calendar") }
-                }
-                .font(.tekst(13)).foregroundStyle(Color.sivaTekst)
-                if let poslao = profil.poslao_pitanja, poslao > 0 {
-                    Label("Poslao \(poslao.srpski) \(poslao % 10 == 1 && poslao % 100 != 11 ? "pitanje" : "pitanja") · \((profil.u_igri_pitanja ?? 0).srpski) u igri", systemImage: "rosette")
-                        .font(.tekst(13, .bold)).foregroundStyle(Color.teal)
-                }
+            .padding(.top, 6)
+            if let bio = profil.bio, !bio.isEmpty { Text(bio).font(.tekst(16)).fixedSize(horizontal: false, vertical: true) }
+            if let poslao = profil.poslao_pitanja, poslao > 0 {
+                Text("Poslato: \(poslao.srpski) \(poslao % 10 == 1 && poslao % 100 != 11 ? "pitanje" : "pitanja"), \((profil.u_igri_pitanja ?? 0).srpski) u igri")
+                    .font(.tekst(15, .semibold)).foregroundStyle(Color.teal)
             }
             radnje
         }
@@ -48,11 +34,11 @@ struct ProfilZaglavlje<Radnje: View>: View {
     }
 
     private func broj(_ n: Int, _ naziv: String) -> some View {
-        VStack(spacing: 2) {
-            Text(n.srpski).font(.naslov(20)).monospacedDigit()
-            Text(naziv).font(.tekst(12)).foregroundStyle(Color.sivaTekst)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(n.srpski).font(.naslov(24)).monospacedDigit()
+            Text(naziv).font(.tekst(14)).foregroundStyle(Color.sivaTekst)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
@@ -145,7 +131,7 @@ struct VebIgreStatistika: View {
             }
             Text(k.glavno).font(.naslov(26)).monospacedDigit()
             Text(k.glavnoNaziv).font(.tekst(12)).foregroundStyle(Color.sivaTekst)
-            Text(k.ostalo.joined(separator: " · ")).font(.tekst(12, .semibold)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
+            Text(k.ostalo.joined(separator: ", ")).font(.tekst(12, .semibold)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading).mirna()
         .accessibilityElement(children: .combine)
@@ -226,7 +212,6 @@ struct PracenjaView: View {
                                         .font(.tekst(14, .bold)).padding(.horizontal, 14).frame(height: 36)
                                         .foregroundStyle(r.ja_pratim ? Color.mastilo : Color.naMastilu)
                                         .background(r.ja_pratim ? Color.kartica : Color.mastilo, in: RoundedRectangle(cornerRadius: 10))
-                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mastilo, lineWidth: 1.5))
                                 }
                             }
                             .padding(.horizontal, 14).padding(.vertical, 10)

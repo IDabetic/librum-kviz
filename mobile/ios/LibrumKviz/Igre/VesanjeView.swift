@@ -32,14 +32,27 @@ struct VesanjeView: View {
                 }
                 .padding(24).mirna().padding(24)
             } else if let rec {
-                ScrollView { sadrzaj(rec).padding(16) }
+                ScrollView { sadrzaj(rec).padding(.horizontal, 20).padding(.vertical, 8) }
+                    .environment(\.colorScheme, .dark)
+                    .statusBarHidden()
+                    .background { (igra.status == .pobeda ? Color(hex: 0x1B7A5A) : Color.bordo).ignoresSafeArea() }
+                    .animation(.easeOut(duration: 0.3), value: igra.status)
             } else {
                 UcitavanjeMaskota(maskota: .bloop, tekst: "Biram reč…")
             }
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
-        .task { await ucitaj() }
+        .task {
+            await ucitaj()
+            #if DEBUG
+            // Samo kraj: `-krajProba` gubi, uz `-pobedaProba` pogađa sva slova.
+            if CommandLine.arguments.contains("-krajProba") {
+                let pobeda = CommandLine.arguments.contains("-pobedaProba")
+                for s in Vesanje.azbuka where igra.rec.uppercased().contains(s) == pobeda { _ = igra.pogodi(s) }
+            }
+            #endif
+        }
         .onChange(of: igra.status) { _, s in
             if s != .igra { Task { await sacuvaj() } }
             if s == .pobeda { Zvuk.pusti(.osvojeno, jacina: 0.5) } else if s == .poraz { Zvuk.pusti(.netacno, jacina: 0.5) }
@@ -48,35 +61,20 @@ struct VesanjeView: View {
 
     private func sadrzaj(_ r: Rec) -> some View {
         VStack(spacing: 16) {
-            HStack(spacing: 10) {
-                KrugDugme(ikonica: "xmark", opis: "Izađi") { zatvori() }
+            HStack(spacing: 5) {
+                KrugDugme(ikonica: "xmark", opis: "Izađi") { zatvori() }.padding(.leading, -12)
                 Spacer()
                 HStack(spacing: 4) {
                     ForEach(0..<Vesanje.pocetniZivoti, id: \.self) { i in
-                        Image(systemName: i < igra.zivoti ? "heart.fill" : "heart").foregroundStyle(i < igra.zivoti ? Color.crvena : Color.kremTamnija)
+                        Image(systemName: i < igra.zivoti ? "heart.fill" : "heart").font(.system(size: 15)).foregroundStyle(.white.opacity(i < igra.zivoti ? 1 : 0.45))
                     }
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel("\(igra.zivoti) života")
-                Text("\(igra.poeni)").font(.naslov(22)).monospacedDigit().padding(.leading, 8)
+                Text("\(igra.poeni)").font(.naslov(24)).monospacedDigit().padding(.leading, 10).accessibilityLabel("\(igra.poeni) \(Jezik.poena(igra.poeni))")
             }
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let k = r.category { Oznaka(tekst: k, boja: .mastilo) }
-                        if let h = r.hint { Text(h).font(.tekst(17, .semibold)).fixedSize(horizontal: false, vertical: true) }
-                    }
-                    Spacer(minLength: 0)
-                    VesalaCrtez(greske: Vesanje.pocetniZivoti - igra.zivoti, kraj: igra.status == .poraz)
-                        .frame(width: 96, height: 116)
-                }
-                FlowReci(znakovi: igra.prikaz)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .accessibilityLabel(igra.prikaz.map { $0 == "_" ? "prazno" : $0 }.joined(separator: " "))
-            }
-            .padding(20).pop(.zuta)
-            .contentShape(Rectangle())
-            .onTapGesture { tastatura = false }
+            TablaVesanja(igra: igra, oznaka: r.category, trag: r.hint)
+                .contentShape(Rectangle())
+                .onTapGesture { tastatura = false }
 
             if igra.status == .igra {
                 if !celaRec {
@@ -103,32 +101,30 @@ struct VesanjeView: View {
                 if celaRec {
                     HStack(spacing: 10) {
                         TextField("Cela reč", text: $pokusajReci).font(.tekst(16)).padding(14)
-                            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mastilo, lineWidth: 1.5))
+                            .foregroundStyle(Color.tinta).environment(\.colorScheme, .light).background(.white, in: RoundedRectangle(cornerRadius: 14))
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        Button("Pogodi") { igra.pogodiRec(pokusajReci); pokusajReci = ""; celaRec = false }.buttonStyle(.primarno).frame(width: 110)
+                        Button("Pogodi") { igra.pogodiRec(pokusajReci); pokusajReci = ""; celaRec = false }.buttonStyle(BeloDugme()).frame(width: 110)
                     }
-                    Text("Pogrešna cela reč odnosi 2 života.").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
+                    Text("Pogrešna cela reč odnosi 2 života.").font(.tekst(14))
                 } else {
-                    Button("Pogodi celu reč") { tastatura = false; celaRec = true }.buttonStyle(.sekundarno)
+                    Button("Pogodi celu reč") { tastatura = false; celaRec = true }.font(.tekst(17, .bold)).frame(minHeight: 44)
                     // 50/50 gasi pola suvišnih slova, nagoveštaj otkriva slovo, umesto vremena vraća se život.
                     PomociTraka(iskoriscena: $pomocIskoriscena,
                                 polaPola: { igra.skloniPolovinuSlova() },
                                 nagovestaj: { igra.otkrijSlovo() },
                                 vreme: igra.zivoti < Vesanje.pocetniZivoti ? { igra.dodajZivot() } : nil,
                                 preskok: { sledeca() },
-                                vremeJeZivot: true)
+                                vremeJeZivot: true, napomena: false)
                 }
             } else {
-                VStack(spacing: 12) {
-                    Text(igra.status == .pobeda ? "Bravo!" : "Kraj igre").font(.naslov(30))
-                    Text(igra.status == .pobeda ? "Pogodio/la si: \(r.word.uppercased())" : "Reč je bila: \(r.word.uppercased())").font(.tekst(16, .semibold))
-                    if !sesija.prijavljen { Text("Prijavi se da rezultat ode na rang listu.").font(.tekst(14)).foregroundStyle(Color.sivaTekst) }
-                    Button("Sledeća reč") { sledeca() }.buttonStyle(.zuto)
+                VStack(spacing: 14) {
+                    Text(igra.status == .pobeda ? "Pogođeno" : r.word.uppercased()).font(.naslov(36)).minimumScaleFactor(0.5).lineLimit(1)
+                    if !sesija.prijavljen { Text("Prijavi se da rezultat ode na rang listu.").font(.tekst(15)) }
+                    Button("Sledeća reč") { sledeca() }.buttonStyle(BeloDugme())
                 }
-                .padding(20).pop(igra.status == .pobeda ? .tealSvetla : .crvenaSvetla)
             }
         }
+        .foregroundStyle(.white)
     }
 
     private func ucitaj() async {
@@ -159,6 +155,29 @@ struct VesanjeView: View {
     }
 }
 
+/// Vešala preko cele širine, trag i polja reči. Isto za jednog igrača i za sobu.
+struct TablaVesanja: View {
+    let igra: Vesanje
+    let oznaka: String?
+    let trag: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VesalaCrtez(greske: Vesanje.pocetniZivoti - igra.zivoti, kraj: igra.status == .poraz)
+                .frame(maxWidth: .infinity).frame(height: 190)
+            VStack(alignment: .leading, spacing: 4) {
+                if let oznaka { Text(oznaka).font(.tekst(15, .semibold)) }
+                if let trag { Text(trag).font(.naslov(24)).fixedSize(horizontal: false, vertical: true) }
+            }
+            FlowReci(znakovi: igra.prikaz)
+                .frame(maxWidth: .infinity).padding(.vertical, 6)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(igra.prikaz.map { $0 == "_" ? "prazno" : $0 }.joined(separator: " "))
+        }
+        .foregroundStyle(.white)
+    }
+}
+
 /// Polja reči u redovima koji se prelamaju između reči višečlanog pojma.
 private struct FlowReci: View {
     let znakovi: [String]
@@ -168,9 +187,9 @@ private struct FlowReci: View {
             ForEach(Array(reci.enumerated()), id: \.offset) { _, rec in
                 HStack(spacing: 5) {
                     ForEach(Array(rec.enumerated()), id: \.offset) { _, z in
-                        Text(z == "_" ? " " : z).font(.naslov(22))
-                            .frame(width: 26, height: 36)
-                            .overlay(alignment: .bottom) { Rectangle().fill(Color.mastilo).frame(height: 3) }
+                        Text(z == "_" ? " " : z).font(.naslov(28)).minimumScaleFactor(0.5)
+                            .frame(maxWidth: 34).frame(height: 44)
+                            .overlay(alignment: .bottom) { Rectangle().fill(.white).frame(height: 4) }
                     }
                 }
             }
@@ -186,16 +205,17 @@ struct VesalaCrtez: View {
 
     var body: some View {
         Canvas { ctx, v in
-            let w = v.width, h = v.height
-            let debelo = StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
+            let h = v.height, w = h * 0.95
+            ctx.translateBy(x: (v.width - w) / 2, y: 0)
+            let debelo = StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round)
             var konstr = Path()
             konstr.move(to: CGPoint(x: w * 0.08, y: h * 0.96)); konstr.addLine(to: CGPoint(x: w * 0.62, y: h * 0.96))
             konstr.move(to: CGPoint(x: w * 0.22, y: h * 0.96)); konstr.addLine(to: CGPoint(x: w * 0.22, y: h * 0.05))
             konstr.addLine(to: CGPoint(x: w * 0.72, y: h * 0.05))
             konstr.move(to: CGPoint(x: w * 0.22, y: h * 0.22)); konstr.addLine(to: CGPoint(x: w * 0.38, y: h * 0.05))
             konstr.move(to: CGPoint(x: w * 0.72, y: h * 0.05)); konstr.addLine(to: CGPoint(x: w * 0.72, y: h * 0.17))
-            ctx.stroke(konstr, with: .color(.tinta), style: debelo)
-            let boja: Color = kraj ? .crvena : .tinta
+            ctx.stroke(konstr, with: .color(.white), style: debelo)
+            let boja: Color = kraj ? Color(hex: 0xFF8A70) : .zuta
             let cx = w * 0.72, glava = h * 0.09
             if greske >= 1 { ctx.stroke(Path(ellipseIn: CGRect(x: cx - glava, y: h * 0.17, width: glava * 2, height: glava * 2)), with: .color(boja), style: debelo) }
             var telo = Path()
@@ -214,7 +234,7 @@ struct VesalaCrtez: View {
     }
 }
 
-/// Tastatura azbuke u tri reda: zeleno pogođeno, crveno promašeno, bledo ugašeno (50/50); dodir = pokušaj.
+/// Tastatura azbuke u tri reda: zeleno pogođeno, tamno promašeno ili ugašeno (50/50); dodir = pokušaj.
 struct AzbukaTastatura: View {
     let igra: Vesanje
     let pogodi: (String) -> Void
@@ -229,11 +249,10 @@ struct AzbukaTastatura: View {
                         let pogodjeno = iskorisceno && igra.rec.uppercased().contains(slovo)
                         Button { pogodi(slovo) } label: {
                             Text(slovo).font(.tekst(18, .bold))
-                                .foregroundStyle(iskorisceno ? Color.white : Color.mastilo)
+                                .foregroundStyle(iskorisceno ? Color.white.opacity(pogodjeno ? 1 : 0.55) : Color.tinta)
                                 .frame(maxWidth: .infinity).frame(height: 46)
-                                .background(iskorisceno ? (pogodjeno ? Color.teal : Color.crvena.opacity(0.75)) : Color.kartica,
-                                            in: RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mastilo, lineWidth: iskorisceno ? 0 : 1.5))
+                                .background(iskorisceno ? (pogodjeno ? Color(hex: 0x1B7A5A) : Color.black.opacity(0.22)) : Color.white,
+                                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
                         .buttonStyle(BezPrigusenja())
                         .disabled(iskorisceno)

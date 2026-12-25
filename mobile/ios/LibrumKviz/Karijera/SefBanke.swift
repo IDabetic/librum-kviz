@@ -358,35 +358,33 @@ struct OmetanjeView: View {
 
     var body: some View {
         if ometanje.vrsta == .zadatak {
-            VStack(spacing: 14) {
-                Image(Sef.slika(ometanje, lik: lik)).resizable().scaledToFit().frame(height: 90).accessibilityHidden(true)
-                Text(tekst).font(.naslov(22)).multilineTextAlignment(.center).foregroundStyle(Color.mastilo)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: zatvori) { Label(Sef.lik(lik).zensko ? "Odmah, šefice" : "Odmah, šefe", systemImage: "hand.thumbsup.fill") }
-                    .buttonStyle(.primarno)
+            VStack(spacing: 0) {
+                Oblacic { Text(tekst).font(.naslov(26)).tracking(-0.7).fixedSize(horizontal: false, vertical: true) }
+                Image(Sef.slika(ometanje, lik: lik)).resizable().scaledToFit().frame(maxHeight: 330).accessibilityHidden(true)
+                Color.tinta.frame(height: 7).padding(.horizontal, -18)
+                Button(action: zatvori) { Text(Sef.lik(lik).zensko ? "Odmah, šefice" : "Odmah, šefe") }
+                    .buttonStyle(.primarno).padding(.vertical, 18)
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.kartica.opacity(0.97), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
-            // Traka sa satom ostaje vidljiva: sat teče dok igrač ne odradi zadatak.
-            .padding(.top, 50)
-            .transition(.scale(scale: 0.9).combined(with: .opacity))
+            .padding(.horizontal, 18).padding(.top, 18)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .environment(\.colorScheme, .light)
+            .background(Color.zuta, in: UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous))
+            // Sat ostaje vidljiv: teče dok igrač ne odradi zadatak.
+            .padding(.top, 150)
+            .background(alignment: .bottom) { Color.zuta.frame(height: 100).ignoresSafeArea() }
+            .transition(.move(edge: .bottom))
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         } else {
-            HStack(spacing: 10) {
-                Image(Sef.slika(ometanje, lik: lik)).resizable().scaledToFit().frame(width: 48, height: 54).accessibilityHidden(true)
-                Text(tekst).font(.tekst(17, .bold)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+            HStack(alignment: .bottom, spacing: 8) {
+                Image(Sef.slika(ometanje, lik: lik)).resizable().scaledToFit().frame(height: 170).accessibilityHidden(true)
+                Text(tekst).font(.naslov(23)).tracking(-0.5).foregroundStyle(Color.tinta).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 22)
             }
-            .padding(12)
-            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
-            .padding(.horizontal, 8).padding(.top, 8)
-            .rotationEffect(.degrees(-2))
+            .padding(.top, 14).padding(.trailing, 16)
+            .background { Color.zuta.ignoresSafeArea() }
             .allowsHitTesting(false)
-            .transition(.move(edge: .top).combined(with: .opacity))
+            .transition(.move(edge: .bottom))
             .accessibilityLabel("\(Sef.lik(lik).zensko ? "Šefica" : "Šef"): \(tekst)")
         }
     }

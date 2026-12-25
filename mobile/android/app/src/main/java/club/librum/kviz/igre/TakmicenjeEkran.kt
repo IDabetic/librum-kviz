@@ -321,7 +321,7 @@ private fun Cekaonica(s: Takmicenje.Soba, jaDomacin: Boolean, radi: Boolean, pok
         Text(s.kod, style = naslov(40.sp, Boje.tinta).copy(fontFamily = FontFamily.Monospace, letterSpacing = 6.sp))
         Box(Modifier.size(52.dp, 46.dp).background(Boje.tinta, RoundedCornerShape(14.dp)).clickable {
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, "Igrajmo ${s.vrsta.naziv} u Librum kvizu! Kod sobe: ${s.kod} · librumkviz://soba/${s.kod}"), null))
+                .putExtra(Intent.EXTRA_TEXT, "Igrajmo ${s.vrsta.naziv} u Librum igrama! Kod sobe: ${s.kod} · librumkviz://soba/${s.kod}"), null))
         }.semantics { contentDescription = "Pošalji poziv" }, contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Share, null, tint = Boje.zuta) }
     }
     val usli = s.mesta.count { it.user_id != null && !it.pozvan }

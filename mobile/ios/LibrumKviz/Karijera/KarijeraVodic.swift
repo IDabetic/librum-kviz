@@ -72,16 +72,17 @@ struct VodicStranaView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ZStack(alignment: .bottom) {
-                Nebo(mesto: "korporacija")
-                Image(strana.slika).resizable().scaledToFit().frame(height: 190).padding(.top, 20)
-                if strana.slika.contains("Zgrada") || strana.slika.contains("Korporacija") { Ulica(mesto: "korporacija") }
+            Group {
+                if strana.slika.contains("Zgrada") || strana.slika.contains("Korporacija_") {
+                    PrizorZgrade(slika: strana.slika, mesto: "korporacija", visina: 300)
+                } else {
+                    Image(strana.slika).resizable().scaledToFit().padding(.top, 26).frame(maxWidth: .infinity).frame(height: 300, alignment: .bottom)
+                        .background(strana.id == 1 ? Color.zuta : .nebo)
+                }
             }
-            .frame(maxWidth: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
             .accessibilityHidden(true)
-            Naslov(tekst: strana.naslov, velicina: 30)
+            Naslov(tekst: strana.naslov, velicina: 38)
             ForEach(Array(strana.pasusi.enumerated()), id: \.offset) { i, t in
                 UvodPasus(tekst: KarijeraVodic.tekst(t, zensko: zensko), kasnjenje: Double(i) * 0.4)
             }
@@ -97,7 +98,7 @@ struct KarijeraPravilaView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 GornjaTraka()
-                Naslov(tekst: "Pravila i saveti", velicina: 30)
+                Naslov(tekst: "Pravila i saveti", velicina: 38)
                 ForEach(KarijeraVodic.strane) { s in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(s.naslov).font(.naslov(22))
@@ -112,7 +113,7 @@ struct KarijeraPravilaView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(KarijeraVodic.saveti.enumerated()), id: \.offset) { _, t in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Image(systemName: "lightbulb.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.narandzasta)
+                            Image(systemName: "lightbulb.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.roze)
                                 .accessibilityHidden(true)
                             Text(t).font(.tekst(15)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
                         }

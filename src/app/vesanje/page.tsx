@@ -1,3 +1,4 @@
+import { vokativ } from '@/lib/vokativ'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import Header from '@/components/Header'
@@ -15,15 +16,15 @@ export const metadata: Metadata = {
     'online igra vešanja', 'vešanje sa hintom', 'igra reči online',
     'igra vešanja za decu', 'igra vešanja za odrasle', 'zabavna igra reči',
     'online igra vešanja sa kategorijama', 'igra vešanja na srpskom',
-    'Librum kviz',
+    'Librum igre',
   ],
   alternates: { canonical: '/vesanje' },
   openGraph: {
-    title: 'Vešanje – online igra pogađanja reči | Librum Kviz',
+    title: 'Vešanje – online igra pogađanja reči | Librum igre',
     description: 'Klasična igra reči po kategorijama, sa hintom. Sport, geografija, istorija, kultura.',
     url: 'https://kviz.librum.club/vesanje',
     type: 'website',
-    images: ['/og-share.jpg?v=6'],
+    images: ['/og-share.jpg?v=7'],
   },
 }
 
@@ -162,7 +163,7 @@ export default async function VesanjeLanding() {
         </div>
 
         <p className="text-center text-[11px] mt-5" style={{ color: 'var(--ink-2)' }}>
-          {profile?.first_name ? `Spreman/na, ${profile.first_name}?` : 'Spreman/na?'}
+          {vokativ(profile?.first_name) ? `Krećemo, ${vokativ(profile?.first_name)}?` : 'Krećemo?'}
         </p>
       </main>
       <GameSeoContent game="vesanje" />

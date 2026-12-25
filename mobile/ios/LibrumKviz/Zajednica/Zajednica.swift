@@ -156,7 +156,7 @@ struct IgraciTabView: View {
                 case .greska(let p): StanjeEkrana(maskota: .lumi, naslov: "Objave se nisu učitale", tekst: p, dugme: "Pokušaj ponovo") { Task { await ucitaj() } }
                 case .gotovo(let l) where l.isEmpty:
                     StanjeEkrana(maskota: .bloop, naslov: vrsta == "pratim" ? "Igrači koje pratiš još ćute" : "Još nema objava",
-                                 tekst: "Budi prvi: pozovi nekog na duel ili podeli rezultat.").mirna()
+                                 tekst: "Pozovi nekog na duel ili podeli rezultat.").mirna()
                 case .gotovo(let l):
                     ForEach(l) { o in
                         KarticaObjave(o: o, komentari: { komentariZa = o }, promena: { nova in zameni(nova) }, nestala: { ukloni(o.id) })
@@ -203,11 +203,14 @@ struct IgraciTabView: View {
     }
 
     private func krug(_ ikonica: String) -> some View {
-        Image(systemName: ikonica).font(.system(size: 17, weight: .bold)).foregroundStyle(Color.mastilo)
-            .frame(width: 44, height: 44).background(Color.kartica, in: Circle()).overlay(Circle().stroke(Color.kremTamnija, lineWidth: 1.5))
+        Image(systemName: ikonica).font(.system(size: 20, weight: .semibold)).foregroundStyle(Color.mastilo)
+            .frame(width: 44, height: 44)
     }
 
     private func ucitaj() async {
+        #if DEBUG
+        if Proba.ime == "zajednica" { objave = .gotovo(Proba.dekoduj("zajednica_tok")); return }
+        #endif
         if let k: [Zajednica.Objava] = Kes.ucitaj("tok-\(vrsta)") { objave = .gotovo(k) }
         do {
             let l = try await Zajednica.tok(sesija, vrsta: vrsta)
@@ -275,15 +278,19 @@ struct KarticaObjave: View {
             }
             if !o.tekst.isEmpty { Text(o.tekst).font(.tekst(16)).fixedSize(horizontal: false, vertical: true) }
             if o.vrsta == "rezultat", let igra = o.igra {
-                HStack(spacing: 12) {
-                    Image(systemName: "trophy.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.tinta)
-                        .frame(width: 44, height: 44).background(Color.zuta, in: RoundedRectangle(cornerRadius: 12))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(Zajednica.nazivIgre[igra] ?? igra).font(.tekst(14, .semibold))
-                        Text("\((o.poeni ?? 0).srpski) poena").font(.naslov(22))
+                // Rezultat u boji igre, sa crtežom sa njene korice.
+                let boja = Knjiga.igra(igra)?.boja ?? .zuta
+                HStack(alignment: .bottom, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(Zajednica.nazivIgre[igra] ?? igra).font(.tekst(16, .semibold))
+                        Text((o.poeni ?? 0).srpski).font(.naslov(44)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                        Text("poena").font(.tekst(15))
                     }
+                    Spacer(minLength: 0)
+                    if Knjiga.igra(igra) != nil { Image("Korica_\(igra)").resizable().scaledToFit().frame(height: 96).accessibilityHidden(true) }
                 }
-                .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Color.udubljeno, in: RoundedRectangle(cornerRadius: 14))
+                .foregroundStyle(boja.slova).padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                .background(boja, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             if !o.moja && sesija.prijavljen && (o.vrsta == "poziv_duel" || o.vrsta == "poziv_tim") {
                 Button {
@@ -326,7 +333,7 @@ struct KarticaObjave: View {
                         } else {
                             stavka("Pošalji poruku", "paperplane") { poruka = true }
                             stavka("Prijavi objavu", "flag") { potvrda = .prijava }
-                            stavka("Blokiraj \(o.nadimak)", "hand.raised", opasno: true) { potvrda = .blokada }
+                            stavka("Blokiraj: \(o.nadimak)", "hand.raised", opasno: true) { potvrda = .blokada }
                         }
                     }
                 }
@@ -374,8 +381,8 @@ struct KarticaObjave: View {
 
     private var tekstZaDeljenje: String {
         var t = o.tekst
-        if o.vrsta == "rezultat", let igra = o.igra { t += "\n\(Zajednica.nazivIgre[igra] ?? igra): \((o.poeni ?? 0).srpski) poena" }
-        return t + "\n\n\(o.nadimak) na Librum kvizu · https://kviz.librum.club"
+        if o.vrsta == "rezultat", let igra = o.igra { t += "\n\(Zajednica.nazivIgre[igra] ?? igra): \((o.poeni ?? 0).srpski) \(Jezik.poena(o.poeni ?? 0))" }
+        return t + "\n\n\(o.nadimak) na Librum igrama, https://kviz.librum.club"
     }
 }
 
@@ -413,7 +420,7 @@ struct NovaObjavaView: View {
                             .foregroundStyle(vrsta == v.0 ? Color.tinta : Color.mastilo)
                             .frame(maxWidth: .infinity).frame(height: 76)
                             .background(vrsta == v.0 ? Color.zuta : Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-                            .overlay(RoundedRectangle(cornerRadius: 16).stroke(vrsta == v.0 ? Color.mastilo : Color.kremTamnija, lineWidth: vrsta == v.0 ? 2.5 : 1.5))
+                            .overlay(RoundedRectangle(cornerRadius: 16).stroke(vrsta == v.0 ? Color.mastilo : .clear, lineWidth: 2))
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(vrsta == v.0 ? .isSelected : [])
@@ -465,7 +472,7 @@ struct NovaObjavaView: View {
                             Image(systemName: izabran == r ? "checkmark.circle.fill" : "circle").font(.system(size: 20)).foregroundStyle(izabran == r ? Color.teal : Color.kremTamnija)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(Zajednica.nazivIgre[r.igra] ?? r.igra).font(.tekst(15, .semibold)).foregroundStyle(Color.mastilo)
-                                Text(Zajednica.pre(r.kad) + (r.tacnih.map { " · \($0) tačnih" } ?? "")).font(.tekst(12)).foregroundStyle(Color.sivaTekst)
+                                Text(Zajednica.pre(r.kad) + (r.tacnih.map { ", \($0) tačnih" } ?? "")).font(.tekst(12)).foregroundStyle(Color.sivaTekst)
                             }
                             Spacer()
                             Text("\(r.poeni.srpski)").font(.naslov(20)).foregroundStyle(Color.mastilo).monospacedDigit()
@@ -478,7 +485,6 @@ struct NovaObjavaView: View {
                 }
             }
             .background(Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.kremTamnija, lineWidth: 1.5))
         }
     }
 
@@ -533,7 +539,7 @@ struct KomentariView: View {
                     VStack(spacing: 6) {
                         Image(systemName: "bubble.left.and.bubble.right").font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.sivaTekst)
                         Text("Još nema komentara").font(.tekst(17, .bold)).foregroundStyle(Color.mastilo)
-                        Text("Budi prvi koji će nešto reći.").font(.tekst(14)).foregroundStyle(Color.sivaTekst)
+                        Text("Prvi komentar može biti tvoj.").font(.tekst(14)).foregroundStyle(Color.sivaTekst)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .greska(let p):
@@ -552,7 +558,7 @@ struct KomentariView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             if sesija.prijavljen { unos } else {
-                Text("Prijavi se da bi komentarisao.").font(.tekst(14)).foregroundStyle(Color.sivaTekst).padding(16)
+                Text("Prijavi se da komentarišeš.").font(.tekst(14)).foregroundStyle(Color.sivaTekst).padding(16)
             }
         }
         .background(Papir())
@@ -565,7 +571,7 @@ struct KomentariView: View {
                             stavka("Obriši komentar", "trash", opasno: true) { Task { if await Zajednica.radnja(sesija, "obrisi_komentar", ["p_id": k.id]) { await ucitaj() } } }
                         } else {
                             stavka("Prijavi komentar", "flag") { Task { _ = await Zajednica.radnja(sesija, "prijavi_sadrzaj", ["p_objava": objava.id, "p_komentar": k.id, "p_razlog": "uvreda"]) } }
-                            stavka("Blokiraj \(k.nadimak)", "hand.raised", opasno: true) { Task { if await Zajednica.radnja(sesija, "blokiraj", ["p_id": k.ko, "p_da": true]) { await ucitaj() } } }
+                            stavka("Blokiraj: \(k.nadimak)", "hand.raised", opasno: true) { Task { if await Zajednica.radnja(sesija, "blokiraj", ["p_id": k.ko, "p_da": true]) { await ucitaj() } } }
                         }
                     }
                 }
@@ -622,7 +628,6 @@ struct KomentariView: View {
             HStack(spacing: 10) {
                 TextField("Napiši komentar…", text: $tekst, axis: .vertical).font(.tekst(16)).lineLimit(1...4).focused($fokus)
                     .padding(12).background(Color.kartica, in: RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.kremTamnija, lineWidth: 1.5))
                 Button { Task { await posalji() } } label: {
                     Image(systemName: "arrow.up").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.naMastilu)
                         .frame(width: 46, height: 46).background(Color.mastilo, in: Circle())
@@ -675,7 +680,7 @@ struct PorukeView: View {
                 GornjaTraka()
                 Naslov(tekst: "Poruke", velicina: 32)
                 if !sesija.prijavljen {
-                    StanjeEkrana(maskota: .zig, naslov: "Poruke traže nalog", tekst: "Prijavi se da bi se dopisivao sa igračima.")
+                    StanjeEkrana(maskota: .zig, naslov: "Poruke traže nalog", tekst: "Prijavi se da se dopisuješ sa igračima.")
                 } else {
                     switch stanje {
                     case .ucitava: ForEach(0..<4, id: \.self) { _ in Skelet(visina: 64) }
@@ -768,7 +773,6 @@ struct RazgovorView: View {
                                 Text(p.tekst).font(.tekst(16)).foregroundStyle(p.moja ? Color.naMastilu : Color.mastilo)
                                     .padding(.horizontal, 14).padding(.vertical, 10)
                                     .background(p.moja ? Color.mastilo : Color.kartica, in: RoundedRectangle(cornerRadius: 18))
-                                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(p.moja ? Color.clear : Color.kremTamnija, lineWidth: 1.5))
                                 if !p.moja { Spacer(minLength: 50) }
                             }
                             .id(p.id)
@@ -784,7 +788,6 @@ struct RazgovorView: View {
             HStack(spacing: 10) {
                 TextField("Poruka…", text: $tekst, axis: .vertical).font(.tekst(16)).lineLimit(1...4)
                     .padding(12).background(Color.kartica, in: RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.kremTamnija, lineWidth: 1.5))
                 Button { Task { await posalji() } } label: {
                     Image(systemName: "arrow.up").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.naMastilu)
                         .frame(width: 46, height: 46).background(Color.mastilo, in: Circle())
@@ -800,14 +803,14 @@ struct RazgovorView: View {
                 DonjiList(zatvori: { meniPoruke = nil }) {
                     VStack(spacing: 0) {
                         stavka("Prijavi poruku", "flag") { Task { await prijavi(p) } }
-                        stavka("Blokiraj \(nadimak)", "hand.raised", opasno: true) { Task { await blokiraj() } }
+                        stavka("Blokiraj: \(nadimak)", "hand.raised", opasno: true) { Task { await blokiraj() } }
                     }
                 }
             } else if meniRazgovora {
                 DonjiList(zatvori: { meniRazgovora = false }) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Zadrži prst na poruci da je prijaviš.").font(.tekst(13)).foregroundStyle(Color.sivaTekst).padding(.bottom, 6)
-                        stavka("Blokiraj \(nadimak)", "hand.raised", opasno: true) { Task { await blokiraj() } }
+                        stavka("Blokiraj: \(nadimak)", "hand.raised", opasno: true) { Task { await blokiraj() } }
                     }
                 }
             } else if let potvrda {
@@ -838,7 +841,7 @@ struct RazgovorView: View {
     }
 
     private func blokiraj() async {
-        if await Zajednica.radnja(sesija, "blokiraj", ["p_id": sa, "p_da": true]) { potvrda = "\(nadimak) je blokiran" }
+        if await Zajednica.radnja(sesija, "blokiraj", ["p_id": sa, "p_da": true]) { potvrda = "Blokirano: \(nadimak)" }
     }
 
     private func posalji() async {
@@ -873,7 +876,7 @@ struct BlokiraniView: View {
                 switch stanje {
                 case .ucitava: ForEach(0..<3, id: \.self) { _ in Skelet(visina: 56) }
                 case .greska(let p): StanjeEkrana(maskota: .lumi, naslov: "Spisak se nije učitao", tekst: p, dugme: "Pokušaj ponovo") { Task { await ucitaj() } }
-                case .gotovo(let l) where l.isEmpty: StanjeEkrana(maskota: .bloop, naslov: "Nikog nisi blokirao", tekst: "Blokiraš iz menija objave ili sa profila igrača.")
+                case .gotovo(let l) where l.isEmpty: StanjeEkrana(maskota: .bloop, naslov: "Nema blokiranih", tekst: "Blokiraš iz menija objave ili sa profila igrača.")
                 case .gotovo(let l):
                     VStack(spacing: 0) {
                         ForEach(Array(l.enumerated()), id: \.element.id) { i, r in
@@ -885,7 +888,6 @@ struct BlokiraniView: View {
                                     Task { if await Zajednica.radnja(sesija, "blokiraj", ["p_id": r.id, "p_da": false]) { await ucitaj() } }
                                 }
                                 .font(.tekst(14, .bold)).foregroundStyle(Color.mastilo).padding(.horizontal, 14).frame(height: 36)
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mastilo, lineWidth: 1.5))
                             }
                             .padding(.horizontal, 14).padding(.vertical, 10)
                             if i < l.count - 1 { Divider().overlay(Color.kremTamnija) }
@@ -957,9 +959,9 @@ struct ServerskaObavestenja: View {
         case "izazov": ("bolt.fill", "te izaziva na duel")
         case "soba": ("person.3.fill", "te zove: " + (r.tekst.flatMap(IgraTakmicenja.init(rawValue:))?.naziv ?? "kviz"))
         case "pratilac": ("person.badge.plus", "te sada prati")
-        case "komentar": ("bubble.right.fill", "je komentarisao tvoju objavu")
-        case "odgovor": ("arrowshape.turn.up.left.fill", "ti je odgovorio")
-        case "ishod": ("flag.checkered", "je odigrao tvoj izazov")
+        case "komentar": ("bubble.right.fill", "komentariše tvoju objavu")
+        case "odgovor": ("arrowshape.turn.up.left.fill", "ti odgovara")
+        case "ishod": ("flag.checkered", "završava tvoj izazov")
         default: ("heart.fill", "voli tvoju objavu")
         }
         let sadrzaj = HStack(alignment: .top, spacing: 12) {
@@ -978,7 +980,6 @@ struct ServerskaObavestenja: View {
         }
         .padding(14)
         .background(Color.kartica, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(r.novo ? Color.mastilo : Color.kremTamnija, lineWidth: r.novo ? 2.5 : 1.5))
         .accessibilityElement(children: .combine)
         if r.vrsta == "ishod" {
             sadrzaj

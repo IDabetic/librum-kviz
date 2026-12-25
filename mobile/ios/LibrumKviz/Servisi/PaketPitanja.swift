@@ -139,7 +139,7 @@ actor PaketPitanja {
             let tekst = !(d.pitanje ?? "").isEmpty ? d.pitanje! : imaSliku ? "Ko je naslikao delo „\(d.naziv)”?" : "Ko je naslikao delo „\(d.naziv)”\(godina)?"
             return Pitanje(id: d.id, question_text: tekst,
                            options: d.ponude, correct_answer: 0, genre: d.pravac, slika: imaSliku ? d.slika : nil,
-                           opis: ([d.naziv, d.godina, d.muzej] + (imaSliku ? ["Slika: Wikimedia Commons"] : [])).filter { !$0.isEmpty }.joined(separator: " · "))
+                           opis: ([d.naziv, d.godina, d.muzej] + (imaSliku ? ["Slika: Wikimedia Commons"] : [])).filter { !$0.isEmpty }.joined(separator: ", "))
         }
     }
 

@@ -97,8 +97,8 @@ struct MapaView: View {
     @State private var vucenjeTraje = false
     struct Stipanje { var f: CGFloat = 1; var c: CGSize = .zero }
 
-    private static let neutralne: [Color] = [Color(hex: 0xCFEDE6), Color(hex: 0xFFD9E6), Color(hex: 0xFFF0BF), Color(hex: 0xDED5F7), Color(hex: 0xD3ECFA)]
-    private static let okean = Color(hex: 0xE3EDF2)
+    private static let neutralne: [Color] = [Color(hex: 0xF7F3E6), Color(hex: 0xF1EBD9), Color(hex: 0xFAF7EE), Color(hex: 0xEDE6D1), Color(hex: 0xF4EFE0)]
+    static let okean = Color(hex: 0xBFD5E4)
     /// Jak zum da se i male države (Luksemburg, Liban) lepo vide i tapnu.
     static let najveciZum: CGFloat = 20
     private static let morskiPut = Color(hex: 0x3D6476)
@@ -150,7 +150,7 @@ struct MapaView: View {
                     guard let st = stanje.oblasti[o.id] else { mapa.fill(put, with: .color(Self.neutralne[o.boja % 5].opacity(0.25))); continue }
                     let boja = stanje.igraci.first { $0.tim == st.vlasnik }.map { Color(hex: $0.boja) } ?? Self.neutralne[o.boja % 5]
                     mapa.fill(put, with: .color(boja))
-                    mapa.stroke(put, with: .color(.white), lineWidth: tanko)
+                    mapa.stroke(put, with: .color(Self.okean), lineWidth: tanko)
                 }
                 for id in mete {
                     guard let put = PutanjeMape.sve[id] else { continue }
@@ -231,11 +231,9 @@ struct MapaView: View {
                     guard !zauzeto.contains(where: { $0.insetBy(dx: 2, dy: 2).intersects(okvir) }) else { continue }
                     zauzeto.append(okvir)
                     let plocica = Path(roundedRect: okvir, cornerRadius: 6)
-                    ctx.fill(plocica.offsetBy(dx: 0, dy: 1.5), with: .color(.tinta.opacity(0.55)))
-                    ctx.fill(plocica, with: .color(vlasnik.map { Color(hex: $0.boja) } ?? .white))
-                    ctx.stroke(plocica, with: .color(.tinta), lineWidth: 1.2)
+                    ctx.fill(plocica, with: .color(.white))
                     ctx.draw(Text(skriveno ? Stanje.procenaVojske(st.vojske) : "\(st.vojske)").font(.naslov(skriveno ? 9 : 11))
-                                .foregroundStyle(vlasnik == nil ? Color.tinta : .white), at: c)
+                                .foregroundStyle(vlasnik.map { Color.bojaBitke($0.boja) } ?? Color.tinta), at: c)
                     // Čudo sveta: zvezdica uz značku države.
                     if cudo != nil {
                         let z = CGRect(x: okvir.minX - 13, y: c.y - 7, width: 14, height: 14)
@@ -320,7 +318,7 @@ struct MapaView: View {
                 guard let izabrana, !nove.isEmpty, !vidljivo([izabrana] + nove, velicina: g.size, osnova: osnova) else { return }
                 uokviri([izabrana] + nove, velicina: g.size, osnova: osnova, neUmanjuj: true)
             }
-            .overlay(alignment: .topTrailing) {
+            .overlay(alignment: bezOkvira ? .bottomTrailing : .topTrailing) {
                 VStack(spacing: 8) {
                     zumDugme("plus.magnifyingglass", "Uvećaj") { zumiraj(na: razmera * 1.5, osnova: osnova, velicina: g.size) }
                     zumDugme("minus.magnifyingglass", "Umanji") { zumiraj(na: razmera / 1.5, osnova: osnova, velicina: g.size) }
@@ -330,7 +328,7 @@ struct MapaView: View {
                         zumDugme("globe.europe.africa", "Ceo svet") { razmera = 1; pomak = .zero }
                     }
                 }
-                .padding(bezOkvira ? 4 : 10)
+                .padding(10).padding(.bottom, bezOkvira ? 34 : 0)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Mapa sveta")
@@ -506,7 +504,7 @@ struct MapaView: View {
                 s.fill(z, with: .color(Color(hex: 0xF5B800).opacity(0.35 + 0.6 * sjaj)))
             case "jam":
                 let y = o.minY + ((slucajno(i, 2) + vreme * 0.12).truncatingRemainder(dividingBy: 1)) * o.height
-                let boje: [UInt32] = [0xFF5FA2, 0xFFD23F, 0x12907E, 0x6D4BC9, 0x5BC0EB]
+                let boje: [UInt32] = [0xD2441F, 0xF4B705, 0x1B7A5A, 0x24347A, 0x2F5BB7]
                 var c = s
                 c.translateBy(x: x, y: y); c.rotate(by: .radians(vreme * 3 + Double(i)))
                 c.fill(Path(CGRect(x: -3, y: -1.5, width: 6, height: 3)), with: .color(Color(hex: boje[i % boje.count])))
