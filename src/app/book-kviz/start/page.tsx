@@ -273,7 +273,7 @@ export default function BookKvizStart() {
         const lls = ['fiftyFifty', 'skip', 'extraTime'] as const
         const award = lls[Math.floor(Math.random() * lls.length)]
         setLifelines(l => ({ ...l, [award]: l[award] + 1 }))
-        setMilestone(`Preživeo/la si ${newReached} pitanja! +${MILESTONE_LIVES_BONUS} života + bonus pomoć`)
+        setMilestone(`Stiže pitanje ${newReached + 1}! +${MILESTONE_LIVES_BONUS} života + bonus pomoć`)
         setTimeout(() => setMilestone(null), 3500)
       }
     } else {

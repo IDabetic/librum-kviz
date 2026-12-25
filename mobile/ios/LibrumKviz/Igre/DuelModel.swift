@@ -102,6 +102,15 @@ final class DuelModel {
 
     init(sesija: Sesija) { self.sesija = sesija }
 
+    #if DEBUG
+    /// Meč u toku za pregled ekrana (`-proba duel-igra`, `duel-otkriveno`).
+    func proba(otkriveno: Bool) {
+        soba = try? JSONDecoder().decode(Soba.self, from: Data(#"{"id":"x","room_code":"K7QP","host_id":"a","guest_id":"b","status":"playing","question_ids":[],"total_questions":10,"host_score":20,"guest_score":30,"host_answers":[1,0],"guest_answers":[2]}"#.utf8))
+        pitanja = (0..<10).compactMap { i in try? JSONDecoder().decode(Pitanje.self, from: Data(#"{"id":"p\#(i)","question_text":"Koji pisac je napisao roman „Na Drini ćuprija”?","options":["Ivo Andrić","Meša Selimović","Miloš Crnjanski","Danilo Kiš"],"correct_answer":0}"#.utf8)) }
+        rivalIme = "Stefan"; faza = .igra; self.otkriveno = otkriveno
+    }
+    #endif
+
     var jaSamDomacin: Bool { soba?.host_id == sesija.korisnikId }
     /// Nalog rivala za revanš (izazov istom igraču); nil kad rival nije poznat.
     var rivalId: String? { jaSamDomacin ? soba?.guest_id : soba?.host_id }
@@ -123,7 +132,7 @@ final class DuelModel {
 
     /// Brzi meč: uđe u tuđu sobu „brzi5” koja čeka (do 2 min stara), ili napravi svoju i čeka rivala.
     func brziMec() async {
-        guard let id = sesija.korisnikId, let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da bi igrao duel."; return }
+        guard let id = sesija.korisnikId, let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da igraš duel."; return }
         faza = .trazenje
         trazimSekundi = 0
         do {
@@ -215,7 +224,7 @@ final class DuelModel {
 
     /// Pravim izazov za igrača: soba je odmah „playing”, rival je upisan, ja igram svojih 10 pitanja sad.
     func izazovi(_ rival: String, ime: String) async {
-        guard let id = sesija.korisnikId, let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da bi igrao duel."; return }
+        guard let id = sesija.korisnikId, let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da igraš duel."; return }
         radi = true; defer { radi = false }
         do {
             let p: [Pitanje] = try await Supabase.deljeni.rpc("aplikacija_pitanja", ["p_igra": "opste", "p_broj": Self.pitanjaIzazova + 5], token: token)
@@ -238,7 +247,7 @@ final class DuelModel {
     // MARK: Lobi
 
     func napravi(brojPitanja: Int) async {
-        guard let id = sesija.korisnikId, let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da bi igrao duel."; return }
+        guard let id = sesija.korisnikId, let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da igraš duel."; return }
         radi = true; defer { radi = false }
         do {
             let p: [Pitanje] = try await Supabase.deljeni.rpc("aplikacija_pitanja", ["p_igra": "opste", "p_broj": min(80, brojPitanja + 10)], token: token)
@@ -256,7 +265,7 @@ final class DuelModel {
     }
 
     func pridruzi() async {
-        guard let id = sesija.korisnikId, let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da bi igrao duel."; return }
+        guard let id = sesija.korisnikId, let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da igraš duel."; return }
         let k = kod.trimmingCharacters(in: .whitespaces).uppercased()
         guard !k.isEmpty else { return }
         radi = true; defer { radi = false }
@@ -266,7 +275,7 @@ final class DuelModel {
             if s.game_format == Self.formatIzazova {
                 // Izazov: rival igra ista pitanja; izazivačevi odgovori su već tu, pa se svaka runda otkriva odmah.
                 guard s.guest_id == id else { throw Supabase.Greska(poruka: "Ovaj izazov nije za tebe.") }
-                guard (s.guest_answers ?? []).count < (s.total_questions ?? Self.pitanjaIzazova) else { throw Supabase.Greska(poruka: "Ovaj izazov si već odigrao.") }
+                guard (s.guest_answers ?? []).count < (s.total_questions ?? Self.pitanjaIzazova) else { throw Supabase.Greska(poruka: "Ovaj izazov je već odigran.") }
                 self.soba = s
                 try await ucitajPitanja(token: token)
                 await ucitajRivala(token: token)

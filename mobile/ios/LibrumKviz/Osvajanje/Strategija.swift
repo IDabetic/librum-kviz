@@ -23,8 +23,8 @@ enum VrstaVojske: String, CaseIterable, Identifiable, Codable {
         case .mudraci: "Znanje: 5 sekundi više za svako pitanje u bitki."
         }
     }
-    /// Lik vojske (Freepik/macrovector „Medieval tales characters”, Premium licenca; alati u docs/OSVAJANJE-STRATEGIJA.md).
-    var heroj: String { "Heroj_" + rawValue }
+    /// Grb vojske (Assets, crtan za „policu”).
+    var grb: String { "Grb_" + rawValue }
     var ikonica: String {
         switch self {
         case .legija: "figure.fencing"; case .garda: "shield.lefthalf.filled"; case .graditelji: "building.columns"

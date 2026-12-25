@@ -272,7 +272,7 @@ export function Igra({ krugova, tezina }: { krugova: number; tezina: P.Tezina })
         <div className="card-soft px-4 py-3 flex flex-wrap items-center gap-3">
           <p className="flex-1 min-w-[180px] text-[14px] font-semibold" aria-live="polite">{uputstvo}</p>
           {covekNaPotezu && s.faza === 'raspored' && (
-            <button className="btn btn-secondary btn-sm" onClick={() => postavi(P.botRasporedi(sRef.current))}>Rasporedi sam</button>
+            <button className="btn btn-secondary btn-sm" onClick={() => postavi(P.botRasporedi(sRef.current))}>Automatski</button>
           )}
           {covekNaPotezu && s.faza === 'napad' && !s.utvrdjeno && (
             <button className="btn btn-secondary btn-sm" aria-pressed={utvrdjivanje}

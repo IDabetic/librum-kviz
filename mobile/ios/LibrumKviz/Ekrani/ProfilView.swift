@@ -8,6 +8,9 @@ struct ProfilView: View {
     @Environment(Sesija.self) private var sesija
     @Environment(Napredak.self) private var napredak
     @State private var prijava = false
+    @State private var izborCovera = false
+    /// Moj izbor sa telefona, pa sa servera, pa stalan po nadimku.
+    private var cover: Int { napredak.s.cover ?? serverski?.cover ?? UmetnickaPozadina.za(sesija.nadimak ?? "Gost") }
     /// Moj profil sa servera; do odgovora se crta poslednji sačuvani, da ekran ne menja izgled (vlasnik 04.11).
     @State private var serverski: ProfilIgracaView.Profil? = Kes.ucitaj("moj-profil")
 
@@ -15,7 +18,7 @@ struct ProfilView: View {
         ScrollView {
             VStack(spacing: 16) {
                 HStack {
-                    ShareLink(item: "Igram Librum kviz, nivo \(napredak.nivo), niz \(napredak.s.nizDana) dana. https://kviz.librum.club") {
+                    ShareLink(item: "Igram Librum igre, nivo \(napredak.nivo), niz \(napredak.s.nizDana) dana. https://kviz.librum.club") {
                         krug("square.and.arrow.up")
                     }
                     .accessibilityLabel("Podeli profil")
@@ -24,13 +27,12 @@ struct ProfilView: View {
                 }
                 if sesija.prijavljen, let p = serverski {
                     // Moj profil izgleda kao što ga vide drugi (Instagram, Librum eBook), plus Uredi profil.
-                    ProfilZaglavlje(profil: p, nivo: napredak.nivo) {
+                    ProfilZaglavlje(profil: p, cover: cover, promeniCover: { izborCovera = true }) {
                         HStack(spacing: 10) {
                             NavigationLink { IzmenaProfilaView() } label: { Text("Uredi profil") }.buttonStyle(.sekundarno)
-                            ShareLink(item: "Igram Librum kviz: \(p.nadimak), nivo \(napredak.nivo). Zaprati me: librumkviz://igrac/\(sesija.korisnikId ?? "")") {
+                            ShareLink(item: "Igram Librum igre: \(p.nadimak), nivo \(napredak.nivo). Zaprati me: \(linkPoziva("igrac", sesija.korisnikId ?? ""))") {
                                 Image(systemName: "square.and.arrow.up").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.mastilo)
                                     .frame(width: 54, height: 54).background(Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-                                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.mastilo, lineWidth: 2))
                             }
                             .accessibilityLabel("Podeli profil")
                         }
@@ -54,25 +56,16 @@ struct ProfilView: View {
                 } else {
                 glava
                 nivo
-                HStack(spacing: 10) {
-                    Plocica(ikonica: "gamecontroller", vrednost: "\(napredak.s.igara)", naziv: "Kvizova")
-                    Plocica(ikonica: "checkmark.circle", vrednost: tacnost, naziv: "Tačnost", boja: .roze)
-                    Plocica(ikonica: "flame", vrednost: "\(napredak.s.najduziNiz)", naziv: "Najduži niz", boja: .narandzasta)
-                }
+                BrojeviURedu(stavke: [(tacnost, "tačnost"), ("\(napredak.s.najduziNiz)", "najduži niz")]
+                    + (napredak.prosecnaBrzina.map { [(String(format: "%.1f s", locale: .srpski, $0), "po odgovoru")] } ?? []))
                 if sesija.prijavljen {
                     Skelet(visina: 160)
                 } else {
-                    if let b = napredak.prosecnaBrzina {
-                        Label(String(format: "Prosečno %.1f s po odgovoru · pomoć u %d od %d partija", locale: .srpski, b, napredak.s.partijaSaPomoci, napredak.s.igara), systemImage: "bolt")
-                            .font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst).frame(maxWidth: .infinity, alignment: .leading)
-                    }
                     PomocUpotreba(poVrsti: napredak.s.pomociPoVrsti)
                 }
                 }
                 NavigationLink { BedzeviView() } label: { bedzevi }.buttonStyle(.plain)
                 VStack(spacing: 0) {
-                    RedListe(ikonica: "lifepreserver", naziv: "Pomoć danas", vrednost: "\(napredak.pomociOstalo()) od \(napredak.fondPomoci)", strelica: false)
-                    Divider().overlay(Color.kremTamnija)
                     NavigationLink { IgraciView() } label: { RedListe(ikonica: "person.2", naziv: "Igrači i praćenje") }
                     Divider().overlay(Color.kremTamnija)
                     NavigationLink { StatistikaView() } label: { RedListe(ikonica: "chart.bar", naziv: "Statistika") }
@@ -85,7 +78,15 @@ struct ProfilView: View {
         }
         .background(Papir())
         .toolbar(.hidden, for: .navigationBar)
+        // Tamni sat se ne čita preko covera.
+        .statusBarHidden()
         .fullScreenCover(isPresented: $prijava) { PrijavaTok() }
+        .sheet(isPresented: $izborCovera) {
+            CoverIzborView(cover: Binding(get: { cover }, set: { novi in
+                napredak.podesi { $0.cover = novi }
+                Task { await sesija.sacuvajCover(novi) }
+            }))
+        }
         .task(id: sesija.korisnikId) {
             guard let id = sesija.korisnikId else { serverski = nil; return }
             if let p: ProfilIgracaView.Profil = try? await Supabase.deljeni.rpc("profil_igraca", ["p_id": id], token: try? await sesija.vazeciToken()) {
@@ -101,94 +102,135 @@ struct ProfilView: View {
     }
 
     private func krug(_ ikonica: String) -> some View {
-        Image(systemName: ikonica).font(.system(size: 17, weight: .bold)).foregroundStyle(Color.mastilo)
-            .frame(width: 44, height: 44).background(Color.kartica, in: Circle()).overlay(Circle().stroke(Color.kremTamnija, lineWidth: 1.5))
+        Image(systemName: ikonica).font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
+            .frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
     private var glava: some View {
-        let m = Maskota(rawValue: napredak.s.maskota) ?? .mimi
-        return VStack(spacing: 6) {
-            AvatarSlika(avatar: sesija.avatar ?? napredak.s.avatar, velicina: 120, maskota: m)
-                .overlay(alignment: .bottom) {
-                    Text("NV \(napredak.nivo)").font(.tekst(12, .bold)).foregroundStyle(Color.naMastilu).padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(Color.mastilo, in: RoundedRectangle(cornerRadius: 9)).offset(y: 10)
-                }
-            Group {
-                if sesija.prijavljen && sesija.nadimak == nil {
-                    Skelet(visina: 30, radijus: 8).frame(width: 160)
-                } else {
-                    Text(sesija.prijavljen ? sesija.nadimak ?? "Igrač" : "Gost").font(.naslov(30))
-                }
-            }
-            .padding(.top, 10)
-            Text(sesija.prijavljen ? (sesija.email ?? "") : "Napredak se čuva samo na ovom telefonu").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
-        }
+        GlavaProfila(avatar: sesija.avatar ?? napredak.s.avatar, maskota: Maskota(rawValue: napredak.s.maskota) ?? .mimi,
+                     ime: "Gost", red: "Napredak se čuva samo na ovom telefonu.",
+                     cover: cover, promeni: { izborCovera = true })
     }
 
-    /// Kartica napretka: titula i nivo, XP do sledećeg, pa niz, pomoći i partije (docs/NAPREDAK.md).
+    /// Napredak: titula i nivo, XP do sledećeg, pa niz, pomoći i partije (docs/NAPREDAK.md).
     private var nivo: some View {
         let x = napredak.xpUNivou
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(napredak.titula.uppercased()).font(.tekst(12, .bold)).tracking(1.2).opacity(0.7)
-                    Text("Nivo \(napredak.nivo)").font(.naslov(30))
-                }
+                Text("Nivo \(napredak.nivo)").font(.naslov(28))
+                Text(napredak.titula).font(.tekst(16)).foregroundStyle(Color.sivaTekst)
                 Spacer()
-                Text("\(x.imam.formatted(.number.locale(.srpski))) / \(x.treba.formatted(.number.locale(.srpski))) XP").font(.tekst(13, .semibold)).monospacedDigit()
+                Text("još \((x.treba - x.imam).formatted(.number.locale(.srpski))) XP").font(.tekst(15, .semibold)).monospacedDigit()
             }
             GeometryReader { g in
-                RoundedRectangle(cornerRadius: 7).fill(Color.white).overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.tinta, lineWidth: 2))
-                    .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 7).fill(Color.teal).frame(width: max(10, g.size.width * Double(x.imam) / Double(max(1, x.treba)))) }
+                RoundedRectangle(cornerRadius: 5).fill(Color.udubljeno)
+                    .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 5).fill(Color.zuta).frame(width: max(10, g.size.width * Double(x.imam) / Double(max(1, x.treba)))) }
             }
-            .frame(height: 16)
-            HStack(spacing: 8) {
-                cip("flame.fill", "\(napredak.s.nizDana)", "dana niz")
-                cip("lifepreserver", "\(napredak.pomociOstalo())/\(napredak.fondPomoci)", "pomoći")
-                cip("gamecontroller.fill", "\(napredak.s.igara)", "partija")
-            }
+            .frame(height: 10)
+            BrojeviURedu(stavke: [("\(napredak.s.nizDana)", "dana zaredom"), ("\(napredak.pomociOstalo())", "pomoći danas"), ("\(napredak.s.igara)", "partija")])
         }
-        .foregroundStyle(Color.tinta).padding(18).pop(.zuta, radijus: 24)
+        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-    }
-
-    private func cip(_ ikonica: String, _ vrednost: String, _ naziv: String) -> some View {
-        VStack(spacing: 2) {
-            Label(vrednost, systemImage: ikonica).font(.tekst(16, .bold)).monospacedDigit()
-            Text(naziv).font(.tekst(11, .semibold)).opacity(0.7)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 8)
-        .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.tinta.opacity(0.25), lineWidth: 1.5))
     }
 
     private var bedzevi: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Bedževi").font(.naslov(22))
+            HStack(alignment: .firstTextBaseline) {
+                Text("Bedževi").font(.naslov(24))
                 Spacer()
-                Text("\(napredak.s.bedzevi.count) / \(Napredak.sviBedzevi.count) · Svi").font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst)
+                Text("\(napredak.s.bedzevi.count) od \(Napredak.sviBedzevi.count)").font(.tekst(15, .semibold)).foregroundStyle(Color.sivaTekst)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.sivaTekst)
             }
-            HStack(spacing: 10) {
-                ForEach(Napredak.sviBedzevi.prefix(5)) { b in BedzKrug(bedz: b, otkljucan: napredak.s.bedzevi[b.id] != nil, velicina: 52) }
+            VStack(spacing: 0) {
+                // Otključani prvi: na polici stoji ono što je osvojeno.
+                let otkljucani = Napredak.sviBedzevi.filter { napredak.s.bedzevi[$0.id] != nil }
+                let ostali = Napredak.sviBedzevi.filter { napredak.s.bedzevi[$0.id] == nil }
+                HStack(spacing: 10) {
+                    ForEach((otkljucani + ostali).prefix(5)) { b in
+                        BedzKrug(bedz: b, otkljucan: napredak.s.bedzevi[b.id] != nil, velicina: 58).frame(maxWidth: .infinity)
+                    }
+                }
+                Daska().padding(.horizontal, -16)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12).mirna()
         }
+        .padding(.vertical, 6)
     }
 }
 
+/// Bedž: krug pune boje koji stoji na polici; zaključan je siv.
 struct BedzKrug: View {
     let bedz: Bedz
     let otkljucan: Bool
     var velicina: CGFloat = 64
     var body: some View {
-        Image(systemName: otkljucan ? bedz.ikonica : "lock.fill").font(.system(size: velicina * 0.38, weight: .semibold))
-            .foregroundStyle(otkljucan ? Color.tinta : Color.sivaTekst)
+        Image(systemName: otkljucan ? bedz.ikonica : "lock.fill").font(.system(size: velicina * (otkljucan ? 0.44 : 0.3), weight: .bold))
+            .foregroundStyle(otkljucan ? Color(hex: bedz.boja).slova : Color.sivaTekst)
             .frame(width: velicina, height: velicina)
             .background(otkljucan ? Color(hex: bedz.boja) : Color.udubljeno, in: Circle())
-            .overlay(Circle().stroke(otkljucan ? Color.mastilo : Color.kremTamnija, lineWidth: 2.5))
             .accessibilityLabel("\(bedz.naziv), \(otkljucan ? "otključan" : "zaključan")")
+    }
+}
+
+/// Vrh svakog profila kao u Librum eBook-u: cover od ivice do ivice, avatar preko njegove donje ivice, pa veliko ime.
+/// Traka sa dugmadima stoji u istoj koloni iznad i crta se preko covera.
+struct GlavaProfila: View {
+    let avatar: String?
+    var maskota: Maskota = .mimi
+    let ime: String
+    var red: String? = nil
+    let cover: Int
+    /// Samo na mom profilu: otvara izbor covera.
+    var promeni: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .bottom) {
+                AvatarSlika(avatar: avatar, velicina: 128, maskota: maskota)
+                    .padding(5).background(Color.krem, in: Circle())
+                Spacer()
+                if let promeni {
+                    Button(action: promeni) {
+                        Image(systemName: "paintbrush.fill").font(.system(size: 19, weight: .bold)).foregroundStyle(Color.tinta)
+                            .frame(width: 46, height: 46).background(.white, in: Circle())
+                    }
+                    .buttonStyle(.plain).padding(.bottom, 82)
+                    .accessibilityLabel("Promeni cover")
+                }
+            }
+            .padding(.leading, -5).padding(.top, 62)
+            Text(ime).font(.naslov(38)).lineLimit(2).minimumScaleFactor(0.5)
+            if let red, !red.isEmpty { Text(red).font(.tekst(16)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .top) {
+            // Do iza statusne trake i trake sa dugmadima iznad.
+            UmetnickaPozadina(broj: cover)
+                .overlay(LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .center))
+                .frame(height: 270).padding(.horizontal, -16).offset(y: -140)
+        }
+        .zIndex(-1)
+    }
+}
+
+/// Izbor covera sa profila; dodir menja odmah.
+struct CoverIzborView: View {
+    @Environment(\.dismiss) private var zatvori
+    @Binding var cover: Int
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("Cover").font(.naslov(34))
+                    Spacer()
+                    KrugDugme(ikonica: "xmark", opis: "Zatvori") { zatvori() }
+                }
+                IzborCovera(izabran: $cover)
+            }
+            .padding(16)
+        }
+        .background(Papir())
+        .presentationDetents([.fraction(0.8), .large])
     }
 }
 
@@ -223,7 +265,7 @@ struct StatistikaView: View {
                 } else {
                     ForEach(napredak.s.kategorije.sorted { $0.value[1] > $1.value[1] }, id: \.key) { naziv, v in
                         let k = KvizKatalog.kategorije.first { naziv.hasPrefix($0.naziv) }
-                        tema(naziv, k?.ikonica ?? "book", k?.boja ?? 0x12907E, v[1] > 0 ? Double(v[0]) / Double(v[1]) : nil)
+                        tema(naziv, k?.ikonica ?? "book", k?.boja ?? 0x1B7A5A, v[1] > 0 ? Double(v[0]) / Double(v[1]) : nil)
                     }
                 }
             }
@@ -244,7 +286,6 @@ struct StatistikaView: View {
                 ForEach(Array(dani.enumerated()), id: \.offset) { i, d in
                     VStack(spacing: 6) {
                         RoundedRectangle(cornerRadius: 8).fill(i == dani.count - 1 ? Color.zuta : Color(hex: 0xDFF3EE))
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.tinta, lineWidth: 2))
                             .frame(height: max(10, 110 * (d.tacnost ?? 0)))
                             .opacity(d.tacnost == nil ? 0.35 : 1)
                         Text(f.string(from: d.dan).uppercased()).font(.tekst(11, .bold)).foregroundStyle(.white)
@@ -262,7 +303,7 @@ struct StatistikaView: View {
     private func tema(_ naziv: String, _ ikonica: String, _ boja: UInt32, _ deo: Double?) -> some View {
         HStack(spacing: 12) {
             Image(systemName: ikonica).font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.tinta)
-                .frame(width: 40, height: 40).background(Color(hex: boja), in: Circle()).overlay(Circle().stroke(Color.mastilo, lineWidth: 2))
+                .frame(width: 40, height: 40).background(Color(hex: boja), in: Circle())
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(naziv).font(.tekst(15, .bold))
@@ -293,27 +334,43 @@ struct BedzeviView: View {
                 Naslov(tekst: "Bedževi", velicina: 36)
                 Text("\(napredak.s.bedzevi.count) od \(Napredak.sviBedzevi.count) otključano").font(.tekst(14, .semibold)).foregroundStyle(Color.sivaTekst)
                 GeometryReader { g in
-                    RoundedRectangle(cornerRadius: 5).fill(Color.kartica).overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.mastilo, lineWidth: 1.5))
+                    RoundedRectangle(cornerRadius: 5).fill(Color.kartica)
                         .overlay(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 5).fill(Color.roze).frame(width: g.size.width * Double(napredak.s.bedzevi.count) / Double(Napredak.sviBedzevi.count))
+                            RoundedRectangle(cornerRadius: 5).fill(Color.zuta).frame(width: g.size.width * Double(napredak.s.bedzevi.count) / Double(Napredak.sviBedzevi.count))
                         }
                 }
                 .frame(height: 10)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                    ForEach(Napredak.sviBedzevi) { b in
-                        let otkljucan = napredak.s.bedzevi[b.id] != nil
-                        Button { detalj = b } label: {
-                            VStack(spacing: 8) {
-                                BedzKrug(bedz: b, otkljucan: otkljucan)
-                                Text(b.naziv).font(.tekst(13, .bold)).foregroundStyle(otkljucan ? Color.mastilo : .sivaTekst).lineLimit(1).minimumScaleFactor(0.8)
-                                Text(otkljucan ? "Otključan" : b.opis).font(.tekst(11)).foregroundStyle(Color.sivaTekst).lineLimit(2).multilineTextAlignment(.center)
+                // Po tri na dasci, naziv ispod.
+                ForEach(Array(stride(from: 0, to: Napredak.sviBedzevi.count, by: 3)), id: \.self) { od in
+                    let red = Array(Napredak.sviBedzevi[od..<min(od + 3, Napredak.sviBedzevi.count)])
+                    VStack(spacing: 10) {
+                        VStack(spacing: 0) {
+                            HStack(spacing: 10) {
+                                ForEach(0..<3, id: \.self) { i in
+                                    Group {
+                                        if i < red.count {
+                                            Button { detalj = red[i] } label: { BedzKrug(bedz: red[i], otkljucan: napredak.s.bedzevi[red[i].id] != nil, velicina: 88) }.buttonStyle(.plain)
+                                        } else { Color.clear.frame(height: 1) }
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
                             }
-                            .padding(10).frame(maxWidth: .infinity).frame(height: 160)
-                            .background(otkljucan ? Color.kartica : Color.kartica.opacity(0.5), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(otkljucan ? Color.mastilo : Color.kremTamnija, lineWidth: otkljucan ? 2.5 : 1.5))
+                            Daska().padding(.horizontal, -16)
                         }
-                        .buttonStyle(.plain)
+                        HStack(alignment: .top, spacing: 10) {
+                            ForEach(0..<3, id: \.self) { i in
+                                VStack(spacing: 2) {
+                                    if i < red.count {
+                                        Text(red[i].naziv).font(.tekst(15, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                                        if napredak.s.bedzevi[red[i].id] == nil { Text(red[i].opis).font(.tekst(12)).foregroundStyle(Color.sivaTekst).lineLimit(3) }
+                                    }
+                                }
+                                .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                            }
+                        }
+                        .accessibilityHidden(true)
                     }
+                    .padding(.top, 14)
                 }
             }
             .padding(16)
@@ -388,15 +445,14 @@ struct SanduceView: View {
             GornjaTraka {
                 Button { napredak.procitajSve() } label: {
                     Image(systemName: "checkmark.circle").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.mastilo)
-                        .frame(width: 44, height: 44).background(Color.kartica, in: Circle()).overlay(Circle().stroke(Color.kremTamnija, lineWidth: 1.5))
+                        .frame(width: 44, height: 44).background(Color.kartica, in: Circle())
                 }
                 .disabled(napredak.neprocitanih == 0).opacity(napredak.neprocitanih == 0 ? 0.4 : 1)
                 .accessibilityLabel("Označi sve kao pročitano")
             }
             Naslov(tekst: "Sanduče", velicina: 36)
-            let sve = napredak.s.poruke
-            PodvuceniIzbor(izbor: $filter, opcije: [(.sve, "Sve · \(sve.count)"), (.izazovi, "Izazovi · \(sve.filter { $0.vrsta == .izazov }.count)"),
-                                                    (.bedzevi, "Bedževi · \(sve.filter { $0.vrsta == .bedz }.count)")])
+            PodvuceniIzbor(izbor: $filter, opcije: [(.sve, "Sve"), (.izazovi, "Izazovi"),
+                                                    (.bedzevi, "Bedževi")])
             ScrollView {
                 VStack(spacing: 10) {
                     if filter != .bedzevi { DolazniIzazovi() }
@@ -428,7 +484,7 @@ struct SanduceView: View {
         }
         return HStack(alignment: .top, spacing: 12) {
             Image(systemName: ikonica).font(.system(size: 18, weight: .semibold)).foregroundStyle(boja == .zuta ? Color.tinta : .white)
-                .frame(width: 44, height: 44).background(boja, in: Circle()).overlay(Circle().stroke(Color.mastilo, lineWidth: 2))
+                .frame(width: 44, height: 44).background(boja, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .top) {
                     Text(p.naslov).font(.tekst(15, .bold))
@@ -441,7 +497,6 @@ struct SanduceView: View {
         }
         .padding(14)
         .background(Color.kartica, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(p.procitano ? Color.kremTamnija : Color.mastilo, lineWidth: p.procitano ? 1.5 : 2.5))
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Obriši") { napredak.obrisiPoruku(p.id) }
     }
@@ -543,8 +598,8 @@ struct PodesavanjaView: View {
                         .buttonStyle(.plain).mirna().padding(.top, 8)
                 }
                 HStack(spacing: 4) {
-                    Text("Librum kviz \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
-                    if sesija.prijavljen { Text("·"); Button("Obriši nalog") { brisanje = true }.foregroundStyle(Color.crvena) }
+                    Text("Librum igre \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                    if sesija.prijavljen { Button("Obriši nalog") { brisanje = true }.foregroundStyle(Color.crvena).frame(minHeight: 44).padding(.leading, 14) }
                 }
                 .font(.tekst(12)).foregroundStyle(Color.sivaTekst).frame(maxWidth: .infinity).padding(.top, 10)
             }
@@ -607,6 +662,7 @@ struct IzmenaProfilaView: View {
     @State private var nadimak = ""
     @State private var maskota: Maskota = .mimi
     @State private var avatar: String?
+    @State private var cover = 0
     @State private var stanje: Stanje = .unos
     @State private var odbaci = false
     @State private var sviAvatari = false
@@ -614,9 +670,10 @@ struct IzmenaProfilaView: View {
     @State private var licniPocetni = Sesija.LicniPodaci()
     private static let bioNajvise = 160
 
+    private var trenutniCover: Int { napredak.s.cover ?? (Kes.ucitaj("moj-profil") as ProfilIgracaView.Profil?)?.cover ?? UmetnickaPozadina.za(sesija.nadimak ?? "Gost") }
     private var trenutniAvatar: String? { sesija.avatar ?? napredak.s.avatar }
     private var izmenjeno: Bool {
-        (sesija.prijavljen && nadimak != (sesija.nadimak ?? "")) || maskota.rawValue != napredak.s.maskota || avatar != trenutniAvatar || licni != licniPocetni
+        (sesija.prijavljen && nadimak != (sesija.nadimak ?? "")) || maskota.rawValue != napredak.s.maskota || avatar != trenutniAvatar || cover != trenutniCover || licni != licniPocetni
     }
     private func polje(_ k: WritableKeyPath<Sesija.LicniPodaci, String?>) -> Binding<String> {
         Binding(get: { licni[keyPath: k] ?? "" }, set: { licni[keyPath: k] = $0; if stanje != .cuva { stanje = .unos } })
@@ -633,8 +690,10 @@ struct IzmenaProfilaView: View {
                     Color.clear.frame(width: 44, height: 44)
                 }
                 VStack(spacing: 10) {
-                    AvatarSlika(avatar: avatar, velicina: 120, maskota: maskota)
-                    Text("Avatar").font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst)
+                    AvatarSlika(avatar: avatar, velicina: 120, maskota: maskota).padding(5).background(Color.krem, in: Circle()).padding(.top, 70)
+                        .frame(maxWidth: .infinity)
+                        .background(alignment: .top) { UmetnickaPozadina(broj: cover).frame(height: 140).padding(.horizontal, -16) }
+                    IzborCovera(izabran: $cover, kolona: 5).padding(.vertical, 8)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
                         ForEach(sviAvatari ? AvatarSlika.svi : Array(AvatarSlika.svi.prefix(24)), id: \.self) { a in
                             Button { avatar = a } label: {
@@ -652,7 +711,7 @@ struct IzmenaProfilaView: View {
                     HStack(spacing: 14) {
                         ForEach([Maskota.mimi, .zig, .bloop, .lumi], id: \.self) { m in
                             Button { maskota = m } label: {
-                                MaskotaSlika(maskota: m, velicina: 46).frame(width: 56, height: 56).background(Color.kartica, in: Circle())
+                                AvatarSlika(avatar: m.avatar, velicina: 56)
                                     .overlay(Circle().stroke(maskota == m ? Color.teal : Color.kremTamnija, lineWidth: maskota == m ? 3 : 1.5))
                             }
                             .buttonStyle(.plain)
@@ -702,11 +761,12 @@ struct IzmenaProfilaView: View {
             nadimak = sesija.nadimak ?? ""
             maskota = Maskota(rawValue: napredak.s.maskota) ?? .mimi
             avatar = trenutniAvatar
+            cover = trenutniCover
         }
         .onChange(of: nadimak) { if stanje != .cuva { stanje = .unos } }
         .overlay {
             if odbaci {
-                Dijalog(naslov: "Odbaciti izmene?", tekst: "Izmene koje nisi sačuvao će nestati.", potvrda: "Odbaci", odustani: "Nastavi izmenu", opasno: true) {
+                Dijalog(naslov: "Odbaciti izmene?", tekst: "Nesačuvane izmene će nestati.", potvrda: "Odbaci", odustani: "Nastavi izmenu", opasno: true) {
                     odbaci = false; nazad()
                 } zatvori: { odbaci = false }
             }
@@ -724,6 +784,10 @@ struct IzmenaProfilaView: View {
 
     private func sacuvaj() async {
         napredak.podesi { $0.maskota = maskota.rawValue; $0.avatar = avatar }
+        if cover != trenutniCover {
+            napredak.podesi { $0.cover = cover }
+            await sesija.sacuvajCover(cover)
+        }
         if let avatar, avatar != sesija.avatar, sesija.prijavljen {
             do { try await sesija.sacuvajAvatar(avatar) } catch { stanje = .greska(error.localizedDescription); return }
         }

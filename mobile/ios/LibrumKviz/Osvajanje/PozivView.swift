@@ -24,7 +24,7 @@ struct PozivView: View {
 
     private var jaDomacin: Bool { soba?.mesta.first { $0.mesto == 0 }?.user_id == sesija.korisnikId }
     private var nacin: OsvajanjePostavka.Nacin { soba.flatMap { OsvajanjePostavka.Nacin(rawValue: $0.nacin) } ?? postavka?.nacin ?? .svakoZaSebe }
-    private var link: String { "librumkviz://osvajanje/\(soba?.kod ?? "")" }
+    private var link: String { linkPoziva("osvajanje", soba?.kod ?? "") }
 
     var body: some View {
         ScrollView {
@@ -52,63 +52,41 @@ struct PozivView: View {
     }
 
     @ViewBuilder private func sadrzaj(_ s: CekaonicaView.Soba) -> some View {
-        Text("\(nacin.naziv) · \(s.velicina) igrača · \(s.teren.flatMap { t in Kontinenti.svi.first { $0.id == t }?.ime } ?? "ceo svet")")
-            .font(.tekst(14, .semibold)).foregroundStyle(Color.sivaTekst)
+        Text("\(s.velicina) igrača, \(s.teren.flatMap { t in Kontinenti.svi.first { $0.id == t }?.ime } ?? "ceo svet")")
+            .font(.tekst(17)).foregroundStyle(Color.sivaTekst)
         // Kod sobe: prijatelj ga ukuca u „Imam kod” ili otvori link.
-        VStack(spacing: 6) {
-            Text("Kod sobe").font(.tekst(13, .bold)).foregroundStyle(Color.tinta)
-            Text(s.kod ?? "").font(.system(size: 40, weight: .heavy, design: .monospaced)).tracking(6).foregroundStyle(Color.tinta)
-                .textSelection(.enabled)
-            ShareLink(item: "Igrajmo Osvajača u Librum kvizu! Kod sobe: \(s.kod ?? "") · \(link)") {
-                Label("Pošalji poziv", systemImage: "square.and.arrow.up").font(.tekst(15, .bold)).foregroundStyle(Color.naMastilu)
-                    .padding(.horizontal, 18).frame(height: 46).background(Color.mastilo, in: RoundedRectangle(cornerRadius: 14))
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Kod sobe").font(.tekst(16, .semibold))
+                Text(s.kod ?? "").font(.system(size: 46, weight: .heavy, design: .monospaced)).tracking(2).lineLimit(1).minimumScaleFactor(0.5)
+                    .textSelection(.enabled)
             }
+            Spacer()
+            ShareLink(item: "Igrajmo Osvajača u Librum igrama! Kod sobe: \(s.kod ?? "") · \(link)") {
+                Image(systemName: "square.and.arrow.up").font(.system(size: 24, weight: .bold)).frame(width: 56, height: 56)
+            }
+            .accessibilityLabel("Pošalji poziv")
         }
-        .frame(maxWidth: .infinity).padding(16).pop(.zuta, radijus: 20)
+        .foregroundStyle(Color.tinta).padding(18).pop(.zuta, radijus: 22)
 
         // Za stolom: svako mesto sa vojskom i timom; domaćin dodirom menja tim mesta.
-        Text("Za stolom \(s.mesta.count) od \(s.velicina)").font(.tekst(16, .bold))
+        ZaStolom(mesta: (0..<s.velicina).map { i in
+            let m = s.mesta.first { $0.mesto == i }, tim = timMesta(i, s)
+            return .init(id: "\(i)", ime: m?.nadimak ?? "Slobodno", avatar: m.map { $0.avatar ?? Maskota.mimi.avatar },
+                         boja: Color(hex: OsvajanjePostavka.boje[Int(tim.unicodeScalars.first!.value) - 65]), tim: s.velicina > 2 ? tim : nil, kapiten: i == 0,
+                         podnaslov: m == nil ? "ili računar" : m?.vojska.flatMap(VrstaVojske.init(rawValue:))?.naziv ?? "bira vojsku")
+        }, menja: jaDomacin) { promeniTim(Int($0) ?? 0, s) }
         if jaDomacin && s.velicina > 2 {
-            Text("Dodirni tim pored mesta da sastaviš strane: npr. ti i prijatelj u istom timu protiv botova. Prazna mesta igraju botovi.")
-                .font(.tekst(13)).foregroundStyle(Color.sivaTekst)
-        }
-        VStack(spacing: 8) {
-            ForEach(0..<s.velicina, id: \.self) { i in
-                let m = s.mesta.first { $0.mesto == i }
-                let tim = timMesta(i, s)
-                HStack(spacing: 10) {
-                    if let m { AvatarSlika(avatar: m.avatar, velicina: 40) } else {
-                        Image(systemName: "cpu").font(.system(size: 16, weight: .bold)).foregroundStyle(Color.sivaTekst).frame(width: 40, height: 40)
-                            .background(Color.udubljeno, in: Circle())
-                    }
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(m?.nadimak ?? "Bot (slobodno mesto)").font(.tekst(15, .bold)).lineLimit(1).foregroundStyle(m == nil ? Color.sivaTekst : Color.mastilo)
-                        Text((i == 0 ? "domaćin · " : "") + (m?.vojska.flatMap(VrstaVojske.init(rawValue:))?.naziv ?? (m == nil ? "vojska po naravi" : "bira vojsku…")))
-                            .font(.tekst(12, .semibold)).foregroundStyle(Color.sivaTekst)
-                    }
-                    Spacer(minLength: 0)
-                    if s.velicina > 2 {
-                        Button { promeniTim(i, s) } label: {
-                            Text("Tim \(tim)").font(.tekst(14, .heavy)).foregroundStyle(Color.tinta)
-                                .padding(.horizontal, 12).frame(height: 36)
-                                .background(Color(hex: OsvajanjePostavka.boje[Int(tim.unicodeScalars.first!.value) - 65]).opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mastilo, lineWidth: jaDomacin ? 1.5 : 0))
-                        }
-                        .buttonStyle(.plain).disabled(!jaDomacin)
-                        .accessibilityLabel("Tim \(tim)" + (jaDomacin ? ", dodirni da promeniš" : ""))
-                    }
-                }
-                .padding(10).mirna()
-            }
+            Text("Dodirni mesto da mu promeniš tim.").font(.tekst(16)).foregroundStyle(Color.sivaTekst)
         }
         if OsvajanjePostavka.imaZajednickihTimova((0..<s.velicina).map { timMesta($0, s) }) {
             IzborSaveza(savez: Binding(get: { s.savez ?? false }, set: { novi in promeniSavez(novi, s) }), menja: jaDomacin)
         }
-        Text("Tvoja vojska").font(.tekst(16, .bold)).padding(.top, 4)
+        Text("Tvoja vojska").font(.naslov(24)).padding(.top, 4)
         IzborVojske(vojska: $vojska)
         if jaDomacin {
             if !prijatelji.isEmpty {
-                Text("Pozovi iz aplikacije").font(.tekst(16, .bold)).padding(.top, 4)
+                Text("Pozovi prijatelje").font(.naslov(24)).padding(.top, 4)
                 ForEach(prijatelji.filter { p in !s.mesta.contains { $0.user_id == p.id } }) { p in
                     HStack(spacing: 10) {
                         AvatarSlika(avatar: p.avatar, velicina: 36)
@@ -175,7 +153,10 @@ struct PozivView: View {
     // MARK: Server
 
     private func vodi() async {
-        guard let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da bi igrao sa prijateljima."; return }
+        #if DEBUG
+        if Proba.ime == "poziv" { soba = Proba.dekoduj("osvajanje_soba"); return }
+        #endif
+        guard let token = try? await sesija.vazeciToken() else { greska = "Prijavi se da igraš sa prijateljima."; return }
         do {
             if let kod {
                 soba = try await Supabase.deljeni.rpc("osvajanje_udji_kodom", ["p_kod": kod], token: token)

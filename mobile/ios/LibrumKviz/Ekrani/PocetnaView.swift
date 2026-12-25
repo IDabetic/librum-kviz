@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Početna iz kita (Home · Pick a Quiz): igre (Osvajanje sveta prvo), teme
+/// Početna: polica sa igrama (Osvajač prvi), dnevni izazov i igre reči, polica tema
 /// i nedeljni vrh. Stanja: offline traka, učitavanje i greška vrha.
 struct PocetnaView: View {
     @Environment(Sesija.self) private var sesija
@@ -21,84 +21,48 @@ struct PocetnaView: View {
     @State private var pitanjaUIgri: Int?
     private static let osvezavanjePitanja: Double = 30
 
-    /// Vlasnik 03.11: Osvajanje sveta je jedna velika kartica, ispod šest igara u dva reda po tri.
-    private let osvajanje = KvizKatalog.stavka("osvajanje")
-    private let igre = ["pro", "book", "duel", "slikari", "brzi", "vesanje"].compactMap(KvizKatalog.stavka)
+    /// Koja knjiga na polici stoji koricom.
+    @AppStorage("polica.izabrana") private var izabrana = 0
+    @State private var otvorena: Knjiga?
+    private var knjiga: Knjiga { Knjiga.naMestu(izabrana) }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                zaglavlje
-                if !mreza.povezan { OfflineTraka() }
-                ForEach(obavestenja.filter { !zatvorena.contains($0.id) }) { o in karticaObavestenja(o) }
-                if let n = sacuvana {
-                    Button { nastavak = n } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "play.fill").font(.system(size: 16, weight: .bold)).frame(width: 40, height: 40)
-                                .background(Color.zuta, in: RoundedRectangle(cornerRadius: 12))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Nastavi partiju").font(.tekst(16, .bold))
-                                Text("Osvajač · krug \(min(n.stanje.krug, n.stanje.ukupnoKrugova)) od \(n.stanje.ukupnoKrugova)")
-                                    .font(.tekst(13)).foregroundStyle(Color.sivaTekst)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.sivaTekst)
-                        }
-                        .foregroundStyle(Color.mastilo).padding(12).mirna()
-                    }
-                    .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 12) {
+                    zaglavlje
+                    if !mreza.povezan { OfflineTraka() }
+                    ForEach(obavestenja.filter { !zatvorena.contains($0.id) }) { o in karticaObavestenja(o) }
                 }
-                if let s = osvajanje {
-                    NavigationLink { KvizOdrediste(stavka: s) } label: {
-                        KarticaIgre(naslov: s.naslov, opis: s.opis, boja: Color(hex: s.boja), tekst: s.tekstBoja, maskota: s.maskota, velika: true, ilustracija: s.ilustracija)
-                    }
-                    .overlay(alignment: .topLeading) { infoDugme(s).padding(12) }
+                .padding(.horizontal, 18)
+                VStack(spacing: 0) {
+                    PolicaIgara(izabrana: $izabrana) { otvorena = $0 }
+                    izabranaIgra.padding(.horizontal, 18).padding(.top, 16)
                 }
-                // Druga glavna igra (docs/KARIJERA-PRAVILA.md): od Korporacije do svog nebodera.
-                NavigationLink { KarijeraView() } label: { KarijeraKartica() }
-                .buttonStyle(.plain)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
-                    ForEach(igre) { s in
-                        NavigationLink { KvizOdrediste(stavka: s) } label: { MalaIgra(stavka: s) }
-                            .buttonStyle(.plain)
-                            .contextMenu { Button("Kako se igra") { withAnimation { pravila = s } } }
-                    }
-                }
-                // Vlasnik 08.11: šest dnevnih igara reči (IgreReci/).
-                NavigationLink { IgreReciView() } label: { IgreReciKartica() }
-                    .buttonStyle(.plain)
-                // Vlasnik 03.11: svih pet igara za 2–8 igrača ili timove, protiv računara ili pravih igrača.
-                NavigationLink { TakmicenjeView() } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "person.3.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.tinta)
-                            .frame(width: 48, height: 48).background(Color.zuta, in: RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mastilo, lineWidth: 2))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Igraj sa drugima").font(.tekst(16, .bold))
-                            Text("2–8 igrača, timovi, računar").font(.tekst(13)).foregroundStyle(Color.sivaTekst).lineLimit(1)
-                        }
+                HStack(spacing: 12) { dnevniIzazov; igreReci }.padding(.horizontal, 18)
+                VStack(spacing: 10) {
+                    HStack {
+                        Naslov(tekst: "Sa društvom", velicina: 24)
                         Spacer()
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.sivaTekst)
+                        NavigationLink { IgraonicaView() } label: { Image(systemName: "square.grid.2x2.fill").font(.system(size: 19, weight: .bold)).foregroundStyle(Color.mastilo).frame(width: 44, height: 44) }.accessibilityLabel("Sve igre za društvo")
                     }
-                    .foregroundStyle(Color.mastilo).padding(12).pop(radijus: 20)
-                }
-                .buttonStyle(.plain)
-                HStack {
-                    Text("Teme").font(.naslov(24))
-                    Spacer()
-                    NavigationLink("Sve") { IstraziView() }.font(.tekst(14, .bold)).foregroundStyle(Color.teal)
-                }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(KvizKatalog.sve.filter { $0.id == "dnevni" || $0.id.hasPrefix("tema-") || $0.id.hasPrefix("zanr-") }) { s in
-                            NavigationLink { KvizOdrediste(stavka: s) } label: { tema(s) }
-                        }
+                    .padding(.horizontal, 18)
+                    PolicaDrustva(igre: [.skejter, .mafija, .zurka, .neljutise, .brodovi, .polica, .agent, .jamb, .neboder])
+                    HStack(spacing: 10) {
+                        // Vlasnik 03.11: kvizovi za 2–8 igrača ili timove, protiv računara ili pravih igrača.
+                        NavigationLink { TakmicenjeView() } label: { precica("Kviz sa ekipom", "person.3.fill", .zuta) }
+                        NavigationLink { DrustvoIgraView() } label: { precica("Imam kod", "qrcode", .udubljeno) }
                     }
-                    .padding(.vertical, 6).padding(.horizontal, 2)
+                    .buttonStyle(BezPrigusenja()).padding(.horizontal, 18).padding(.top, 6)
                 }
-                nedeljniVrh
+                mozgalice.padding(.horizontal, 18)
+                policaTema
+                nedeljniVrh.padding(.horizontal, 18)
             }
-            .padding(16)
+            .padding(.top, 8).padding(.bottom, 24)
+        }
+        .navigationDestination(item: $otvorena) { k in
+            if k.id == "karijera" { KarijeraView() } else if let s = KvizKatalog.stavka(k.id) { KvizOdrediste(stavka: s) }
         }
         .background(Papir())
         .toolbar(.hidden, for: .navigationBar)
@@ -142,64 +106,146 @@ struct PocetnaView: View {
     }
 
     private var zaglavlje: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Naslov(tekst: Jezik.vokativ(sesija.nadimak).map { "Zdravo, \($0)!" } ?? "Šta igramo?", velicina: 32).lineLimit(1).minimumScaleFactor(0.6)
+                Spacer(minLength: 8)
                 Button { objasnjenje = .niz } label: {
-                    Label("\(napredak.s.nizDana)", systemImage: "flame.fill").font(.tekst(15, .bold)).foregroundStyle(Color.roze)
+                    Label("\(napredak.s.nizDana)", systemImage: "flame.fill").foregroundStyle(Color.roze).frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel("Niz od \(napredak.s.nizDana) dana, objašnjenje")
-                Button { objasnjenje = .nivo } label: {
-                    Text("Nivo \(napredak.nivo) · \(napredak.titula)").font(.tekst(14, .bold)).foregroundStyle(Color.sivaTekst)
-                }
-                .accessibilityLabel("Nivo \(napredak.nivo), \(napredak.titula), objašnjenje")
-                Spacer()
                 Button { objasnjenje = .pomoci } label: {
-                    Label("\(napredak.pomociOstalo())/\(napredak.fondPomoci)", systemImage: "lifepreserver").font(.tekst(14, .bold)).foregroundStyle(Color.sivaTekst)
+                    Label("\(napredak.pomociOstalo())", systemImage: "lifepreserver").foregroundStyle(Color.mastilo).frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel("Danas još \(napredak.pomociOstalo()) od \(napredak.fondPomoci) pomoći, objašnjenje")
             }
-            .buttonStyle(.plain)
-            // Vlasnik 03.11: kratak naslov u jednom redu, igre odmah ispod (bez posebnog naslova „Igre”).
-            Text(sesija.nadimak.map { "Zdravo, \($0)!" } ?? "Izaberi i igraj").font(.naslov(26)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.7)
-            if let pitanjaUIgri {
-                HStack(spacing: 6) {
-                    Circle().fill(Color.teal).frame(width: 7, height: 7)
-                    Text("\(pitanjaUIgri.formatted(.number.locale(.srpski))) pitanja u igri")
-                        .font(.tekst(13, .bold)).monospacedDigit().contentTransition(.numericText())
-                }
-                .foregroundStyle(Color.sivaTekst)
-                .accessibilityElement(children: .combine)
-                .padding(.top, -6)
+            .font(.tekst(17, .bold)).labelStyle(TesnaOznaka())
+            Button { objasnjenje = .nivo } label: {
+                Text("Nivo \(napredak.nivo), \(napredak.titula)" + (pitanjaUIgri.map { ". U igri je \($0.formatted(.number.locale(.srpski))) pitanja." } ?? ""))
+                    .font(.tekst(15)).monospacedDigit().contentTransition(.numericText()).foregroundStyle(Color.sivaTekst)
+                    .lineLimit(1).minimumScaleFactor(0.8)
             }
+            .accessibilityHint("Objašnjenje nivoa")
         }
-        .padding(.top, 2)
+        .buttonStyle(.plain)
     }
 
-    private func infoDugme(_ s: KvizStavka) -> some View {
-        Button { withAnimation { pravila = s } } label: {
-            Image(systemName: "info").font(.system(size: 13, weight: .black)).foregroundStyle(s.tekstBoja)
-                .frame(width: 30, height: 30).overlay(Circle().stroke(s.tekstBoja, lineWidth: 2))
-                .frame(width: 44, height: 44).contentShape(Rectangle())
-        }
-        .accessibilityLabel("Pravila: \(s.naslov)")
+    private func precica(_ t: String, _ i: String, _ boja: Color) -> some View {
+        HStack(spacing: 9) { Image(systemName: i).font(.system(size: 17, weight: .bold)); Text(t).font(.tekst(16, .bold)).lineLimit(1).minimumScaleFactor(0.8) }
+            .foregroundStyle(boja == .zuta ? Color.tinta : .mastilo).frame(maxWidth: .infinity, minHeight: 52).background(boja, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
     }
 
-    private func tema(_ s: KvizStavka) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: s.ikonica).font(.system(size: 18, weight: .semibold)).foregroundStyle(s.tekstBoja)
-                .frame(width: 38, height: 38).overlay(Circle().stroke(s.tekstBoja, lineWidth: 1.5))
-            Spacer()
-            Text(s.naslov).font(.naslov(18)).foregroundStyle(s.tekstBoja)
-            Text(napredak.s.najbolje[s.id].map { "najbolje \($0)/10" } ?? "10 pitanja").font(.tekst(12, .semibold)).foregroundStyle(s.tekstBoja.opacity(0.85))
+    /// Ispod daske: ime izabrane igre, pravila i veliko „Igraj”. Osvajač sa započetom partijom nastavlja nju.
+    private var izabranaIgra: some View {
+        let n = knjiga.id == "osvajanje" ? sacuvana : nil
+        return HStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
+                Naslov(tekst: knjiga.naslov, velicina: 26)
+                Text(n.map { "Nastavi, krug \(min($0.stanje.krug, $0.stanje.ukupnoKrugova)) od \($0.stanje.ukupnoKrugova)" } ?? knjiga.opis)
+                    .font(.tekst(15)).foregroundStyle(Color.sivaTekst).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 8)
+            if let s = KvizKatalog.stavka(knjiga.id) { KrugDugme(ikonica: "info.circle", opis: "Pravila: \(s.naslov)") { withAnimation { pravila = s } } }
+            Button { if let n { nastavak = n } else { otvorena = knjiga } } label: {
+                Image(systemName: "play.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.naMastilu)
+                    .frame(width: 56, height: 56).background(Color.mastilo, in: Circle())
+            }
+            .buttonStyle(BezPrigusenja())
+            .accessibilityLabel(n == nil ? "Igraj \(knjiga.naslov)" : "Nastavi partiju")
         }
-        .padding(14).frame(width: 150, height: 130, alignment: .leading)
-        .pop(Color(hex: s.boja), radijus: 20)
+    }
+
+    @ViewBuilder private var dnevniIzazov: some View {
+        if let s = KvizKatalog.stavka("dnevni") {
+            let danas = Date()
+            NavigationLink { KvizOdrediste(stavka: s) } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(danas.formatted(.dateTime.day().locale(.srpski)).filter(\.isNumber)).font(.naslov(44)).tracking(-1.8)
+                    Text(danas.formatted(.dateTime.month(.wide).locale(.srpski))).font(.tekst(17, .bold))
+                    Spacer(minLength: 8)
+                    Text("Dnevni izazov").font(.tekst(15, .semibold))
+                }
+                .foregroundStyle(.white)
+                .padding(16).frame(maxWidth: .infinity, minHeight: 146, maxHeight: .infinity, alignment: .leading)
+                .background(Color(hex: 0xD2441F), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(BezPrigusenja())
+        }
+    }
+
+    private var mozgalice: some View {
+        NavigationLink { MozgaliceView() } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Mozgalice").font(.naslov(25)).tracking(-0.7)
+                    Spacer()
+                    Text("4 igre, po 100 nivoa").font(.tekst(15, .semibold))
+                }
+                HStack(spacing: 8) { ForEach(Mozgalica.allCases) { KoricaMozgalice(m: $0).clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous)) } }
+            }
+            .foregroundStyle(Color.tinta).padding(16).background(Color.zuta, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).accessibilityElement(children: .combine)
+        }
+        .buttonStyle(BezPrigusenja())
+    }
+
+    private var igreReci: some View {
+        NavigationLink { IgreReciView() } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 4) {
+                    ForEach(Array(zip("SLOVO", [Color(hex: 0x1B7A5A), .white, Color(hex: 0x1B7A5A), .zuta, .white]).enumerated()), id: \.offset) { _, p in
+                        Text(String(p.0)).font(.system(size: 13, weight: .heavy)).foregroundStyle(p.1 == Color(hex: 0x1B7A5A) ? .white : Color.tinta)
+                            .frame(maxWidth: 26).frame(height: 26).background(p.1, in: RoundedRectangle(cornerRadius: 5))
+                    }
+                }
+                .accessibilityHidden(true)
+                Spacer(minLength: 8)
+                Text("Igre reči").font(.tekst(17, .bold))
+                Text("6 zagonetki dnevno").font(.tekst(15)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(Color.tinta)
+            .padding(16).frame(maxWidth: .infinity, minHeight: 146, maxHeight: .infinity, alignment: .leading)
+            .background(Color.nebo, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(BezPrigusenja())
+    }
+
+    /// Teme kao knjige na polici; broj pri dnu je najbolji rezultat od 10.
+    private var policaTema: some View {
+        let teme = KvizKatalog.sve.filter { $0.id.hasPrefix("tema-") || $0.id.hasPrefix("zanr-") }
+        let sirine: [CGFloat] = [50, 44, 54, 46, 52], visine: [CGFloat] = [214, 196, 226, 204, 218, 190, 222]
+        return VStack(spacing: 0) {
+            HStack {
+                Naslov(tekst: "Teme", velicina: 24)
+                Spacer()
+                NavigationLink { IstraziView() } label: {
+                    Image(systemName: "square.grid.2x2.fill").font(.system(size: 19, weight: .bold)).foregroundStyle(Color.mastilo).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Sve teme")
+            }
+            .padding(.horizontal, 18)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .bottom, spacing: 5) {
+                    ForEach(Array(teme.enumerated()), id: \.element.id) { i, s in
+                        NavigationLink { KvizOdrediste(stavka: s) } label: {
+                            Hrbat(naslov: s.naslov, boja: Color(hex: ScenaTeme.boja(s.id)), slova: Color(hex: ScenaTeme.boja(s.id)).slova, sirina: sirine[i % 5], visina: visine[i % 7],
+                                  broj: napredak.s.najbolje[s.id].map(String.init))
+                        }
+                        .buttonStyle(BezPrigusenja())
+                    }
+                }
+                .padding(.horizontal, 18).padding(.top, 8)
+            }
+            Daska()
+        }
     }
 
     @ViewBuilder private var nedeljniVrh: some View {
         HStack {
-            Text("Osvajač: vrh nedelje").font(.naslov(24))
+            Naslov(tekst: "Vrh nedelje", velicina: 24)
             Spacer()
+            Text("Osvajač").font(.tekst(15, .semibold)).foregroundStyle(Color.sivaTekst)
         }
         switch vrh {
         case .ucitava:
@@ -208,23 +254,9 @@ struct PocetnaView: View {
             StanjeEkrana(maskota: .lumi, naslov: "Lista se nije učitala", tekst: poruka, dugme: "Pokušaj ponovo") { Task { await ucitajVrh() } }
                 .mirna()
         case .gotovo(let redovi) where redovi.isEmpty:
-            StanjeEkrana(maskota: .bloop, naslov: "Još niko ove nedelje", tekst: "Odigraj Osvajača i budi prvi na listi.").mirna()
+            StanjeEkrana(maskota: .bloop, naslov: "Još niko ove nedelje", tekst: "Odigraj Osvajača i zauzmi vrh liste.").mirna()
         case .gotovo(let redovi):
-            VStack(spacing: 0) {
-                ForEach(Array(redovi.prefix(3).enumerated()), id: \.element.id) { i, r in
-                    HStack(spacing: 12) {
-                        Text("\(i + 1)").font(.naslov(18)).frame(width: 34, height: 34)
-                            .background([Color.zuta, .nebo, .roze][i], in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(Color.tinta)
-                        Text(r.nadimak).font(.tekst(15, .semibold)).lineLimit(1)
-                        Spacer()
-                        Text(r.poeni.formatted(.number.locale(.srpski))).font(.naslov(18)).monospacedDigit()
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 10)
-                    if i < min(redovi.count, 3) - 1 { Divider().overlay(Color.kremTamnija) }
-                }
-            }
-            .mirna()
+            Podijum(prvi: redovi.prefix(3).map { .init(id: $0.user_id, ime: $0.nadimak, avatar: $0.avatar, vrednost: $0.poeni.srpski) }) { ProfilIgracaView(id: $0) }
         }
     }
 
@@ -235,45 +267,6 @@ struct PocetnaView: View {
             vrh = .gotovo(v)
             Kes.sacuvaj(v, "vrh-pocetna")
         } catch { if case .gotovo = vrh {} else { vrh = .greska(error.localizedDescription) } }
-    }
-}
-
-struct KarticaIgre: View {
-    let naslov: String
-    let opis: String
-    let boja: Color
-    let tekst: Color
-    let maskota: Maskota
-    let velika: Bool
-    /// Ilustracija igre (Freepik, mobile/ILUSTRACIJE.md); bez nje ostaje maskota.
-    var ilustracija: String? = nil
-
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            Circle().fill(.white.opacity(0.22)).frame(width: velika ? 230 : 150)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .offset(x: velika ? 40 : 36, y: velika ? -30 : -34)
-            Group {
-                if let ilustracija { Image(ilustracija).resizable().scaledToFit().frame(width: velika ? 128 : 76, height: velika ? 128 : 76).rotationEffect(.degrees(8)).padding(.top, 12).padding(.trailing, 12) }
-                else { MaskotaSlika(maskota: maskota, velicina: velika ? 160 : 84) }
-            }
-            .accessibilityHidden(true)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .offset(x: velika ? 0 : 8, y: velika ? 4 : -8)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(naslov).font(.naslov(velika ? 36 : 22)).foregroundStyle(tekst).lineLimit(1).minimumScaleFactor(0.7)
-                Text(opis).font(.tekst(13, .semibold)).foregroundStyle(tekst.opacity(0.85))
-                    .multilineTextAlignment(.leading).lineLimit(2)
-                    .frame(maxWidth: 240, alignment: .leading)
-            }
-            .padding(velika ? 22 : 16)
-        }
-        .frame(height: velika ? 250 : 160)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .pop(boja)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -299,7 +292,7 @@ struct ObjasnjenjeList: View {
                     ])
                 case .nivo:
                     let x = napredak.xpUNivou
-                    Naslov(tekst: "Nivo \(napredak.nivo) · \(napredak.titula)", velicina: 26)
+                    Naslov(tekst: "Nivo \(napredak.nivo), \(napredak.titula)", velicina: 26)
                     ProgressView(value: Double(x.imam), total: Double(max(1, x.treba))).tint(Color.teal)
                     Text("\(x.imam) / \(x.treba) XP do nivoa \(napredak.nivo + 1)").font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst)
                     stavke([
@@ -325,33 +318,11 @@ struct ObjasnjenjeList: View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(l, id: \.self) { t in
                 HStack(alignment: .top, spacing: 10) {
-                    Circle().fill(Color.zuta).overlay(Circle().stroke(Color.mastilo, lineWidth: 1.5)).frame(width: 10, height: 10).padding(.top, 6)
+                    Circle().fill(Color.zuta).frame(width: 10, height: 10).padding(.top, 6)
                     Text(t).font(.tekst(15)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
-    }
-}
-
-/// Mala kartica igre (tri u redu): ilustracija i naslov; pravila su na dugom pritisku i u lobiju.
-struct MalaIgra: View {
-    let stavka: KvizStavka
-    var body: some View {
-        VStack(spacing: 6) {
-            Group {
-                if let ilu = stavka.ilustracija { Image(ilu).resizable().scaledToFit() }
-                else { MaskotaSlika(maskota: stavka.maskota, velicina: 64) }
-            }
-            .frame(width: 64, height: 64)
-            .accessibilityHidden(true)
-            Text(stavka.naslov).font(.naslov(15)).foregroundStyle(stavka.tekstBoja)
-                .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity).frame(height: 128)
-        .padding(.horizontal, 6)
-        .pop(Color(hex: stavka.boja))
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -378,7 +349,7 @@ struct PravilaList: View {
             ForEach(Array(stavka.pravila.enumerated()), id: \.offset) { i, t in
                 HStack(alignment: .top, spacing: 10) {
                     Text("\(i + 1)").font(.tekst(13, .bold)).foregroundStyle(Color.tinta).frame(width: 26, height: 26)
-                        .background(Color(hex: stavka.boja), in: Circle()).overlay(Circle().stroke(Color.mastilo, lineWidth: 1.5))
+                        .background(Color(hex: stavka.boja), in: Circle())
                     Text(t).font(.tekst(15)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -387,6 +358,11 @@ struct PravilaList: View {
     }
 }
 
+
+/// Ikonica i broj jedno uz drugo.
+struct TesnaOznaka: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View { HStack(spacing: 4) { configuration.icon; configuration.title } }
+}
 
 /// Obaveštenje iz admina (RPC aktivna_obavestenja).
 struct ObavestenjeAdmina: Decodable, Identifiable { let id: Int; let naslov: String; let tekst: String }

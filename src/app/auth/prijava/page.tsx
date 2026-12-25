@@ -6,8 +6,10 @@ import Link from 'next/link'
 import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { IconBack, IconEmail, IconLock, IconEye, IconEyeOff, IconCheck } from '@/components/icons'
-import { Logo } from '@/components/Logo'
+import { IconBack } from '@/components/icons'
+import { Polje } from '@/components/Polje'
+import { Poruka } from '@/components/Strana'
+import { Ulaz } from '@/components/Ulaz'
 import { sendCustomPasswordResetEmail } from '@/lib/password-reset'
 
 function PrijavaForm() {
@@ -17,7 +19,6 @@ function PrijavaForm() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -32,7 +33,7 @@ function PrijavaForm() {
     setLoading(true)
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) setError('Pogrešan email ili lozinka.')
+    if (error) setError('Pogrešna e-pošta ili lozinka.')
     else { router.push(redirect); router.refresh() }
     setLoading(false)
   }
@@ -48,163 +49,41 @@ function PrijavaForm() {
   if (forgotMode) {
     return (
       <div>
-        <button
-          onClick={() => { setForgotMode(false); setResetSent(false) }}
-          className="flex items-center gap-1.5 text-[13px] font-medium mb-6 transition-colors hover:opacity-70"
-          style={{ color: 'var(--ok)' }}
-        >
-          <IconBack size={16} strokeWidth={2.2} />
-          Nazad na prijavu
+        <button type="button" onClick={() => { setForgotMode(false); setResetSent(false) }} className="inline-flex items-center gap-1 -ml-1 mb-5 min-h-11 text-[15px] font-bold">
+          <IconBack size={20} strokeWidth={2.6} />Nazad na prijavu
         </button>
-
         {resetSent ? (
-          <div className="text-center py-4">
-            <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
-              style={{ background: 'var(--warn-50)' }}>
-              <IconCheck size={28} className="text-[#FDC361]" />
-            </div>
-            <h3 className="font-bold text-[17px] mb-2" style={{ color: 'var(--ink)' }}>Email je poslat!</h3>
-            <p className="text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-              Proveri inbox (i spam) na <span className="font-semibold" style={{ color: 'var(--ink)' }}>{resetEmail}</span>.
-            </p>
-          </div>
+          <Poruka vrsta="dobro">Mejl je poslat na {resetEmail}. Ako ga ne vidiš, pogledaj i neželjenu poštu.</Poruka>
         ) : (
-          <form onSubmit={handleForgot} className="space-y-4">
-            <p className="text-[13px] mb-1" style={{ color: 'var(--ink-2)' }}>
-              Poslaćemo ti link za novu lozinku.
-            </p>
-            <InputWithIcon
-              Icon={IconEmail}
-              type="email"
-              required
-              value={resetEmail}
-              onChange={e => setResetEmail(e.target.value)}
-              placeholder="vas@email.com"
-            />
-            <button type="submit" disabled={resetLoading} className="btn btn-primary btn-lg w-full">
-              {resetLoading ? 'Slanje...' : 'Pošalji link'}
-            </button>
+          <form onSubmit={handleForgot} className="space-y-5">
+            <Polje natpis="E-pošta" napomena="Na nju stiže link za novu lozinku." type="email" autoComplete="email" required value={resetEmail} onChange={e => setResetEmail(e.target.value)} />
+            <button type="submit" disabled={resetLoading} className="btn btn-primary btn-lg w-full">{resetLoading ? 'Šaljemo…' : 'Pošalji link'}</button>
           </form>
         )}
       </div>
     )
   }
 
-  const potvrdjeno = searchParams.get('potvrdjeno') === '1'
-  const greskaParam = searchParams.get('greska')
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {potvrdjeno && (
-        <div className="rounded-2xl px-4 py-3 text-[13px] font-medium" style={{ background: 'var(--ok-50)', color: 'var(--ok-t)' }}>
-          ✓ Email potvrđen — prijavi se ispod.
-        </div>
-      )}
-      {greskaParam === 'potvrda' && (
-        <div className="rounded-2xl px-4 py-3 text-[13px] font-medium" style={{ background: 'var(--bad-50)', color: 'var(--bad-t)' }}>
-          Link za potvrdu je istekao. Pokušaj ponovo da se registruješ.
-        </div>
-      )}
-      {error && (
-        <div className="rounded-2xl px-4 py-3 text-[13px] font-medium" style={{ background: 'var(--bad-50)', color: 'var(--bad-t)' }}>
-          {error}
-        </div>
-      )}
-
-      <InputWithIcon
-        Icon={IconEmail}
-        type="email"
-        required
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-        placeholder="Email adresa"
-      />
-
-      <div>
-        <InputWithIcon
-          Icon={IconLock}
-          rightIcon={showPassword ? IconEyeOff : IconEye}
-          onRightIconClick={() => setShowPassword(s => !s)}
-          type={showPassword ? 'text' : 'password'}
-          required
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          placeholder="Lozinka"
-        />
-        <div className="flex justify-end mt-2">
-          <button type="button" onClick={() => { setForgotMode(true); setResetEmail(email) }}
-            className="text-[12px] font-semibold transition-opacity hover:opacity-70" style={{ color: 'var(--ok)' }}>
-            Zaboravljena lozinka?
-          </button>
-        </div>
-      </div>
-
-      <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full mt-2">
-        {loading ? 'Prijava…' : 'Prijavi se'}
-      </button>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      {searchParams.get('potvrdjeno') === '1' && <Poruka vrsta="dobro">Sve je potvrđeno, možeš da se prijaviš.</Poruka>}
+      {searchParams.get('greska') === 'potvrda' && <Poruka vrsta="lose">Link za potvrdu je istekao. Registruj se ponovo.</Poruka>}
+      {error && <Poruka vrsta="lose">{error}</Poruka>}
+      <Polje natpis="E-pošta" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+      <Polje natpis="Lozinka" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
+      <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">{loading ? 'Prijava…' : 'Prijavi se'}</button>
+      <button type="button" onClick={() => { setForgotMode(true); setResetEmail(email) }} className="min-h-11 text-[15px] font-bold underline underline-offset-4">Zaboravljena lozinka</button>
     </form>
-  )
-}
-
-// Reusable input with leading icon (and optional trailing button)
-function InputWithIcon({
-  Icon, rightIcon: RightIcon, onRightIconClick, ...props
-}: {
-  Icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
-  rightIcon?: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
-  onRightIconClick?: () => void
-} & React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <div className="relative">
-      <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--ink-2)' }}>
-        <Icon size={18} strokeWidth={2} />
-      </div>
-      <input {...props} className="input pl-11 pr-11" />
-      {RightIcon && (
-        <button type="button" onClick={onRightIconClick}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md transition-opacity hover:opacity-70"
-          style={{ color: 'var(--ink-2)' }}>
-          <RightIcon size={18} strokeWidth={2} />
-        </button>
-      )}
-    </div>
   )
 }
 
 export default function PrijavaPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <nav className="sticky top-0 z-40" style={{ background: 'var(--bg)' }}>
-        <div className="h-[3px]" style={{ background: 'linear-gradient(90deg, #23845C 0%, #3766B0 50%, #23845C 100%)' }} />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between" style={{ borderBottom: '1px solid var(--ink)' }}>
-          <Logo height={32} />
-          <Link href="/auth/registracija" className="btn btn-primary btn-sm">Registracija</Link>
-        </div>
-      </nav>
-
-      <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-20">
-        <div className="w-full max-w-md">
-          <div className="mb-8">
-            <h1 className="leading-[0.95] mb-3" style={{ color: 'var(--ink)', fontSize: 'clamp(40px, 8vw, 64px)', fontWeight: 500 }}>
-              Prijava.
-            </h1>
-            <p className="text-[15px]" style={{ color: 'var(--ink-2)' }}>Istom nalogom igraš sve kvizove.</p>
-          </div>
-
-          <div className="card-soft p-7 sm:p-8">
-            <Suspense>
-              <PrijavaForm />
-            </Suspense>
-          </div>
-
-          <p className="text-center mt-6 text-[14px]" style={{ color: 'var(--ink-2)' }}>
-            Nemaš nalog?{' '}
-            <Link href="/auth/registracija" className="font-semibold underline" style={{ color: 'var(--ink)' }}>
-              Registruj se
-            </Link>
-          </p>
-        </div>
-      </main>
-    </div>
+    <Ulaz boja="plava" naslov="Zdravo opet" uvod="Isti nalog važi u aplikaciji i ovde." korice={['mafija', 'skejter', 'osvajanje']}>
+      <Suspense><PrijavaForm /></Suspense>
+      <p className="mt-8 pt-6 text-[16px]" style={{ borderTop: '1px solid var(--line)', color: 'var(--ink-2)' }}>
+        Nemaš nalog? <Link href="/auth/registracija" className="font-bold underline underline-offset-4" style={{ color: 'var(--ink)' }}>Registruj se</Link>
+      </p>
+    </Ulaz>
   )
 }

@@ -8,7 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
     { path: '/',                       priority: 1.0, changeFrequency: 'weekly'  },
     { path: '/ranglista',            priority: 0.7, changeFrequency: 'daily'   },
-    { path: '/nagrade',                priority: 0.6, changeFrequency: 'monthly' },
     { path: '/dodaj-pitanja',          priority: 0.7, changeFrequency: 'weekly'  },
     { path: '/autori-pitanja',         priority: 0.5, changeFrequency: 'weekly'  },
     { path: '/politika-privatnosti',   priority: 0.3, changeFrequency: 'monthly' },

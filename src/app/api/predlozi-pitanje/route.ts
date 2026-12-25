@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Librum Kviz <noreply@librum.club>',
+        from: 'Librum igre <noreply@librum.club>',
         to: 'info@librum.club',
         subject: '💡 Novo predloženo pitanje za kviz',
         html: `

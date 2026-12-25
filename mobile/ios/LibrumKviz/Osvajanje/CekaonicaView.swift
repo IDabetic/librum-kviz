@@ -31,7 +31,7 @@ struct OsvajanjePostavka: Identifiable {
     var korisnik: String? = nil
     var domacin = false
 
-    static let boje: [UInt32] = [0x12907E, 0xFF5FA2, 0x6D4BC9, 0xF4A33C, 0x6EC3F2, 0xE5385C]
+    static let boje: [UInt32] = [0x1B7A5A, 0xE2573A, 0x2F5BB7, 0xE9AE1B, 0x77263D, 0x7C6BC4]
     static let imenaBotova = ["Mimi", "Zig", "Bloop", "Lumi", "Luna", "Max", "Sara", "Đole", "Ana", "Pera", "Mila"]
 
     /// Mesta za stolom: timovi se smenjuju (A1, B1, C1, A2, B2, C2), čovek je prvi u timu A.
@@ -100,6 +100,7 @@ struct OsvajanjeUvodView: View {
     /// Kontinent protiv računara kreće odmah, bez čekaonice.
     @State private var odmah: OsvajanjePostavka?
     @State private var pravila = false
+    @State private var podesavanje = false
     /// Partija na poziv: domaćin pravi sobu, gost ulazi kodom.
     @State private var poziv: OsvajanjePostavka?
     @State private var kodUlaz: KodSobe?
@@ -113,11 +114,64 @@ struct OsvajanjeUvodView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                GornjaTraka {
-                    KrugDugme(ikonica: "questionmark", opis: "Kako se igra") { pravila = true }
+            VStack(spacing: 4) {
+                GornjaTraka { KrugDugme(ikonica: "questionmark", opis: "Kako se igra") { pravila = true } }
+                    .overlay { Text("Izaberi vojsku").font(.tekst(17, .semibold)) }
+                IzborVojske(vojska: $vojska).padding(.horizontal, 6)
+            }
+            .padding(.horizontal, 14).padding(.bottom, 20)
+        }
+        .modifier(SvetlaTema(ukljuceno: true))
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 12) {
+                Button { podesavanje = true } label: {
+                    HStack(spacing: 0) {
+                        polje("Protiv", protivnik == .racunar ? "Računar" : protivnik == .prijatelji ? "Prijatelji" : "Mreža")
+                        polje("Mapa", teren.flatMap { t in Kontinenti.svi.first { $0.id == t }?.ime } ?? "Ceo svet")
+                        polje("Igrača", "\(brojIgraca)")
+                        polje("Krugova", "\(krugova)")
+                        Image(systemName: "slider.horizontal.3").font(.system(size: 18, weight: .bold))
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 13)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-                zaglavlje
+                .buttonStyle(BezPrigusenja())
+                .accessibilityHint("Menja protivnike, mapu, broj igrača i dužinu")
+                Button(nazivDugmeta) { igraj() }.buttonStyle(.primarno)
+            }
+            .modifier(SvetlaTema(ukljuceno: true))
+            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 6)
+            .background(Color(hex: 0xFBE9C2).ignoresSafeArea(edges: .bottom))
+        }
+        .background(Color(hex: 0xFBE9C2).ignoresSafeArea())
+        .overlay { if podesavanje { postavke } }
+        .animation(.easeOut(duration: 0.25), value: podesavanje)
+        .toolbar(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
+        .overlay { if pravila, let s = KvizKatalog.stavka("osvajanje") { PravilaList(stavka: s) { pravila = false } } }
+        .fullScreenCover(item: $cekaonica) { p in CekaonicaView(postavka: p) }
+        .fullScreenCover(item: $odmah) { p in OsvajanjeIgraView(model: OsvajanjeModel(postavka: p)) }
+        .fullScreenCover(item: $poziv) { p in PozivView(postavka: p, kod: nil) }
+        .onChange(of: brojIgraca, initial: true) { _, n in krugova = Self.preporucenoKrugova(n) }
+        .fullScreenCover(item: $kodUlaz) { k in PozivView(postavka: nil, kod: k.id) }
+    }
+
+    private func polje(_ naziv: String, _ vrednost: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(naziv).font(.tekst(13)).foregroundStyle(Color.sivaTekst)
+            Text(vrednost).font(.tekst(16, .bold))
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Sve što se menja ređe: protivnici, mapa, način, saveznik, dužina i jačina.
+    private var postavke: some View {
+        DonjiList(zatvori: { podesavanje = false }) {
+            ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                Naslov(tekst: "Partija", velicina: 30)
                 sekcija("Protiv koga") {
                     VStack(spacing: 8) {
                         izborReda(ikonica: "cpu", naslov: "Protiv računara", opis: "Odmah, ti i botovi.", izabrano: protivnik == .racunar) { protivnik = .racunar }
@@ -139,7 +193,7 @@ struct OsvajanjeUvodView: View {
                                     }
                                     .foregroundStyle(Color.mastilo).padding(12).frame(maxWidth: .infinity, alignment: .leading)
                                     .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14))
-                                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(izabran == k.id ? Color.mastilo : Color.kremTamnija, lineWidth: izabran == k.id ? 2.5 : 1.5))
+                                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(izabran == k.id ? Color.mastilo : .clear, lineWidth: 2))
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityAddTraits(izabran == k.id ? .isSelected : [])
@@ -163,10 +217,6 @@ struct OsvajanjeUvodView: View {
                     }
                     if protivnik == .racunar && nacin != .jedanNaJedan { izborSaveznika }
                 }
-                sekcija("Tvoja vojska") {
-                    Text("Svaka vojska igra drugačije. Rivali biraju svoju prema naravi.").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
-                    IzborVojske(vojska: $vojska)
-                }
                 sekcija("Dužina") {
                     // Vlasnik 03.11: sa šestoro 12 krugova nije dovoljno za misiju; dužina prati broj igrača, a može se promeniti.
                     PodvuceniIzbor(izbor: $krugova, opcije: [(12, "12 krugova"), (20, "20"), (30, "30")])
@@ -177,23 +227,13 @@ struct OsvajanjeUvodView: View {
                     PodvuceniIzbor(izbor: $tezina, opcije: Tezina.allCases.map { ($0, $0.ime) })
                 }
             }
-            .padding(16)
+            .foregroundStyle(Color.mastilo)
+            .padding(.top, 6)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .containerRelativeFrame(.vertical) { h, _ in h * 0.72 }
+            Button("Gotovo") { podesavanje = false }.buttonStyle(.primarno)
         }
-        .safeAreaInset(edge: .bottom) {
-            Button(nazivDugmeta) { igraj() }
-                .buttonStyle(.primarno)
-                .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 6)
-                .background(Papir().ignoresSafeArea(edges: .bottom))
-        }
-        .background(Papir())
-        .toolbar(.hidden, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
-        .overlay { if pravila, let s = KvizKatalog.stavka("osvajanje") { PravilaList(stavka: s) { pravila = false } } }
-        .fullScreenCover(item: $cekaonica) { p in CekaonicaView(postavka: p) }
-        .fullScreenCover(item: $odmah) { p in OsvajanjeIgraView(model: OsvajanjeModel(postavka: p)) }
-        .fullScreenCover(item: $poziv) { p in PozivView(postavka: p, kod: nil) }
-        .onChange(of: brojIgraca, initial: true) { _, n in krugova = Self.preporucenoKrugova(n) }
-        .fullScreenCover(item: $kodUlaz) { k in PozivView(postavka: nil, kod: k.id) }
     }
 
     /// Sam (saveznika biraš u igri), savez od starta (svako svoja boja) ili zajedno (jedna boja, deljene države).
@@ -201,7 +241,7 @@ struct OsvajanjeUvodView: View {
         sekcija(nacin == .timovi ? "Kako igra tim" : "Tvoj saveznik") {
             VStack(spacing: 8) {
                 if nacin != .timovi {
-                    izborReda(ikonica: "person.fill", naslov: "Sam, saveznika biram u igri",
+                    izborReda(ikonica: "person.fill", naslov: "Bez saveznika, biram ga u igri",
                               opis: "Svako za sebe. U igri dodirni dugme Savez gore i predloži savez jednom rivalu.",
                               izabrano: saveznik == .bez) { saveznik = .bez }
                 }
@@ -233,20 +273,6 @@ struct OsvajanjeUvodView: View {
         }
     }
 
-    private var zaglavlje: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                Oznaka(tekst: "Glavna igra · 2 do 12 igrača", boja: .zuta)
-                Text("Osvajač").font(.naslov(32)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
-                Text("Biraš države, vučeš tajnu misiju i osvajaš svet pitanjem po pitanjem.")
-                    .font(.tekst(14, .semibold)).foregroundStyle(.white.opacity(0.9))
-            }
-            Spacer(minLength: 0)
-            MaskotaSlika(maskota: .mimi, velicina: 64).accessibilityHidden(true)
-        }
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading).pop(.teal)
-    }
-
     private var unosKoda: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Imaš kod od prijatelja? Uđi u njegovu sobu.").font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst)
@@ -256,7 +282,6 @@ struct OsvajanjeUvodView: View {
                     .font(.system(size: 18, weight: .bold, design: .monospaced))
                     .padding(.horizontal, 14).frame(height: 52)
                     .background(Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.kremTamnija, lineWidth: 1.5))
                 Button("Uđi") { kodUlaz = KodSobe(id: kodTekst.trimmingCharacters(in: .whitespaces).uppercased()) }
                     .font(.tekst(16, .bold)).foregroundStyle(Color.naMastilu).padding(.horizontal, 20).frame(height: 52)
                     .background(Color.mastilo, in: RoundedRectangle(cornerRadius: 16))
@@ -275,7 +300,7 @@ struct OsvajanjeUvodView: View {
 
     private var nazivDugmeta: String {
         switch protivnik {
-        case .racunar: "Igraj"
+        case .racunar: "U osvajanje"
         case .prijatelji: "Napravi sobu i pozovi"
         case .mreza: "Traži igrače"
         }
@@ -304,62 +329,69 @@ struct OsvajanjeUvodView: View {
     private func izborReda(ikonica: String, naslov: String, opis: String, izabrano: Bool, radnja: @escaping () -> Void) -> some View {
         Button(action: radnja) {
             HStack(spacing: 12) {
-                Image(systemName: ikonica).font(.system(size: 18, weight: .bold)).frame(width: 44, height: 44)
-                    .background(izabrano ? Color.zuta : Color.udubljeno, in: RoundedRectangle(cornerRadius: 12))
-                    .foregroundStyle(Color.tinta)
+                Image(systemName: ikonica).font(.system(size: 21, weight: .bold)).frame(width: 38)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(naslov).font(.tekst(16, .bold))
-                    Text(opis).font(.tekst(13)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
+                    Text(opis).font(.tekst(14)).opacity(0.75).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
-                if izabrano { Image(systemName: "checkmark").font(.system(size: 15, weight: .heavy)).foregroundStyle(Color.mastilo) }
+                if izabrano { Image(systemName: "checkmark").font(.system(size: 15, weight: .heavy)) }
             }
-            .foregroundStyle(Color.mastilo).padding(12)
-            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(izabrano ? Color.mastilo : Color.kremTamnija, lineWidth: izabrano ? 2.5 : 1.5))
+            .foregroundStyle(izabrano ? Color.tinta : Color.mastilo).padding(14)
+            .modifier(SvetlaTema(ukljuceno: izabrano))
+            .background(izabrano ? Color.zuta : Color.kartica, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(izabrano ? .isSelected : [])
     }
 }
 
-/// Izbor vrste vojske (Uvod i partija na poziv): dve kolone kartica sa herojem, strategijom i moći.
+/// Izbor vojske: veliki grb, ime i moć u jednoj rečenici, ispod red svih grbova. Prevlačenje menja vojsku.
 struct IzborVojske: View {
     @Binding var vojska: VrstaVojske
+    @Environment(\.accessibilityReduceMotion) private var manjeKretanja
 
     var body: some View {
-        ScrollViewReader { skrol in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(VrstaVojske.allCases) { v in
-                        Button { withAnimation { vojska = v } } label: {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Image(v.heroj).resizable().scaledToFit().frame(height: 74).frame(maxWidth: .infinity)
-                                    .padding(.vertical, 6)
-                                    .background(vojska == v ? Color.zuta : Color.udubljeno, in: RoundedRectangle(cornerRadius: 12))
-                                    .accessibilityHidden(true)
-                                Text(v.naziv).font(.tekst(16, .bold))
-                                Text(v.strategija).font(.tekst(12)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
-                                Spacer(minLength: 0)
-                                Label(v.moc.naziv, systemImage: v.moc.ikonica).font(.tekst(12, .bold)).foregroundStyle(Color.teal).lineLimit(1)
-                                    .accessibilityLabel("Moć u bitki: \(v.moc.naziv). \(v.moc.opis)")
-                            }
-                            .foregroundStyle(Color.mastilo).padding(10).frame(width: 164, height: 214, alignment: .topLeading)
-                            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-                            .overlay(RoundedRectangle(cornerRadius: 16).stroke(vojska == v ? Color.mastilo : Color.kremTamnija, lineWidth: vojska == v ? 2.5 : 1.5))
-                        }
-                        .buttonStyle(.plain)
-                        .id(v)
-                        .accessibilityAddTraits(vojska == v ? .isSelected : [])
-                    }
-                }
-                .padding(.horizontal, 16)
+        VStack(spacing: 14) {
+            Image(vojska.grb).resizable().scaledToFit().frame(height: 220)
+                .shadow(color: .black.opacity(0.16), radius: 14, y: 10)
+                .id(vojska).transition(manjeKretanja ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 24).onEnded { p in
+                    guard abs(p.translation.width) > abs(p.translation.height) else { return }
+                    pomeri(p.translation.width < 0 ? 1 : -1)
+                })
+                .accessibilityHidden(true)
+            VStack(spacing: 4) {
+                Text(vojska.naziv).font(.naslov(38)).tracking(-1.3)
+                Text(vojska.strategija).font(.tekst(17)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, -16)
-            .onAppear { skrol.scrollTo(vojska, anchor: .center) }
+            HStack(spacing: 8) {
+                ForEach(VrstaVojske.allCases) { v in
+                    Button { withAnimation(.spring(duration: 0.35, bounce: 0.25)) { vojska = v } } label: {
+                        VStack(spacing: 7) {
+                            Image(v.grb).resizable().scaledToFit().frame(height: 46).opacity(v == vojska ? 1 : 0.45)
+                            Color.mastilo.opacity(v == vojska ? 1 : 0).frame(height: 3)
+                        }
+                        .frame(maxWidth: .infinity).contentShape(Rectangle())
+                    }
+                    .buttonStyle(BezPrigusenja())
+                    .accessibilityLabel("\(v.naziv). \(v.strategija)")
+                    .accessibilityAddTraits(vojska == v ? .isSelected : [])
+                }
+            }
+            .padding(.vertical, 6)
+            // Vlasnik 04.11: dodir na vojsku ispisuje sve njene prednosti i moći.
+            MociVojske(vojska: vojska, zaglavlje: false)
         }
-        // Vlasnik 04.11: dodir na vojsku ispisuje sve njene prednosti i moći.
-        MociVojske(vojska: vojska)
+        .foregroundStyle(Color.mastilo)
+        .sensoryFeedback(.selection, trigger: vojska)
+    }
+
+    private func pomeri(_ za: Int) {
+        let sve = VrstaVojske.allCases
+        guard let i = sve.firstIndex(of: vojska) else { return }
+        withAnimation(.spring(duration: 0.35, bounce: 0.25)) { vojska = sve[(i + za + sve.count) % sve.count] }
     }
 }
 
@@ -373,25 +405,19 @@ struct IzborSaveza: View {
             Text("Kako igra isti tim").font(.tekst(15, .bold))
             ForEach([false, true], id: \.self) { s in
                 Button { if menja { savez = s } } label: {
-                    HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: s ? "person.2.wave.2.fill" : "person.2.fill").font(.system(size: 17, weight: .bold))
-                            .frame(width: 40, height: 40)
-                            .background(savez == s ? Color.zuta : Color.udubljeno, in: RoundedRectangle(cornerRadius: 12))
-                            .foregroundStyle(Color.tinta)
+                    HStack(alignment: .top, spacing: 14) {
+                        Image(systemName: s ? "person.2.wave.2.fill" : "person.2.fill").font(.system(size: 22, weight: .bold)).frame(width: 34)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(s ? "Saveznici od prvog kruga" : "Zajedno").font(.tekst(16, .bold))
-                            Text(s ? "Svako ima svoju boju, vojsku, moći i misiju. Savez može da se raskine ili izda. Bez ovoga saveznika biraš u igri."
-                                   : "Jedna boja, jedna vojska, iste moći i zajednička misija: delite države.")
-                                .font(.tekst(13)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
+                            Text(s ? "Saveznici" : "Zajedno").font(.tekst(18, .bold))
+                            Text(s ? "Svako ima svoju boju i vojsku. Savez može da se raskine ili izda." : "Jedna boja, jedna vojska, delite države.")
+                                .font(.tekst(15)).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
-                        if savez == s { Image(systemName: "checkmark").font(.system(size: 15, weight: .heavy)) }
                     }
-                    .foregroundStyle(Color.mastilo).padding(12)
-                    .background(Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(savez == s ? Color.mastilo : Color.kremTamnija, lineWidth: savez == s ? 2.5 : 1.5))
+                    .foregroundStyle(savez == s ? Color.tinta : Color.mastilo).padding(16)
+                    .background(savez == s ? Color.zuta : Color.kartica, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BezPrigusenja())
                 .disabled(!menja)
                 .accessibilityAddTraits(savez == s ? .isSelected : [])
             }
@@ -403,26 +429,27 @@ struct IzborSaveza: View {
 struct MociVojske: View {
     let vojska: VrstaVojske
     var tamno = false
+    var zaglavlje = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Image(vojska.heroj).resizable().scaledToFit().frame(width: 34, height: 44).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(vojska.naziv).font(.tekst(17, .bold))
-                    Text(vojska.strategija).font(.tekst(13)).foregroundStyle(tamno ? Color.white.opacity(0.75) : Color.sivaTekst)
-                        .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 14) {
+            if zaglavlje {
+                HStack(spacing: 14) {
+                    Image(vojska.grb).resizable().scaledToFit().frame(height: 62).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(vojska.naziv).font(.naslov(22))
+                        Text(vojska.strategija).font(.tekst(14)).foregroundStyle(tamno ? Color.white.opacity(0.8) : Color.sivaTekst)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
-            Oznaka(tekst: "Moći u bitki · svaka jednom po krugu", boja: tamno ? .white.opacity(0.7) : .sivaTekst)
+            Text("Moći u bitki, svaka jednom po krugu").font(.tekst(15, .bold))
             ForEach(vojska.pomoci) { p in
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: p.ikonica).font(.system(size: 15, weight: .bold)).foregroundStyle(Color.tinta)
-                        .frame(width: 32, height: 32)
-                        .background(p.svoja ? Color.zuta : Color.udubljeno, in: RoundedRectangle(cornerRadius: 9))
+                HStack(alignment: .top, spacing: 14) {
+                    Image(systemName: p.ikonica).font(.system(size: 21, weight: .bold)).frame(width: 30)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(p.naziv + (p.svoja ? " · glavna moć" : "")).font(.tekst(14, .bold))
-                        Text(p.opis).font(.tekst(13)).foregroundStyle(tamno ? Color.white.opacity(0.75) : Color.sivaTekst)
+                        Text(p.naziv + (p.svoja ? ", glavna moć" : "")).font(.tekst(16, .bold))
+                        Text(p.opis).font(.tekst(14)).foregroundStyle(tamno ? Color.white.opacity(0.8) : Color.sivaTekst)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -430,10 +457,82 @@ struct MociVojske: View {
             }
         }
         .foregroundStyle(tamno ? Color.white : Color.mastilo)
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(tamno ? Color.white.opacity(0.08) : Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(tamno ? Color.white.opacity(0.2) : Color.kremTamnija, lineWidth: 1.5))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .animation(.easeOut(duration: 0.2), value: vojska)
+    }
+}
+
+/// Igrači za stolom: svako stoji na svojoj knjizi u boji tima, po četiri na dasci. Dodir menja tim.
+struct ZaStolom: View {
+    struct Mesto: Identifiable {
+        let id: String
+        let ime: String
+        /// nil = slobodno mesto.
+        let avatar: String?
+        let boja: Color
+        var tim: String? = nil
+        var kapiten = false
+        var podnaslov: String? = nil
+    }
+    let mesta: [Mesto]
+    var menja = true
+    let promeni: (String) -> Void
+
+    var body: some View {
+        let uRedu = mesta.count <= 4 ? max(2, mesta.count) : mesta.count <= 6 ? 3 : 4
+        VStack(spacing: 18) {
+            ForEach(Array(stride(from: 0, to: mesta.count, by: uRedu)), id: \.self) { od in
+                let red = Array(mesta[od..<min(od + uRedu, mesta.count)])
+                VStack(spacing: 8) {
+                    VStack(spacing: 0) {
+                        HStack(alignment: .bottom, spacing: 10) {
+                            ForEach(0..<uRedu, id: \.self) { i in
+                                if i < red.count { knjiga(red[i]) } else { Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
+                            }
+                        }
+                        Daska().padding(.horizontal, -16)
+                    }
+                    HStack(alignment: .top, spacing: 10) {
+                        ForEach(0..<uRedu, id: \.self) { i in
+                            VStack(alignment: .leading, spacing: 0) {
+                                if i < red.count {
+                                    Text(red[i].ime).font(.tekst(16, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                                    if let p = red[i].podnaslov { Text(p).font(.tekst(13)).foregroundStyle(Color.sivaTekst).lineLimit(2) }
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+
+    private func knjiga(_ m: Mesto) -> some View {
+        Button { promeni(m.id) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    if let t = m.tim { Text(t).font(.naslov(30)) }
+                    Spacer(minLength: 0)
+                    if m.kapiten { Image(systemName: "crown.fill").font(.system(size: 15, weight: .bold)) }
+                }
+                .frame(height: 36)
+                Spacer(minLength: 4)
+                Group {
+                    if let a = m.avatar { AvatarSlika(avatar: a, velicina: 64) }
+                    else { Image(systemName: "plus").font(.system(size: 26, weight: .bold)).frame(width: 64, height: 64) }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .foregroundStyle(m.boja.slova)
+            .padding(10).frame(maxWidth: .infinity).frame(height: 142)
+            .background(m.boja, in: UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12, style: .continuous))
+        }
+        .buttonStyle(BezPrigusenja())
+        .disabled(m.tim == nil || !menja)
+        .accessibilityLabel(m.ime + (m.tim.map { ", tim \($0)" } ?? "") + (m.kapiten ? ", kapiten" : "") + (m.podnaslov.map { ", \($0)" } ?? ""))
+        .accessibilityHint(m.tim != nil && menja ? "Dodirni da promeniš tim" : "")
     }
 }
 
@@ -495,6 +594,9 @@ struct CekaonicaView: View {
         .background(Papir())
         .fullScreenCover(item: $igra) { p in OsvajanjeIgraView(model: OsvajanjeModel(postavka: p)) }
         .onReceive(NotificationCenter.default.publisher(for: .novaPartijaOsvajanja)) { _ in zatvori() }
+        #if DEBUG
+        .onAppear { if Proba.ime == "kontinenti" { redIzbora = timovi.reversed(); korak = .kontinenti; Task { await botoviBiraju() } } }
+        #endif
         .task { if postavka.traziIgrace { await traziSobu() } }
         .onAppear { Zvuk.pusti(.cekanje, jacina: 0.2, ponavljaj: true) }
         .onDisappear { Zvuk.stani(.cekanje) }
@@ -504,51 +606,24 @@ struct CekaonicaView: View {
     private var mesta: some View {
         VStack(alignment: .leading, spacing: 14) {
             Naslov(tekst: cekaIgrace ? "Spajamo te sa igračima" : "Čekaonica", velicina: 34)
-            Text(opisPartije).font(.tekst(14, .semibold)).foregroundStyle(Color.sivaTekst)
+            Text(opisPartije).font(.tekst(17)).foregroundStyle(Color.sivaTekst)
             if cekaIgrace {
                 serverskaMesta
             } else {
-                ForEach(timovi, id: \.self) { t in
-                    VStack(alignment: .leading, spacing: 8) {
-                        if postavka.nacin == .timovi { Oznaka(tekst: t == mojTim ? "Tvoj tim" : "Tim \(t)") }
-                        ForEach(postavka.igraci.filter { ($0.tim ?? $0.id) == t }, id: \.id) { p in
-                            HStack(spacing: 12) {
-                                Circle().fill(Color(hex: p.boja)).frame(width: 14, height: 14).overlay(Circle().stroke(Color.mastilo, lineWidth: 1.5))
-                                Text(p.ime).font(.tekst(16, .semibold))
-                                if p.kapiten && postavka.nacin == .timovi { Image(systemName: "crown.fill").foregroundStyle(Color.zuta).accessibilityLabel("Kapiten") }
-                                Spacer()
-                                Image(systemName: p.covek ? "person.fill" : pravi(p) ? "person.wave.2" : "cpu").foregroundStyle(Color.sivaTekst)
-                                    .accessibilityLabel(p.covek ? "ti" : pravi(p) ? "igrač" : "bot")
-                                if postavka.igraci.count > 2 {
-                                    Button { promeniTim(p.id) } label: {
-                                        Text("Tim \(p.tim ?? "A")").font(.tekst(14, .heavy)).foregroundStyle(Color.tinta)
-                                            .padding(.horizontal, 12).frame(height: 36)
-                                            .background(Color(hex: p.boja).opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
-                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mastilo, lineWidth: 1.5))
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel("Tim \(p.tim ?? "A"), dodirni da promeniš")
-                                }
-                            }
-                            .padding(12).mirna()
-                        }
-                    }
-                }
+                ZaStolom(mesta: postavka.igraci.map { p in
+                    .init(id: p.id, ime: p.covek ? "Ti" : p.ime, avatar: p.covek ? sesija.avatar ?? Maskota.mimi.avatar : AvatarSlika.bota(p.ime), boja: Color(hex: p.boja),
+                          tim: postavka.igraci.count > 2 ? p.tim ?? "A" : nil, kapiten: p.kapiten && postavka.nacin == .timovi)
+                }) { promeniTim($0) }
                 if postavka.igraci.count > 2 {
-                    Text("Dodirni tim pored igrača da sastaviš strane, npr. ti i bot protiv ostalih.")
-                        .font(.tekst(13)).foregroundStyle(Color.sivaTekst)
+                    Text("Dodirni igrača da mu promeniš tim.").font(.tekst(16)).foregroundStyle(Color.sivaTekst)
                 }
                 if OsvajanjePostavka.imaZajednickihTimova(postavka.igraci.map { $0.tim ?? $0.id }) {
                     IzborSaveza(savez: $savez)
                 }
-                if postavka.nacin == .timovi {
-                    Label("Kapiten bira odbranu osvojenog kontinenta. Kapiten je član sa više tačnih odgovora na profilu.", systemImage: "crown")
-                        .font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst)
-                }
                 if !imaRivala {
-                    Label("Svi su u istom timu: potrebna su bar dva tima.", systemImage: "exclamationmark.triangle").font(.tekst(13, .semibold)).foregroundStyle(Color.crvena)
+                    Text("Svi su u istom timu. Potrebna su bar dva.").font(.tekst(16, .bold)).foregroundStyle(Color.crvena)
                 }
-                Button(postavka.teren == nil ? "Kreni: izbor kontinenata" : "Počni partiju") {
+                Button(postavka.teren == nil ? "Dalje" : "Počni partiju") {
                     if savez && OsvajanjePostavka.imaZajednickihTimova(postavka.igraci.map { $0.tim ?? $0.id }) {
                         postavka.igraci = OsvajanjePostavka.uSavez(postavka.igraci)
                         postavka.nacin = .svakoZaSebe
@@ -566,10 +641,8 @@ struct CekaonicaView: View {
 
     private var opisPartije: String {
         let gde = postavka.teren.map { k in Kontinenti.svi.first { $0.id == k }?.ime ?? k } ?? "Ceo svet"
-        return "\(gde) · \(postavka.nacin == .timovi ? "Timovi" : postavka.nacin.naziv) · \(postavka.igraca) igrača · \(postavka.krugova) krugova"
+        return "\(gde), \(postavka.igraca) igrača, \(postavka.krugova) krugova"
     }
-
-    private func pravi(_ p: NoviIgrac) -> Bool { p.id.hasPrefix("igrac") }
 
     /// Dodir vrti tim igrača kroz A…(najviše F); boja ide za timom, kapiten je čovek (ili prvi) u timu,
     /// a način igre postaje „timovi” čim neki tim ima dvoje (vlasnik 04.11: „ja i bot protiv drugih”).
@@ -603,7 +676,7 @@ struct CekaonicaView: View {
                     Button("Igraj sa botovima") { postavka.traziIgrace = false }.buttonStyle(.primarno)
                 } else {
                     let ima = soba?.mesta.count ?? 1
-                    MaskotaSlika(maskota: .zig, velicina: 120).padding(.top, 20)
+                    LikNaPolici(maskota: .zig, velicina: 120).padding(.top, 20)
                     Text("\(ima) od \(postavka.igraca) igrača").font(.naslov(30)).monospacedDigit()
                     HStack(spacing: -10) {
                         ForEach(soba?.mesta ?? [], id: \.user_id) { m in AvatarSlika(avatar: m.avatar, velicina: 40) }
@@ -621,7 +694,7 @@ struct CekaonicaView: View {
     // MARK: Server
 
     private func traziSobu() async {
-        guard let token = try? await sesija.vazeciToken() else { greskaSobe = "Prijavi se da bi igrao sa drugim igračima."; return }
+        guard let token = try? await sesija.vazeciToken() else { greskaSobe = "Prijavi se da igraš sa drugim igračima."; return }
         cekamOd = Date()
         do {
             let s: Soba = try await Supabase.deljeni.rpc("osvajanje_trazi_sobu",
@@ -682,9 +755,9 @@ struct CekaonicaView: View {
     private var kontinenti: some View {
         let naRedu = redIzbora.first { postavka.pocetak[$0] == nil }
         return VStack(alignment: .leading, spacing: 14) {
-            Naslov(tekst: "Izbor kontinenta", velicina: 30)
-            Text(naRedu == nil ? "Svi su izabrali. Kreni!" : naRedu == mojTim ? "Ti biraš: dodirni kontinent na mapi. Na njemu su tvoja prestonica i prve države." : "Bira \(imeTima(naRedu!))…")
-                .font(.tekst(15, .semibold)).foregroundStyle(naRedu == mojTim ? Color.mastilo : Color.sivaTekst)
+            Naslov(tekst: "Izaberi kontinent", velicina: 34)
+            Text(naRedu == nil ? "Svi su izabrali. Kreni!" : naRedu == mojTim ? "Ti biraš. Tu ti je prestonica." : "Bira \(imeTima(naRedu!))…")
+                .font(.tekst(17)).foregroundStyle(naRedu == mojTim ? Color.mastilo : Color.sivaTekst)
             // Redosled: ime i boja svakog, strelica do sledećeg, istaknut onaj ko bira.
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -692,7 +765,7 @@ struct CekaonicaView: View {
                         if i > 0 { Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.sivaTekst) }
                         let gotov = postavka.pocetak[t] != nil
                         HStack(spacing: 6) {
-                            Circle().fill(Color(hex: boja(t))).frame(width: 12, height: 12).overlay(Circle().stroke(Color.mastilo, lineWidth: 1.2))
+                            Circle().fill(Color(hex: boja(t))).frame(width: 12, height: 12)
                             Text(imeTima(t).prefix(1).uppercased() + imeTima(t).dropFirst()).font(.tekst(14, naRedu == t ? .heavy : .semibold))
                             if gotov { Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)) }
                         }
@@ -704,27 +777,21 @@ struct CekaonicaView: View {
             }
             KontinentiMapa(zauzeti: Dictionary(uniqueKeysWithValues: postavka.pocetak.map { ($0.value, Color(hex: boja($0.key))) }),
                            mozeDaBira: naRedu == mojTim) { k in izaberiKontinent(k, naRedu: naRedu) }
-                .frame(height: 220)
+                .frame(height: 230)
+                .padding(.horizontal, -16)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(Kontinenti.svi, id: \.id) { k in
                     let zauzeo = postavka.pocetak.first { $0.value == k.id }?.key
                     Button { izaberiKontinent(k.id, naRedu: naRedu) } label: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 6) {
-                                RoundedRectangle(cornerRadius: 3).fill(KontinentiMapa.boja(k.id)).frame(width: 12, height: 12)
-                                Text(k.ime).font(.tekst(15, .bold)).lineLimit(1).minimumScaleFactor(0.8)
-                            }
-                            Text("\(Kontinenti.oblasti(k.id).count) država · \(k.regioni.count) \(k.regioni.count == 1 ? "region" : "regiona")")
-                                .font(.tekst(12)).foregroundStyle(Color.sivaTekst)
-                            Text(zauzeo.map { "Uzeo: \(imeTima($0))" } ?? "Slobodno").font(.tekst(12, .bold))
-                                .foregroundStyle(zauzeo.map { Color(hex: boja($0)) } ?? Color.teal)
+                        let podloga = zauzeo.map { Color(hex: boja($0)) } ?? KontinentiMapa.boja(k.id)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(k.ime).font(.tekst(18, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(zauzeo.map { imeTima($0).prefix(1).uppercased() + imeTima($0).dropFirst() } ?? "\(Kontinenti.oblasti(k.id).count) država").font(.tekst(15))
                         }
-                        .foregroundStyle(Color.mastilo).padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(zauzeo.map { Color(hex: boja($0)) } ?? Color.kremTamnija, lineWidth: zauzeo == nil ? 1.5 : 2.5))
-                        .opacity(zauzeo != nil && zauzeo != mojTim ? 0.6 : 1)
+                        .foregroundStyle(podloga.slova).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(podloga, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BezPrigusenja())
                     .disabled(naRedu != mojTim || zauzeo != nil)
                 }
             }
@@ -768,8 +835,8 @@ struct KontinentiMapa: View {
 
     static func boja(_ k: String) -> Color {
         switch k {
-        case "sam": Color(hex: 0xBFE3F7); case "jam": Color(hex: 0xC9EBC2); case "evr": Color(hex: 0xFFE3A3)
-        case "afr": Color(hex: 0xFFCDB8); case "azi": Color(hex: 0xE2D6FA); default: Color(hex: 0xFFD3E4)
+        case "sam": Color(hex: 0xF7F3E6); case "jam": Color(hex: 0x7FD0AE); case "evr": Color(hex: 0xF7D66B)
+        case "afr": Color(hex: 0xF6C9A8); case "azi": Color(hex: 0xFBE9C2); default: Color(hex: 0xE9A08C)
         }
     }
 
@@ -792,7 +859,7 @@ struct KontinentiMapa: View {
                     // Natpis na „težištu” kontinenta (prosek najvećih država, da ne padne u more).
                     let velike = ids.sorted { $0.povrsina > $1.povrsina }.prefix(6)
                     let cx = velike.map(\.x).reduce(0, +) / Double(velike.count), cy = velike.map(\.y).reduce(0, +) / Double(velike.count)
-                    let tekst = Text(kont.ime).font(.tekst(11, .heavy)).foregroundStyle(Color.tinta)
+                    let tekst = Text(kont.ime).font(.tekst(11, .heavy)).foregroundStyle((zauzeti[kont.id] ?? Self.boja(kont.id)).slova)
                     ctx.draw(tekst, at: CGPoint(x: x0 + cx * k, y: y0 + cy * k))
                 }
             }
@@ -805,9 +872,7 @@ struct KontinentiMapa: View {
                 }
             })
         }
-        .background(Color(hex: 0xE3EDF2), in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.mastilo, lineWidth: 2))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .background(Color(hex: 0xBFD5E4))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Mapa kontinenata; kontinent biraš i preko kartica ispod")
     }

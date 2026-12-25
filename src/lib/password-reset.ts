@@ -7,7 +7,7 @@ import { rateLimit } from '@/lib/rate-limit'
 
 type Result = { ok: true } | { ok: false; error: string }
 
-const FROM = 'Librum Kviz <noreply@librum.club>'
+const FROM = 'Librum igre <noreply@librum.club>'
 const SUPPORT = 'info@librum.club'
 
 function emailHtml(resetUrl: string): string {
@@ -20,7 +20,7 @@ function emailHtml(resetUrl: string): string {
   </div>
   <h1 style="font-size: 26px; font-weight: 900; letter-spacing: -1px; margin: 0 0 12px;">Resetuj lozinku</h1>
   <p style="font-size: 15px; color: #6F6C66; line-height: 1.55; margin: 0 0 28px;">
-    Primili smo zahtev da resetuješ lozinku za nalog na Librum Kvizu. Klikni na dugme da postaviš novu.
+    Primili smo zahtev da resetuješ lozinku za nalog na Librum igrama. Klikni na dugme da postaviš novu.
   </p>
   <p style="text-align:center; margin: 0 0 24px;">
     <a href="${resetUrl}" style="display:inline-block; background:#12907E; color:white; font-weight:600; font-size:15px; padding:14px 32px; border-radius:999px; text-decoration:none;">
@@ -36,7 +36,7 @@ function emailHtml(resetUrl: string): string {
   </p>
   <hr style="border:none; border-top:1px solid #E7E1D0; margin: 32px 0 16px;" />
   <p style="font-size: 11px; color: #6F6C66;">
-    Librum Kviz · <a href="https://kviz.librum.club" style="color:#6F6C66;">kviz.librum.club</a> · ${SUPPORT}
+    Librum igre · <a href="https://kviz.librum.club" style="color:#6F6C66;">kviz.librum.club</a> · ${SUPPORT}
   </p>
 </div>
 </body></html>`
@@ -92,7 +92,7 @@ export async function sendCustomPasswordResetEmail(rawEmail: string): Promise<Re
         body: JSON.stringify({
           from: FROM,
           to: email,
-          subject: 'Resetuj lozinku — Librum Kviz',
+          subject: 'Resetuj lozinku — Librum igre',
           html: emailHtml(resetUrl),
         }),
       })

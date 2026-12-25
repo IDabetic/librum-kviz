@@ -249,7 +249,7 @@ struct IsoGrad: View {
         case 2: return Boje(leva: Color(hex: 0xC8674E), desna: Color(hex: 0xA4513D), krov: Color(hex: 0xE7E1D8), prozor: Color(hex: 0xBFDCF0))
         case 3: return Boje(leva: Color(hex: 0xFAFAFA), desna: Color(hex: 0xD9DDE2), krov: .white, prozor: Color(hex: 0x7FAED6))
         case 4: return Boje(leva: Color(hex: 0x8FD3C7), desna: Color(hex: 0x6DB3A7), krov: .white, prozor: Color(hex: 0x2F6F8A))
-        case 5: return Boje(leva: Color(hex: 0xF4A33C), desna: Color(hex: 0xD0832A), krov: Color(hex: 0xEDE7DD), prozor: Color(hex: 0x4F7EA8))
+        case 5: return Boje(leva: Color(hex: 0xF6C9A8), desna: Color(hex: 0xD0832A), krov: Color(hex: 0xEDE7DD), prozor: Color(hex: 0x4F7EA8))
         case 6: return Boje(leva: Color(hex: 0x9AA3AD), desna: Color(hex: 0x7B848E), krov: Color(hex: 0xD8DCE0), prozor: Color(hex: 0x24395E))
         case 7: return Boje(leva: Color(hex: 0xEAF3E6), desna: Color(hex: 0xC9D6C3), krov: Color(hex: 0x8CC56A), prozor: Color(hex: 0x6E9FCF))
         case 8: return Boje(leva: Color(hex: 0x34495E), desna: Color(hex: 0x22313F), krov: Color(hex: 0xF2C14E), prozor: Color(hex: 0xF7D774))
@@ -301,13 +301,13 @@ struct IsoGrad: View {
                             CGPoint(x: o.x + 2, y: o.y - 3), CGPoint(x: o.x + 6, y: o.y - 7), CGPoint(x: o.x + 6, y: o.y)]), with: .color(Color(hex: 0xF2C14E)))
         }
         if moje.contains(zg.f.id) || posao == zg.f.id || oznacena == zg.f.id {
-            c.stroke(poligon([gore(a, H), gore(bb, H), gore(cc, H), gore(d, H)]), with: .color(Color(hex: 0xFFD84D)), lineWidth: 3)
+            c.stroke(poligon([gore(a, H), gore(bb, H), gore(cc, H), gore(d, H)]), with: .color(Color(hex: 0xF4B705)), lineWidth: 3)
         }
     }
 
     private func saobracaj(min0: CGFloat, max0: CGFloat, t: Double, vidljivo: CGRect) -> [(CGFloat, (GraphicsContext) -> Void)] {
         var stavke: [(CGFloat, (GraphicsContext) -> Void)] = []
-        let boje: [UInt32] = [0xE5385C, 0x6EC3F2, 0xF7C531, 0xFFFFFF, 0x12907E, 0xF4A33C]
+        let boje: [UInt32] = [0x77263D, 0xC5D4EF, 0xF7C531, 0xFFFFFF, 0x1B7A5A, 0xF6C9A8]
         let duzina = max0 - min0
         for k in (-prsten - 1)...prsten {
             let a = CGFloat(k * IsoRaspored.period + 4)
@@ -331,7 +331,7 @@ struct IsoGrad: View {
                 let x = min0 + s, y = a - 0.12 - CGFloat(i) * 0.05
                 let o = Self.p(x, y)
                 guard vidljivo.contains(o) else { continue }
-                let odeca = Color(hex: [0x2F4A7A, 0xE5674F, 0x6D4BC9][(((k + i) % 3) + 3) % 3])
+                let odeca = Color(hex: [0x2F4A7A, 0xE5674F, 0x24347A][(((k + i) % 3) + 3) % 3])
                 stavke.append((x + y, { c in
                     c.fill(Path(roundedRect: CGRect(x: o.x - 1.4, y: o.y - 6, width: 2.8, height: 6), cornerRadius: 1.2), with: .color(odeca))
                     c.fill(Path(ellipseIn: CGRect(x: o.x - 1.5, y: o.y - 8.6, width: 3, height: 3)), with: .color(Color(hex: 0xF2C9A0)))
@@ -363,7 +363,7 @@ struct IsoGrad: View {
         let vrh = Self.p((zg.x0 + zg.x1) / 2, (zg.y0 + zg.y1) / 2)
         let y = vrh.y - zg.visina - 14 - CGFloat(p) * 18
         let s = 1 / max(z, 0.5)
-        let natpis = c.resolve(Text(tekst).font(.tekst(11 * s, .bold)).foregroundColor(tekst.hasPrefix("Napad") ? Color(hex: 0xE5385C) : Color(hex: 0x1F2A36)))
+        let natpis = c.resolve(Text(tekst).font(.tekst(11 * s, .bold)).foregroundColor(tekst.hasPrefix("Napad") ? Color(hex: 0x77263D) : Color(hex: 0x1F2A36)))
         let vel = natpis.measure(in: CGSize(width: 400, height: 100))
         var cc = c
         cc.opacity = alfa

@@ -13,13 +13,12 @@ struct KarteMisijaView: View {
 
     var body: some View {
         ZStack {
-            Color.senka.opacity(0.94).ignoresSafeArea()
+            Color.ljubicasta.ignoresSafeArea()
             VStack(spacing: 18) {
                 VStack(spacing: 6) {
-                    Oznaka(tekst: "Tajna misija · vidi je samo tvoj tim", boja: .roze)
-                    Text(izvucena == nil ? "Izvuci svoju misiju" : "Tvoja misija").font(.naslov(32)).foregroundStyle(.white)
-                    Text(izvucena == nil ? "Prevuci karte i dodirni jednu." : "Ispuni misiju i drži je do svog sledećeg poteza: pobeđuješ.")
-                        .font(.tekst(15, .semibold)).foregroundStyle(.white.opacity(0.8))
+                    Text(izvucena == nil ? "Izvuci svoju misiju" : "Tvoja misija").font(.naslov(40)).tracking(-1.4).foregroundStyle(.white)
+                    Text(izvucena == nil ? "Prevuci karte i dodirni jednu. Vidi je samo tvoj tim." : "Ispuni misiju i drži je do svog sledećeg poteza: pobeđuješ.")
+                        .font(.tekst(17)).foregroundStyle(.white)
                 }
                 .multilineTextAlignment(.center).padding(.horizontal, 16)
 
@@ -73,35 +72,36 @@ struct KarteMisijaView: View {
     /// Poleđina: ista za sve karte, da se ne vidi šta je ispod.
     private func poledjina(_ redni: Int) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 22).fill(Color.teal)
-            Circle().fill(.white.opacity(0.12)).frame(width: 260).offset(x: 90, y: 120)
-            Circle().fill(.white.opacity(0.08)).frame(width: 160).offset(x: -80, y: -110)
-            VStack(spacing: 14) {
-                Image(systemName: "flag.checkered").font(.system(size: 54, weight: .bold)).foregroundStyle(.white)
-                Text("TAJNA MISIJA").font(.tekst(15, .heavy)).tracking(2).foregroundStyle(.white)
-                Text("\(redni + 1)").font(.naslov(28)).foregroundStyle(Color.zuta)
+            Color.zuta
+            VStack(alignment: .leading) {
+                Text("Tajna\nmisija").font(.naslov(40)).tracking(-1.5)
+                Spacer()
+                HStack(alignment: .bottom) {
+                    Image(systemName: "flag.checkered").font(.system(size: 82, weight: .bold))
+                    Spacer()
+                    Text("\(redni + 1)").font(.naslov(28))
+                }
             }
+            .foregroundStyle(Color.tinta).padding(22)
         }
         .clipShape(RoundedRectangle(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.tinta, lineWidth: 3))
     }
 
     private func lice(_ id: String) -> some View {
         let tim = model.mojTim ?? ""
         return VStack(alignment: .leading, spacing: 12) {
             Image(systemName: "flag.checkered").font(.system(size: 26, weight: .bold)).foregroundStyle(Color.teal)
-            Text(model.stanje.tekstMisije(id)).font(.naslov(24)).foregroundStyle(Color.mastilo)
+            Text(model.stanje.tekstMisije(id)).font(.naslov(27)).tracking(-0.7).foregroundStyle(Color.tinta)
                 .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
             if let meta = model.stanje.metaMisije[tim], let ime = model.stanje.igraci.first(where: { $0.tim == meta })?.ime {
                 Text("Meta: \(ime)").font(.tekst(16, .bold)).foregroundStyle(Color.crvena)
             }
             Spacer(minLength: 0)
             Text("Ako je niko ne ispuni, posle poslednjeg kruga pobeđuje najviše poena.")
-                .font(.tekst(12, .semibold)).foregroundStyle(Color.sivaTekst)
+                .font(.tekst(15)).foregroundStyle(Color(hex: 0x5F5F65))
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.kartica, in: RoundedRectangle(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.tinta, lineWidth: 3))
+        .background(.white, in: RoundedRectangle(cornerRadius: 22))
     }
 }

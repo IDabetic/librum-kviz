@@ -61,7 +61,7 @@ export default function KrajIgrePage() {
               {headline}
             </h1>
             <p className="text-[13px]" style={{ color: 'var(--ink)', opacity: 0.55 }}>
-              Stigao/la si do <strong>{questionsReached}</strong> pitanja
+              Pitanja: <strong>{questionsReached}</strong>
             </p>
           </div>
 
@@ -91,7 +91,7 @@ export default function KrajIgrePage() {
         <ShareResultButton
           gameLabel="PRO kvizu"
           score={score}
-          extra={`Preživeo/la sam ${questionsReached} pitanja sa ${Math.round(accuracy)}% tačnosti.`}
+          extra={`Pitanja: ${questionsReached}, tačnost: ${Math.round(accuracy)}%.`}
           accent="blue"
           className="w-full"
         />

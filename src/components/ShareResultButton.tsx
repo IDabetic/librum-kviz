@@ -9,7 +9,7 @@ import { useState } from 'react'
 // single-file change instead of six.
 //
 // Template:
-//   "Osvojio/la sam <score> bodova u <gameLabel> na Librum kvizu!
+//   "Moj rezultat u <gameLabel> na Librum igrama: <score>!
 //    <extra>
 //    Probaj i ti: <url>"
 //
@@ -52,7 +52,7 @@ export default function ShareResultButton({
     // Build the share copy. Keep it short — most platforms truncate
     // after ~280 chars, and a tighter line gets shared more often.
     const lines = [
-      `Osvojio/la sam ${score} bodova u ${gameLabel} na Librum kvizu! 🎯`,
+      `Moj rezultat u ${gameLabel} na Librum igrama: ${score}! 🎯`,
     ]
     if (extra) lines.push(extra)
     lines.push(`Probaj i ti: ${url}`)
@@ -60,7 +60,7 @@ export default function ShareResultButton({
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ title: `Librum kviz — ${gameLabel}`, text, url })
+        await navigator.share({ title: `Librum igre — ${gameLabel}`, text, url })
       } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(text)
       } else {

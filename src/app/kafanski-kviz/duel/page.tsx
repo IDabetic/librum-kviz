@@ -238,7 +238,7 @@ export default function KafanaDuelLobby() {
             ) : (
               <>
                 <p className="text-[13px] mb-2 text-center" style={{ color: 'var(--ink-2)' }}>
-                  {guestJoined ? `${guestName} se pridružio/la` : 'Podeli kod sa prijateljem'}
+                  {guestJoined ? `${guestName} ulazi u sobu` : 'Podeli kod sa prijateljem'}
                 </p>
                 <div className="font-black text-center py-5 px-7 rounded-2xl mb-5 mx-auto"
                   style={{ background: 'var(--bad-50)', color: ACCENT, letterSpacing: '0.25em', fontSize: 'clamp(28px, 5vw, 40px)' }}>

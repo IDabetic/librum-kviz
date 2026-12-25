@@ -53,7 +53,7 @@ struct ZmijaView: View {
                     mreza
                     PorukaReci(tekst: poruka)
                     if s.gotovo {
-                        if soba == nil { KrajIgreReci(igra: .zmija, resio: s.resio, resenje: z.reci.map { $0.rec.uppercased() }.joined(separator: " · "), sekundi: s.sekundi, ishod: ishod) }
+                        if soba == nil { KrajIgreReci(igra: .zmija, resio: s.resio, resenje: z.reci.map { $0.rec.uppercased() }.joined(separator: ", "), sekundi: s.sekundi, ishod: ishod) }
                     } else {
                         Button { potvrdaPredaje = true } label: { Label("Predaj", systemImage: "flag").labelStyle(.iconOnly).font(.system(size: 18, weight: .bold)) }
                             .buttonStyle(.sekundarno).controlSize(.small).frame(width: 90).accessibilityLabel("Predaj")

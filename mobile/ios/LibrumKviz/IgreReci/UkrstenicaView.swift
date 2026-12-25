@@ -54,7 +54,7 @@ struct UkrstenicaView: View {
                     mreza
                     PorukaReci(tekst: poruka)
                     if s.gotovo && soba == nil {
-                        KrajIgreReci(igra: .ukrstenica, resio: s.resio, resenje: redReci.map { "\($0.broj). \($0.rec.uppercased())" }.joined(separator: " · "),
+                        KrajIgreReci(igra: .ukrstenica, resio: s.resio, resenje: redReci.map { "\($0.broj). \($0.rec.uppercased())" }.joined(separator: ", "),
                                      sekundi: s.sekundi, ishod: ishod)
                     }
                 }
@@ -89,7 +89,7 @@ struct UkrstenicaView: View {
                 .buttonStyle(BezPrigusenja()).accessibilityLabel("Prethodna reč")
             VStack(spacing: 2) {
                 if let r = tekucaRec {
-                    Text("\(r.broj) \(r.smer == "v" ? "vodoravno" : "uspravno") · \(r.rec.count) slova").font(.tekst(12, .bold)).foregroundStyle(Color.sivaTekst)
+                    Text("\(r.broj) \(r.smer == "v" ? "vodoravno" : "uspravno"), \(r.rec.count) slova").font(.tekst(12, .bold)).foregroundStyle(Color.sivaTekst)
                     Text(r.opis).font(.tekst(15, .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                 } else {
                     Text("Dodirni polje").font(.tekst(15, .semibold)).foregroundStyle(Color.sivaTekst)

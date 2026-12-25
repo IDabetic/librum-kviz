@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Žuta kartica pitanja iz kita sa tajmerom. Javlja odgovor (indeks ili nil
+/// Kartica pitanja u boji igre: vreme je tamni sloj koji se spušta odozgo, odgovori su obeleživači. Javlja odgovor (indeks ili nil
 /// na istek) i proteklo vreme; posle otkrivanja čeka `trajanjeOtkrivanja`.
 struct PitanjeKartica: View {
     let oznaka: String
@@ -14,8 +14,10 @@ struct PitanjeKartica: View {
     var sigurno = false
     /// Pomoć „Štit”: pogrešan odgovor se ne vidi kao poraz, nego kao obrisana greška.
     var stit = false
-    /// Boja kartice: žuta u svim igrama, plava u Karijeri (vlasnik 04.11).
-    var boja: Color = .zuta
+    /// Boja igre: teget u kvizovima, cigla u Osvajaču, plava u Karijeristi.
+    var boja: Color = .ljubicasta
+    /// Karijerista: levo stoji zgrada runde, a sat i pitanje su desno od nje.
+    var spratovi: Spratovi? = nil
     /// Javlja čim je odgovor izabran (pre otkrivanja tačnog), npr. da Karijera skloni ometanje.
     var izabrano: (() -> Void)? = nil
     let gotovo: (_ izabran: Int?, _ ms: Int) -> Void
@@ -29,57 +31,45 @@ struct PitanjeKartica: View {
 
     private let trajanjeOtkrivanja: Duration = .milliseconds(3000)
 
+    /// Kratki odgovori (godine, brojevi) idu u mrežu dva puta dva, velikim slovima.
+    private var kratki: Bool { prikaz.opcije.count == 4 && prikaz.opcije.allSatisfy { $0.count <= Self.najduziKratak } }
+    private static let najduziKratak = 6
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Oznaka(tekst: oznaka, boja: .mastilo)
-                Spacer()
-                PrijaviPitanjeDugme(prikaz: prikaz)
-                if stoji {
-                    Image(systemName: "pause.circle.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(Color.teal)
-                        .accessibilityLabel("Sat stoji")
-                } else { TimelineView(.periodic(from: .now, by: 0.25)) { kontekst in
-                    let ostalo = max(0, Double(sekundi) - kontekst.date.timeIntervalSince(pocetak))
-                    let zuri = ostalo <= 5 && !otkriveno
-                    Text("\(Int(ostalo.rounded(.up)))").font(.naslov(22)).monospacedDigit()
-                        .foregroundStyle(zuri ? Color.crvena : Color.mastilo)
-                        .scaleEffect(zuri ? 1 + 0.12 * (ostalo.truncatingRemainder(dividingBy: 1)) : 1)
-                        .onChange(of: Int(ostalo)) { _, sec in
-                            if sec == 0 && !otkriveno { izaberi(nil) }
-                            // Tihi sat samo u poslednjih 5 sekundi.
-                            if sec == 5 && !otkriveno { Zvuk.pusti(.petSekundi, jacina: 1.0); Zvuk.pusti(.tikanje, jacina: 0.25, ponavljaj: true) }
-                        }
-                        .accessibilityLabel("\(Int(ostalo)) sekundi")
-                } }
-            }
-            TimelineView(.animation(paused: otkriveno || stoji)) { kontekst in
-                let deo = max(0, 1 - kontekst.date.timeIntervalSince(pocetak) / Double(sekundi))
-                GeometryReader { g in
-                    Capsule().fill(.white.opacity(0.6))
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(deo < 0.34 ? Color.crvena : Color.mastilo).frame(width: g.size.width * deo)
-                        }
+            if let spratovi {
+                HStack(alignment: .top, spacing: 18) {
+                    spratovi
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .top) { sat.padding(.vertical, -10); Spacer(); PrijaviPitanjeDugme(prikaz: prikaz) }
+                        Oznaka(tekst: oznaka, boja: .white)
+                        tekstPitanja
+                    }
                 }
-                .frame(height: 8)
+            } else {
+                HStack(alignment: .top) {
+                    Oznaka(tekst: oznaka, boja: .white).padding(.top, 8)
+                    Spacer()
+                    PrijaviPitanjeDugme(prikaz: prikaz)
+                    sat
+                }
+                tekstPitanja
             }
-            Naslov(tekst: prikaz.tekst, velicina: 23)
-                .padding(.bottom, 4)
-            ForEach(Array(prikaz.opcije.enumerated()), id: \.offset) { i, opcija in
-                OdgovorDugme(slovo: ["A", "B", "C", "D"][i], tekst: opcija, stanje: stanje(i)) { izaberi(i) }
-                    .disabled(otkriveno || eliminisani.contains(i))
-                    .opacity(eliminisani.contains(i) && !otkriveno ? 0.3 : 1)
+            if kratki {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) { odgovori }
+            } else {
+                VStack(spacing: 10) { odgovori }.padding(.trailing, -Self.margina)
             }
             if otkriveno, sigurno, priznato, izabran != nil, izabran != prikaz.tacan {
-                Label("Siguran udar: računa se kao tačan.", systemImage: "scope").font(.tekst(15, .bold)).foregroundStyle(Color.mastilo)
+                Label("Siguran udar: računa se kao tačan.", systemImage: "scope").font(.tekst(15, .bold))
             } else if otkriveno, stit, izabran != prikaz.tacan {
-                Label("Štit je obrisao grešku: stiže novo pitanje.", systemImage: "shield.fill").font(.tekst(15, .bold)).foregroundStyle(Color.mastilo)
+                Label("Štit je obrisao grešku: stiže novo pitanje.", systemImage: "shield.fill").font(.tekst(15, .bold))
             }
-            if otkriveno, let dodatak {
-                Text(dodatak).font(.tekst(15, .bold)).foregroundStyle(Color.mastilo)
-            }
+            if otkriveno, let dodatak { Text(dodatak).font(.tekst(15, .bold)) }
         }
-        .padding(20)
-        .pop(boja)
+        .foregroundStyle(.white)
+        .preference(key: VremePitanja.self, value: VremePitanja.Stanje(boja: boja, pocetak: pocetak, sekundi: sekundi, kraj: otkriveno ? zavrseno : nil, stoji: stoji))
+        .onChange(of: otkriveno) { _, da in if da { zavrseno = Date() } }
         .onAppear {
             pocetak = Date()
             #if DEBUG
@@ -90,6 +80,45 @@ struct PitanjeKartica: View {
         .onDisappear { Zvuk.stani(.tikanje) }
         .onChange(of: stoji) { _, s in if s { Zvuk.stani(.tikanje) } }
         .sensoryFeedback(trigger: otkriveno) { _, _ in izabran == prikaz.tacan || (sigurno && izabran != nil) ? .success : .error }
+    }
+
+    private var tekstPitanja: some View {
+        Text(prikaz.tekst).font(.naslov(prikaz.tekst.count > (spratovi == nil ? 90 : 60) ? 22 : 27)).tracking(-0.6).foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 8)
+    }
+
+    /// Ekrani drže 16 sa strane; odgovori izlaze do same ivice.
+    private static let margina: CGFloat = 16
+    @State private var zavrseno: Date?
+
+    private var odgovori: some View {
+        ForEach(Array(prikaz.opcije.enumerated()), id: \.offset) { i, opcija in
+            OdgovorDugme(slovo: ["A", "B", "C", "D"][i], tekst: opcija, stanje: stanje(i), veliko: kratki) { izaberi(i) }
+                .disabled(otkriveno || eliminisani.contains(i))
+                .opacity(eliminisani.contains(i) && !otkriveno ? 0.3 : 1)
+        }
+    }
+
+    @ViewBuilder private var sat: some View {
+        if stoji {
+            Image(systemName: "pause.fill").font(.system(size: 30, weight: .bold)).frame(height: spratovi == nil ? 48 : 88)
+                .accessibilityLabel("Sat stoji")
+        } else {
+            TimelineView(.periodic(from: .now, by: 0.25)) { kontekst in
+                let ostalo = max(0, Double(sekundi) - kontekst.date.timeIntervalSince(pocetak))
+                let zuri = ostalo <= 5 && !otkriveno
+                Text("\(Int(ostalo.rounded(.up)))").font(.naslov(spratovi == nil ? 48 : 88)).tracking(spratovi == nil ? -2 : -5).monospacedDigit().lineLimit(1)
+                    .foregroundStyle(zuri ? Color.zuta : .white)
+                    .scaleEffect(zuri ? 1 + 0.12 * (ostalo.truncatingRemainder(dividingBy: 1)) : 1)
+                    .onChange(of: Int(ostalo)) { _, sec in
+                        if sec == 0 && !otkriveno { izaberi(nil) }
+                        // Tihi sat samo u poslednjih 5 sekundi.
+                        if sec == 5 && !otkriveno { Zvuk.pusti(.petSekundi, jacina: 1.0); Zvuk.pusti(.tikanje, jacina: 0.25, ponavljaj: true) }
+                    }
+                    .accessibilityLabel("\(Int(ostalo)) sekundi")
+            }
+        }
     }
 
     private func stanje(_ i: Int) -> OdgovorDugme.Stanje {
@@ -124,6 +153,8 @@ struct OdgovorDugme: View {
     let slovo: String
     let tekst: String
     let stanje: Stanje
+    /// Veliko polje u mreži dva puta dva; inače obeleživač koji izlazi preko desne ivice.
+    var veliko = false
     let radnja: () -> Void
     @Environment(\.accessibilityReduceMotion) private var manjeKretanja
     @State private var pojavio = false
@@ -131,27 +162,39 @@ struct OdgovorDugme: View {
     /// Odgovori ulaze jedan za drugim (A, B, C, D), po 70 ms.
     private var kasnjenje: Double { Double(["A", "B", "C", "D"].firstIndex(of: slovo) ?? 0) * 0.07 }
 
+    private var redni: Int { ["A", "B", "C", "D"].firstIndex(of: slovo) ?? 0 }
+    /// Boja bloka sa slovom i boja slova: A žuta, B cigla, C zelena, D bordo.
+    private static let blokovi: [(Color, Color)] = [(.zuta, .tinta), (Color(hex: 0xD2441F), .white), (Color(hex: 0x1B7A5A), .white), (.bordo, .white)]
+    private static let uvlake: [CGFloat] = [0, 12, 4, 16]
+
     var body: some View {
-        let (pozadina, ivica, slovoPozadina, slovoBoja): (Color, Color, Color, Color) = switch stanje {
-        case .obicno: (.kartica, .mastilo, .tealSvetla, .teal)
-        case .tacno: (.tealSvetla, .teal, .teal, .white)
-        case .netacno: (.crvenaSvetla, .crvena, .crvena, .white)
-        case .bledo: (Color.kartica.opacity(0.45), .clear, .tealSvetla, .teal)
+        let (pozadina, boja): (Color, Color) = switch stanje {
+        case .obicno, .bledo: (.white, .tinta)
+        case .tacno: (Color(hex: 0x1B7A5A), .white)
+        case .netacno: (Color(hex: 0xC22F1D), .white)
         }
+        let znak: String? = stanje == .tacno ? "checkmark" : stanje == .netacno ? "xmark" : nil
         Button(action: radnja) {
-            HStack(spacing: 12) {
-                Text(slovo).font(.tekst(15, .bold)).foregroundStyle(slovoBoja)
-                    .frame(width: 36, height: 36)
-                    .background(slovoPozadina, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                Text(tekst).font(.tekst(16, .semibold)).foregroundStyle(Color.mastilo)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                Group {
+                    if let znak { Image(systemName: znak).font(.system(size: 18, weight: .heavy)) }
+                    else if !veliko { Text(slovo).font(.tekst(19, .heavy)) }
+                }
+                .foregroundStyle(znak == nil ? Self.blokovi[redni].1 : .white)
+                .frame(width: veliko ? (znak == nil ? 14 : 36) : 52).frame(maxHeight: .infinity)
+                .background(znak == nil ? Self.blokovi[redni].0 : Color.black.opacity(0.18))
+                Text(tekst).font(veliko ? .naslov(30) : .tekst(17, .semibold)).foregroundStyle(boja)
+                    .multilineTextAlignment(veliko ? .center : .leading)
+                    .lineLimit(veliko ? 1 : nil).minimumScaleFactor(0.6)
+                    .padding(.vertical, 8).padding(.leading, veliko ? 4 : 16).padding(.trailing, veliko ? 8 : 26)
+                    .frame(maxWidth: .infinity, alignment: veliko ? .center : .leading)
             }
-            .padding(10)
-            .frame(minHeight: 56)
-            .background(pozadina, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(ivica, lineWidth: 2))
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ivica).offset(y: stanje == .bledo ? 0 : 4))
+            .frame(minHeight: veliko ? 84 : 58)
+            .fixedSize(horizontal: false, vertical: true)
+            .background(pozadina)
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: 14, bottomTrailingRadius: veliko ? 14 : 0, topTrailingRadius: veliko ? 14 : 0, style: .continuous))
+            .padding(.leading, veliko ? 0 : Self.uvlake[redni])
+            .opacity(stanje == .bledo ? 0.4 : 1)
         }
         .buttonStyle(BezPrigusenja())
         .accessibilityLabel("\(slovo): \(tekst)")
@@ -223,8 +266,8 @@ struct PrijaviPitanjeDugme: View {
     var body: some View {
         if prikaz.id != nil && sesija.prijavljen {
             Button { otvoreno = true } label: {
-                Image(systemName: poslato ? "flag.fill" : "flag").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.tinta)
-                    .frame(width: 34, height: 34).contentShape(Rectangle())
+                Image(systemName: poslato ? "flag.fill" : "flag").font(.system(size: 14, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain).disabled(poslato)
             .accessibilityLabel(poslato ? "Pitanje je prijavljeno" : "Prijavi netačno pitanje")
@@ -257,4 +300,59 @@ struct PrijaviPitanjeDugme: View {
             if r.ok { poslato = true; otvoreno = false } else { greska = r.greska }
         } else { greska = "Prijava nije poslata. Proveri internet." }
     }
+}
+
+/// Kartica javlja ekranu boju igre i sat, a ekran ih crta od ivice do ivice (`ekranPitanja`).
+struct VremePitanja: PreferenceKey {
+    struct Stanje: Equatable {
+        let boja: Color
+        let pocetak: Date
+        let sekundi: Int
+        /// Trenutak odgovora: nivo ostaje gde je stao.
+        let kraj: Date?
+        let stoji: Bool
+    }
+    static let defaultValue: Stanje? = nil
+    static func reduce(value: inout Stanje?, nextValue: () -> Stanje?) { value = nextValue() ?? value }
+}
+
+/// Boja igre i tamni sloj koji raste odozgo dok vreme curi.
+struct NivoVremena: View {
+    let boja: Color
+    let proslo: Double
+    var body: some View {
+        GeometryReader { g in
+            boja.overlay(alignment: .top) { Color.black.opacity(0.3).frame(height: g.size.height * min(1, max(0, proslo))) }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
+private struct EkranPitanja: ViewModifier {
+    let bezTrake: Bool
+    /// Boja ekrana dok pitanja nema (uvod i ishod bitke).
+    let osnova: Color?
+    @Environment(\.colorScheme) private var sema
+    @State private var vreme: VremePitanja.Stanje?
+    func body(content: Content) -> some View {
+        content
+            // Na punoj boji i zaglavlje i pomoći crtaju belo, kao u tamnoj temi.
+            .environment(\.colorScheme, vreme == nil ? sema : .dark)
+            // Usred igre nema trake sa satom telefona: crna slova se na punoj boji ne vide.
+            .statusBarHidden(vreme != nil || bezTrake)
+            .onPreferenceChange(VremePitanja.self) { vreme = $0 }
+            .background {
+                if let v = vreme {
+                    TimelineView(.animation(paused: v.kraj != nil || v.stoji)) { k in
+                        NivoVremena(boja: v.boja, proslo: v.stoji ? 0 : (v.kraj ?? k.date).timeIntervalSince(v.pocetak) / Double(max(1, v.sekundi)))
+                    }
+                } else { if let osnova { osnova.ignoresSafeArea() } else { Papir() } }
+            }
+    }
+}
+
+extension View {
+    /// Pozadina igre: dok je pitanje na ekranu puna boja sa nivoom vremena, inače obična osnova.
+    func ekranPitanja(bezTrake: Bool = false, osnova: Color? = nil) -> some View { modifier(EkranPitanja(bezTrake: bezTrake, osnova: osnova)) }
 }

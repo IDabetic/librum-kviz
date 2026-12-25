@@ -22,12 +22,12 @@ struct KarijeraView: View {
         else if ProcessInfo.processInfo.arguments.contains("-ulicaProba") {
             ZStack(alignment: .bottom) {
                 Nebo(mesto: "proba")
-                Image("Karijera_Zgrada_3_5").resizable().scaledToFit().frame(height: 300).padding(.top, 30)
+                Image("Karijera_Zgrada_3_5").resizable().scaledToFit().frame(height: 300)
                 Ulica(mesto: "proba", gustina: 3)
             }
             .frame(height: 420).clipShape(RoundedRectangle(cornerRadius: 24)).padding(16)
         }
-        else if ProcessInfo.processInfo.arguments.contains("-pripremaProba") { PripremaRunde(broj: 3, stavka: Zanimljivosti.sve.randomElement(), slika: "Karijera_Trac_\(Int.random(in: 1...14))").padding(16).background(Papir()) } else { glavni }
+        else if ProcessInfo.processInfo.arguments.contains("-pripremaProba") { PripremaRunde(broj: 3, stavka: Zanimljivosti.sve.randomElement(), trac: Int.random(in: 0..<120)) } else { glavni }
         #else
         glavni
         #endif
@@ -35,21 +35,26 @@ struct KarijeraView: View {
 
     private var glavni: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                // Na prvom ulasku IzborPozicijeView ima svoju strelicu nazad (korak po korak).
-                if imaPoziciju || !(stanje.jeGotovo) { GornjaTraka() }
-                switch stanje {
-                case .ucitava:
-                    VStack(spacing: 12) { Skelet(visina: 40); Skelet(visina: 220, radijus: 24); Skelet(visina: 120, radijus: 24) }
-                case .greska(let p):
-                    StanjeEkrana(maskota: .lumi, naslov: "Karijerista se nije učitao", tekst: p, dugme: "Pokušaj ponovo") { Task { await ucitaj() } }
-                case .gotovo(let s):
-                    if s.pozicija == nil { IzborPozicijeView(pozicije: s.pozicije, talenti: s.katalog_talenata ?? []) { id, pol, t, p in Task { await izaberi(id, pol, t, p) } } }
-                    else { sadrzaj(s) }
+            switch stanje {
+            case .gotovo(let s) where s.pozicija != nil: sadrzaj(s)
+            default:
+                VStack(alignment: .leading, spacing: 14) {
+                    // Na prvom ulasku IzborPozicijeView ima svoju strelicu nazad (korak po korak).
+                    switch stanje {
+                    case .ucitava:
+                        GornjaTraka()
+                        VStack(spacing: 12) { Skelet(visina: 300, radijus: 24); Skelet(visina: 40); Skelet(visina: 56, radijus: 15) }
+                    case .greska(let p):
+                        GornjaTraka()
+                        StanjeEkrana(maskota: .lumi, naslov: "Karijerista se nije učitao", tekst: p, dugme: "Pokušaj ponovo") { Task { await ucitaj() } }
+                    case .gotovo(let s):
+                        IzborPozicijeView(pozicije: s.pozicije, talenti: s.katalog_talenata ?? []) { id, pol, t, p in Task { await izaberi(id, pol, t, p) } }
+                    }
                 }
+                .padding(16)
             }
-            .padding(16)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if case .gotovo(let s) = stanje, s.pozicija != nil { donjaTraka(s) } }
         // Posle izbora pozicije ekran kreće od vrha (inače ostaje skrolovan do dna spiska pozicija).
         .id(imaPoziciju)
         .background(Papir())
@@ -74,148 +79,166 @@ struct KarijeraView: View {
 
     // MARK: Sadržaj
 
-    @ViewBuilder private func sadrzaj(_ s: Karijera.Stanje) -> some View {
-        zaglavlje(s)
-        if let pravo = s.office_pravo {
-            NavigationLink { OtvoriOfficeView(stanje: s, botova: pravo) { Task { await ucitaj() } } } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "key.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(Color.tinta)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Otvori svoj office").font(.naslov(22)).foregroundStyle(Color.tinta)
-                        Text(pravo > 0 ? "Pravo na zgradu i \(pravo) \(pravo == 1 ? "asistenta" : "asistenta")." : "Pravo na zgradu, bez asistenata.")
-                            .font(.tekst(14, .semibold)).foregroundStyle(Color.tinta.opacity(0.8))
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.tinta)
-                }
-                .padding(16).pop(.zuta, radijus: 20)
-            }
-            .buttonStyle(.plain)
-        }
-        if s.uProbnom { probniKartica(s) }
-        else if s.probni.ishod == -1 && s.office_pravo == nil && s.firme.isEmpty { pao(s) }
-        if let posao = s.posao { posaoKartica(s, posao) }
-        if !s.firme.isEmpty {
-            Text(s.firme.count == 1 ? "Moja firma" : "Moje firme").font(.naslov(24)).padding(.top, 4)
-            ForEach(s.firme) { f in
-                NavigationLink { FirmaView(firmaId: f.id, stanje: s) { Task { await ucitaj() } } } label: { FirmaKartica(firma: f.kratko, kasa: f.kasa, mojaFirma: true) }
-                    .buttonStyle(.plain)
-                ForEach(f.izazovi.filter { $0.stanje != "gotov" }) { z in izazovRed(z, vlasnik: true, botovi: f.botovi) }
-            }
-        }
-        if !s.moji_izazovi.isEmpty {
-            Text("Moji izazovi").font(.naslov(24)).padding(.top, 4)
-            ForEach(s.moji_izazovi) { z in izazovRed(z, vlasnik: false, botovi: []) }
-        }
-        VStack(spacing: 0) {
-            NavigationLink { GradView(stanje: s) { Task { await ucitaj() } } } label: { RedListe(ikonica: "map", naziv: "Grad", vrednost: "sve firme") }
-            Divider().overlay(Color.kremTamnija)
-            NavigationLink { BerzaView(stanje: s) { Task { await ucitaj() } } } label: { RedListe(ikonica: "building.2", naziv: "Berza poslova", vrednost: "promeni firmu") }
-            Divider().overlay(Color.kremTamnija)
-            NavigationLink { KarijeraCVView(igrac: nil) } label: { RedListe(ikonica: "person.text.rectangle", naziv: "Moj CV") }
-            Divider().overlay(Color.kremTamnija)
-            NavigationLink { KarijeraPravilaView() } label: { RedListe(ikonica: "book.closed", naziv: "Pravila i saveti") }
+    /// Mesto na kom se danas radi: Korporacija u probnom radu, inače posao ili prva svoja firma.
+    private func radnoMesto(_ s: Karijera.Stanje) -> Karijera.Firma {
+        s.uProbnom ? korporacijaFirma(s) : s.posao ?? s.firme.first?.kratko ?? korporacijaFirma(s)
+    }
 
-            if !s.firme.isEmpty {
-                Divider().overlay(Color.kremTamnija)
-                Button { withAnimation { odmorList = true } } label: {
-                    RedListe(ikonica: "sun.max", naziv: "Godišnji odmor", vrednost: "\(s.odmor_ostalo) dana")
+    /// Posao: tvoja zgrada je prvi prizor, ispod je samo ono što se radi danas.
+    @ViewBuilder private func sadrzaj(_ s: Karijera.Stanje) -> some View {
+        let f = radnoMesto(s)
+        VStack(spacing: 0) {
+            PrizorZgrade(slika: f.slika, mesto: f.korporacija ? "korporacija" : f.id, visina: 380)
+                .overlay(alignment: .top) {
+                    GornjaTraka {
+                        NavigationLink { KarijeraPravilaView() } label: { ikonicaTrake("book.closed") }.accessibilityLabel("Pravila i saveti")
+                        NavigationLink { KarijeraCVView(igrac: nil) } label: { ikonicaTrake("person.text.rectangle") }.accessibilityLabel("Moj CV")
+                    }
+                    .padding(.horizontal, 8)
+                    .environment(\.colorScheme, PrizorZgrade.tamno ? .dark : .light)
+                    // Tamni sat telefona se noću ne vidi na nebu.
+                    .statusBarHidden(PrizorZgrade.tamno)
+                }
+            VStack(alignment: .leading, spacing: 18) {
+                NavigationLink { FirmaView(firmaId: f.id, stanje: s) { Task { await ucitaj() } } } label: {
+                    HStack(alignment: .lastTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(s.uProbnom ? "Korporacija, probni rad" : f.ime).font(.tekst(16)).foregroundStyle(Color.sivaTekst)
+                            Naslov(tekst: "\(Karijera.titule[min(s.titula, 3)]) \((s.mojaPozicija?.naziv(pol: s.pol) ?? "").lowercased())", velicina: 32).multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold)).foregroundStyle(Color.sivaTekst)
+                    }
+                }
+                .buttonStyle(.plain)
+                if s.uProbnom { probni(s) } else { posao(s, f) }
+                BrojeviURedu(stavke: [(Karijera.novac(s.kapital), "kapital"), (Karijera.novac(Double(s.ugled)), "ugled"), ("\(s.placenih_danas) od \(s.placenih_max)", "plaćenih rundi")])
+                if let pravo = s.office_pravo { kljuc(s, pravo) }
+                if s.uProbnom, let p = s.posao, !p.korporacija { drugiPosao(s, p) }
+                if !s.firme.isEmpty {
+                    Naslov(tekst: s.firme.count == 1 ? "Moja firma" : "Moje firme", velicina: 24).padding(.top, 6)
+                    ForEach(s.firme) { f in
+                        NavigationLink { FirmaView(firmaId: f.id, stanje: s) { Task { await ucitaj() } } } label: { FirmaKartica(firma: f.kratko, kasa: f.kasa, mojaFirma: true) }
+                            .buttonStyle(.plain)
+                        ForEach(f.izazovi.filter { $0.stanje != "gotov" }) { z in izazovRed(z, vlasnik: true, botovi: f.botovi) }
+                    }
+                    Button { withAnimation { odmorList = true } } label: { RedListe(ikonica: "sun.max", naziv: "Godišnji odmor", vrednost: "\(s.odmor_ostalo) dana") }
+                        .buttonStyle(.plain).mirna()
+                }
+                if !s.moji_izazovi.isEmpty {
+                    Naslov(tekst: "Moji izazovi", velicina: 24).padding(.top, 6)
+                    ForEach(s.moji_izazovi) { z in izazovRed(z, vlasnik: false, botovi: []) }
                 }
             }
+            .padding(18)
+        }
+    }
+
+    private func ikonicaTrake(_ ime: String) -> some View {
+        Image(systemName: ime).font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.mastilo).frame(width: 44, height: 44).contentShape(Rectangle())
+    }
+
+    private func donjaTraka(_ s: Karijera.Stanje) -> some View {
+        HStack(spacing: 0) {
+            NavigationLink { GradView(stanje: s) { Task { await ucitaj() } } } label: { stavkaTrake("map", "Grad") }
+            NavigationLink { BerzaView(stanje: s) { Task { await ucitaj() } } } label: { stavkaTrake("building.2", "Poslovi") }
+            NavigationLink { KarijeraRangView() } label: { stavkaTrake("trophy", "Lista") }
         }
         .buttonStyle(.plain)
-        .mirna()
-        .padding(.top, 4)
+        .frame(height: 54)
+        .background { Color.krem.ignoresSafeArea() }
+        .overlay(alignment: .top) { Color.kremTamnija.frame(height: 1) }
     }
 
-    private func zaglavlje(_ s: Karijera.Stanje) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Oznaka(tekst: "Karijerista")
-            // Titula i struka uvek u jednom redu (dugačke struke se smanje, ne lome).
-            Text("\(Karijera.titule[min(s.titula, 3)]) · \(s.mojaPozicija?.naziv(pol: s.pol) ?? "")")
-                .font(.naslov(28)).tracking(-0.5).foregroundStyle(Color.mastilo).lineLimit(1).minimumScaleFactor(0.5)
-            HStack(spacing: 10) {
-                Plocica(ikonica: "banknote", vrednost: Karijera.novac(s.kapital), naziv: "Kapital", boja: .teal)
-                Plocica(ikonica: "rosette", vrednost: "\(s.ugled)", naziv: "Ugled · nivo \(s.nivo_ugleda)", boja: .roze)
-                Plocica(ikonica: "clock", vrednost: "\(s.placenih_danas)/\(s.placenih_max)", naziv: "Plaćene runde", boja: .narandzasta)
-            }
+    private func stavkaTrake(_ ikonica: String, _ naziv: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: ikonica).font(.system(size: 18, weight: .semibold))
+            Text(naziv).font(.tekst(16, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
         }
+        .foregroundStyle(Color.mastilo).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
     }
 
-    private func probniKartica(_ s: Karijera.Stanje) -> some View {
+    @ViewBuilder private func probni(_ s: Karijera.Stanje) -> some View {
         let p = s.probni
-        let danas = p.danas ?? 0
-        let korporacija = korporacijaFirma(s)
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Oznaka(tekst: p.bivsi_vlasnik == true ? "Skraćeni probni rad" : "Probni rad")
-                    Text("Runda \(min(p.runde + 1, p.cilj)) od \(p.cilj)").font(.naslov(24))
-                    Text(p.runde == 0 ? "Najmanje 60% tačnih za svoj office, 90% za office i 2 asistenta." : "Do sada \(p.tacnih) tačnih od \(p.runde * 10) (\(p.tacnih * 10 / max(p.runde, 1))%).")
-                        .font(.tekst(14, .semibold)).foregroundStyle(Color.sivaTekst)
-                }
+        VStack(alignment: .leading, spacing: 9) {
+            Prozori(ukupno: p.cilj, gotovo: p.runde)
+            HStack {
+                Text("Runda \(min(p.runde + 1, p.cilj)) od \(p.cilj)").font(.tekst(16, .bold))
                 Spacer()
-                Image("Karijera_Sef_korporacija_zadovoljan").resizable().scaledToFit().frame(width: 52, height: 90).accessibilityHidden(true)
-            }
-            ProgressView(value: Double(p.runde), total: Double(max(p.cilj, 1))).tint(Color.teal)
-            if danas >= Karijera.probniDnevno {
-                Text("Danas si odigrao \(Karijera.probniDnevno) rundi probnog rada. Nastavi sutra.").font(.tekst(14, .bold)).foregroundStyle(Color.sivaTekst)
-            } else {
-                NavigationLink { KarijeraRundaView(firma: korporacija, probni: true, pocetnaProbnaRunda: p.runde) { Task { await ucitaj() } }.bezSvajpaNazad() } label: {
-                    Text("Igraj rundu u Korporaciji")
-                }
-                .buttonStyle(.zuto)
+                Text(p.runde == 0 ? "za svoj office treba 60%" : "\(p.tacnih) tačnih od \(p.runde * 10)").font(.tekst(16)).foregroundStyle(Color.sivaTekst)
             }
         }
-        .padding(16).pop(radijus: 22)
+        if (p.danas ?? 0) >= Karijera.probniDnevno {
+            Text("Danas si \(Karijera.rod("odigrao|odigrala")) \(Karijera.probniDnevno) rundi. Nastavi sutra.").font(.tekst(16, .semibold)).foregroundStyle(Color.sivaTekst)
+        } else {
+            NavigationLink { KarijeraRundaView(firma: korporacijaFirma(s), probni: true, pocetnaProbnaRunda: p.runde) { Task { await ucitaj() } }.bezSvajpaNazad() } label: { Text("Na posao") }
+                .buttonStyle(.primarno)
+        }
+    }
+
+    @ViewBuilder private func posao(_ s: Karijera.Stanje, _ f: Karijera.Firma) -> some View {
+        NavigationLink { KarijeraRundaView(firma: f, botovi: s.firme.first { $0.id == f.id }?.botovi ?? []) { Task { await ucitaj() } }.bezSvajpaNazad() } label: { Text("Na posao") }
+            .buttonStyle(.primarno)
+        if s.probni.ishod == -1 && s.office_pravo == nil && s.firme.isEmpty { pao(s) }
+        if s.posao?.id == f.id { rekord(s, f) }
+    }
+
+    /// Prvi put do svoje firme: ključ na žutoj kartici.
+    private func kljuc(_ s: Karijera.Stanje, _ pravo: Int) -> some View {
+        NavigationLink { OtvoriOfficeView(stanje: s, botova: pravo) { Task { await ucitaj() } } } label: {
+            HStack(alignment: .bottom, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Image(systemName: "key.fill").font(.system(size: 24, weight: .bold))
+                    Text("Otvori svoj office").font(.naslov(26)).tracking(-0.8)
+                    Text(pravo == 0 ? "Zgrada je tvoja" : pravo == 1 ? "Zgrada i jedan asistent" : "Zgrada i \(pravo) asistenta").font(.tekst(15))
+                }
+                .padding(.vertical, 18)
+                Spacer(minLength: 0)
+                Image("Karijera_Zgrada_1_1").resizable().scaledToFit().frame(height: 120)
+            }
+            .foregroundStyle(Color.tinta).padding(.leading, 18).padding(.trailing, 6)
+            .background(Color.zuta, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 
     private func pao(_ s: Karijera.Stanje) -> some View {
         let dana = s.probni.korporacija_dana ?? 0
         let moze = dana >= 3 || s.probni.bivsi_vlasnik == true
         return VStack(alignment: .leading, spacing: 10) {
-            Oznaka(tekst: "Probni rad", boja: .crvena)
-            Text("Ostaješ u Korporaciji").font(.naslov(22))
-            Text(moze ? "Možeš ponovo na probni rad." : "Novi probni rad posle 3 radna dana u Korporaciji. Odrađeno: \(dana) od 3.")
-                .font(.tekst(14, .semibold)).foregroundStyle(Color.sivaTekst)
+            Text(moze ? "Možeš ponovo na probni rad." : "Novi probni rad je posle 3 radna dana.").font(.naslov(20)).tracking(-0.4)
+            Prozori(ukupno: 3, gotovo: min(dana, 3)).frame(width: 150)
             Button("Novi probni rad") { Task { await noviProbni() } }.buttonStyle(.zuto).disabled(!moze || radi)
         }
-        .padding(16).pop(radijus: 22)
     }
 
-    private func posaoKartica(_ s: Karijera.Stanje, _ f: Karijera.Firma) -> some View {
-        let drzimRekord = f.rekord_igrac == sesija.korisnikId && !f.korporacija
+    /// Posao kod drugog igrača dok još traje probni rad.
+    @ViewBuilder private func drugiPosao(_ s: Karijera.Stanje, _ f: Karijera.Firma) -> some View {
+        NavigationLink { FirmaView(firmaId: f.id, stanje: s) { Task { await ucitaj() } } } label: { FirmaKartica(firma: f, kasa: nil, mojaFirma: false) }.buttonStyle(.plain)
+        NavigationLink { KarijeraRundaView(firma: f, botovi: []) { Task { await ucitaj() } }.bezSvajpaNazad() } label: { Text("Runda u ovoj firmi") }.buttonStyle(.sekundarno)
+        rekord(s, f)
+    }
+
+    @ViewBuilder private func rekord(_ s: Karijera.Stanje, _ f: Karijera.Firma) -> some View {
         let staz = s.zaposlen_od.flatMap(Karijera.datum).map { Date.now.timeIntervalSince($0) / 86400 } ?? 0
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(s.uProbnom ? "Gde radiš" : "Posao").font(.naslov(24))
-            NavigationLink { FirmaView(firmaId: f.id, stanje: s) { Task { await ucitaj() } } } label: { FirmaKartica(firma: f, kasa: nil, mojaFirma: false) }
-                .buttonStyle(.plain)
-            if !s.uProbnom || !f.korporacija {
-                NavigationLink { KarijeraRundaView(firma: f, botovi: []) { Task { await ucitaj() } }.bezSvajpaNazad() } label: { Text("Igraj rundu") }
-                    .buttonStyle(.primarno)
+        if f.rekord_igrac == sesija.korisnikId && !f.korporacija {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Držiš rekord ove firme", systemImage: "trophy.fill").font(.naslov(20))
+                Text(f.zasticena ? "Firma je trenutno zaštićena od izazova." : staz >= 3 ? "Možeš da tražiš firmu duelom." : "Izazov se šalje posle 3 dana u firmi.").font(.tekst(15))
+                Button("Izazovi vlasnika") { withAnimation { izazovTema = f } }.buttonStyle(.primarno).disabled(staz < 3 || f.zasticena)
             }
-            if drzimRekord {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Držiš rekord ove firme!", systemImage: "trophy.fill").font(.tekst(15, .bold))
-                    Text(staz >= 3 ? "Možeš da tražiš preuzimanje firme duelom." : "Izazov se šalje posle 3 dana u firmi.")
-                        .font(.tekst(14)).foregroundStyle(Color.sivaTekst)
-                    Button("Izazovi vlasnika") { withAnimation { izazovTema = f } }.buttonStyle(.zuto).disabled(staz < 3 || f.zasticena)
-                    if f.zasticena { Text("Firma je trenutno zaštićena od izazova.").font(.tekst(13)).foregroundStyle(Color.sivaTekst) }
-                }
-                .padding(14).mirna()
-            }
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading).pop(.narandzasta, radijus: 20)
         }
     }
 
     @ViewBuilder private func izazovRed(_ z: Karijera.Izazov, vlasnik: Bool, botovi: [Karijera.Bot]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Image(systemName: "figure.fencing").font(.system(size: 18, weight: .bold))
-                Text(vlasnik ? "\(z.izazivac_ime) traži tvoju firmu" : z.firma.ime).font(.tekst(15, .bold)).lineLimit(1)
+                Text(vlasnik ? "\(z.izazivac_ime) traži tvoju firmu" : z.firma.ime).font(.naslov(19)).lineLimit(1)
                 Spacer()
                 if let r = z.rokDatum, z.stanje != "gotov" { Text(r, style: .relative).font(.tekst(12, .semibold)).foregroundStyle(Color.sivaTekst) }
             }
-            Text(opisIzazova(z, vlasnik: vlasnik)).font(.tekst(13)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
+            Text(opisIzazova(z, vlasnik: vlasnik)).font(.tekst(15)).foregroundStyle(Color.sivaTekst).fixedSize(horizontal: false, vertical: true)
             if vlasnik && z.stanje == "ceka" {
                 Button("Prihvati i izaberi teme") { withAnimation { prihvatanje = z } }.buttonStyle(.zuto)
             } else if z.stanje == "u_toku" && z.ja_odigrao == false {
@@ -230,11 +253,11 @@ struct KarijeraView: View {
         switch z.stanje {
         case "ceka": return vlasnik ? "Pokušaj \(z.pokusaj). Ako ne prihvatiš u roku, firma prelazi na izazivača." : "Čeka se da vlasnik prihvati duel."
         case "u_toku":
-            let teme = [z.tema1, z.tema_izazivac, z.tema3].compactMap { $0 }.joined(separator: " · ")
-            return z.ja_odigrao == true ? "Odigrao si. Čeka se drugi igrač. Teme: \(teme)." : "Teme: \(teme). Asistenti vlasnika: \(z.botova >= 99 ? "svi" : "\(z.botova)")."
+            let teme = [z.tema1, z.tema_izazivac, z.tema3].compactMap { $0 }.joined(separator: ", ")
+            return z.ja_odigrao == true ? "Tvoj deo je odigran. Čeka se drugi igrač. Teme: \(teme)." : "Teme: \(teme). Asistenti vlasnika: \(z.botova >= 99 ? "svi" : "\(z.botova)")."
         default:
             let pobeda = z.pobednik == sesija.korisnikId
-            return "\(pobeda ? "Pobeda" : "Poraz") · \(z.ishod ?? "")"
+            return "\(pobeda ? "Pobeda" : "Poraz"). \(z.ishod ?? "")"
         }
     }
 
@@ -281,35 +304,6 @@ struct KarijeraView: View {
     }
 }
 
-/// Velika kartica Karijere na početnoj: put od garaže do nebodera, zgrade uspravne (crtež je gledan spreda).
-struct KarijeraKartica: View {
-    /// Plava Karijere (vlasnik 04.11: plava umesto ljubičaste).
-    static let plava = Color(hex: 0x2F6FD6)
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            VStack(alignment: .leading, spacing: 6) {
-                Spacer(minLength: 0)
-                Text("Karijerista").font(.naslov(36)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
-                Text("Od Korporacije do svog nebodera: probni rad, asistenti i duel za tuđu firmu.")
-                    .font(.tekst(13, .semibold)).foregroundStyle(.white.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image("Karijera_Zgrada_5_1").resizable().scaledToFit()
-                .frame(width: 110).padding(.top, 14)
-                .accessibilityHidden(true)
-        }
-        .padding(.leading, 22).padding(.trailing, 14).padding(.bottom, 20)
-        .frame(height: 250)
-        .background(Circle().fill(.white.opacity(0.14)).frame(width: 230).offset(x: 120, y: -40))
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .pop(Self.plava)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
 /// Kartica firme sa slikom zgrade.
 struct FirmaKartica: View {
     let firma: Karijera.Firma
@@ -317,32 +311,20 @@ struct FirmaKartica: View {
     let mojaFirma: Bool
     var body: some View {
         HStack(spacing: 14) {
-            ZStack(alignment: .bottom) {
-                Nebo(mesto: firma.id)
-                Image(firma.slika).resizable().scaledToFit().padding(.top, 14).padding(.horizontal, 4)
-                Ulica(mesto: firma.id, gustina: 0.6)
-            }
-            .frame(width: 104, height: 104)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(firma.ime).font(.tekst(17, .bold)).foregroundStyle(Color.mastilo).lineLimit(2)
-                Text(firma.korporacija ? "Šef · plata 40%" : "\(Karijera.naziviNivoa[firma.nivo - 1]) · \(mojaFirma ? "vlasnik si" : firma.vlasnik_ime)")
-                    .font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst).lineLimit(1)
-                if !firma.korporacija {
-                    Text("Rekord \(firma.rekord)\(firma.rekord_ime.map { " · \($0)" } ?? "")").font(.tekst(13)).foregroundStyle(Color.sivaTekst).lineLimit(1)
-                }
-                if let kasa { Text("Kasa \(Karijera.novac(kasa))").font(.tekst(14, .bold)).foregroundStyle(Color.teal) }
-                if firma.slobodan_danas == true {
-                    Label("Danas je slobodan dan · prekovremeno +10%", systemImage: "moon.stars.fill")
-                        .font(.tekst(12, .bold)).foregroundStyle(Color.narandzasta).lineLimit(2)
-                }
+            SlicicaZgrade(slika: firma.slika)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(firma.ime).font(.naslov(19)).tracking(-0.4).foregroundStyle(Color.mastilo).lineLimit(2).multilineTextAlignment(.leading)
+                Text(firma.korporacija ? "Plata 40%, uvek otvorena" : "\(Karijera.naziviNivoa[firma.nivo - 1]), \(mojaFirma ? "vlasnik si" : firma.vlasnik_ime)")
+                    .font(.tekst(15)).foregroundStyle(Color.sivaTekst).lineLimit(1)
+                if let kasa { Text("Kasa \(Karijera.novac(kasa))").font(.tekst(16, .bold)).foregroundStyle(Color.teal) }
+                else if !firma.korporacija { Text("Plata \(["skrt": "50%", "izdasan": "80%"][firma.udeo] ?? "65%"), rekord \(firma.rekord)").font(.tekst(15)).foregroundStyle(Color.sivaTekst).lineLimit(1) }
+                if firma.slobodan_danas == true { Text("Slobodan dan, plata +10%").font(.tekst(14, .bold)).foregroundStyle(Color.roze) }
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.sivaTekst)
         }
-        .padding(12)
-        .pop(radijus: 20)
+        .padding(10)
+        .mirna()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -390,9 +372,8 @@ struct IzborPozicijeView: View {
 
     private var pozicijaKorak: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Naslov(tekst: "Izaberi struku", velicina: 30)
-            Text("Izaberi struku. Od nje zavise pitanja: 6 od 10 su iz tvoje struke. Posle probnog rada otvaraš svoj office.")
-                .font(.tekst(15)).foregroundStyle(Color.sivaTekst)
+            Naslov(tekst: "Čime se baviš?", velicina: 38)
+            Text("Iz nje je 6 od 10 pitanja.").font(.tekst(16)).foregroundStyle(Color.sivaTekst)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(pozicije) { p in
                     let aktivna = izabrana == p
@@ -417,17 +398,17 @@ struct IzborPozicijeView: View {
 
     private var polKorak: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Naslov(tekst: "Ko kreće u karijeru?", velicina: 30)
+            Naslov(tekst: "Ko kreće u karijeru?", velicina: 38)
             HStack(spacing: 12) {
                 ForEach([("m", "Muško", "Karijera_Asistent_1"), ("z", "Žensko", "Karijera_Asistent_2")], id: \.0) { id, naziv, slika in
                     Button { pol = id } label: {
                         VStack(spacing: 8) {
-                            Image(slika).resizable().scaledToFit().frame(height: 220)
-                            Text(naziv).font(.tekst(17, .bold))
+                            Text(naziv).font(.naslov(22))
                             if let izabrana { Text(izabrana.naziv(pol: id)).font(.tekst(13)).foregroundStyle(pol == id ? Color.tinta.opacity(0.75) : .sivaTekst).lineLimit(1).minimumScaleFactor(0.8) }
+                            Image(slika).resizable().scaledToFit().frame(maxWidth: .infinity).padding(.horizontal, -8)
                         }
                         .foregroundStyle(pol == id ? Color.tinta : .mastilo)
-                        .frame(maxWidth: .infinity).padding(14)
+                        .frame(maxWidth: .infinity).padding([.top, .horizontal], 14)
                         .pop(pol == id ? .zuta : .kartica, radijus: 20)
                     }
                     .buttonStyle(.plain)
@@ -440,7 +421,7 @@ struct IzborPozicijeView: View {
 
     private var pomociKorak: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Naslov(tekst: "Tvoje 4 pomoći", velicina: 30)
+            Naslov(tekst: "Tvoje 4 pomoći", velicina: 38)
             Text("U svakoj rundi svaku možeš da iskoristiš jednom. Odgovor uz pomoć vredi manje i ne donosi ugled.")
                 .font(.tekst(15)).foregroundStyle(Color.sivaTekst)
             Oznaka(tekst: "Izabrano \(izabranePomoci.count) od 4")
@@ -452,8 +433,7 @@ struct IzborPozicijeView: View {
                         else if izabranePomoci.count < 4 { izabranePomoci.append(p.id) }
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: p.ikonica).font(.system(size: 18, weight: .semibold)).frame(width: 40, height: 40)
-                                .background(izabrana ? Color.white.opacity(0.5) : Color.udubljeno, in: RoundedRectangle(cornerRadius: 12))
+                            Image(systemName: p.ikonica).font(.system(size: 18, weight: .semibold)).frame(width: 34, height: 40)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(p.naziv).font(.tekst(15, .bold))
                                 Text(p.opis).font(.tekst(13)).foregroundStyle(izabrana ? Color.tinta.opacity(0.75) : .sivaTekst).fixedSize(horizontal: false, vertical: true)
@@ -474,7 +454,7 @@ struct IzborPozicijeView: View {
 
     private var talentiKorak: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Naslov(tekst: "Tvoja 3 talenta", velicina: 30)
+            Naslov(tekst: "Tvoja 3 talenta", velicina: 38)
             Text("Pomažu ti celu igru. Na svakih 200 tačnih odgovora možeš da zameniš jedan.")
                 .font(.tekst(15)).foregroundStyle(Color.sivaTekst)
             Oznaka(tekst: "Izabrano \(izabraniTalenti.count) od 3")
@@ -501,16 +481,9 @@ struct IzborPozicijeView: View {
             "Važno: niko te ovde neće zaista vređati. Šef je šala na račun kancelarije, a nijedan vlasnik firme kroz Karijeristu ne može da ti piše niti da te vređa. Cilj je samo zabava i učenje kroz pitanja.",
         ]
         return VStack(alignment: .leading, spacing: 14) {
-            ZStack(alignment: .bottom) {
-                Nebo(mesto: "korporacija")
-                Image("Karijera_Korporacija_1").resizable().scaledToFit().frame(height: 210).padding(.top, 20)
-                Ulica(mesto: "korporacija")
-            }
-            .frame(maxWidth: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
-            .accessibilityHidden(true)
-            Naslov(tekst: "Tvoj prvi dan", velicina: 30)
+            PrizorZgrade(slika: "Karijera_Korporacija_1", mesto: "korporacija", visina: 300)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            Naslov(tekst: "Tvoj prvi dan", velicina: 38)
             ForEach(Array(pasusi.enumerated()), id: \.offset) { i, t in
                 UvodPasus(tekst: t, kasnjenje: Double(i) * 0.6, istaknut: i == pasusi.count - 1)
             }
@@ -534,7 +507,7 @@ struct UvodPasus: View {
         Text(tekst).font(.tekst(16, istaknut ? .bold : .medium)).foregroundStyle(Color.mastilo)
             .fixedSize(horizontal: false, vertical: true)
             .padding(istaknut ? 14 : 0)
-            .background(istaknut ? Color.tealSvetla : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(istaknut ? Color.kartica : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .opacity(vidljiv ? 1 : 0).offset(y: vidljiv ? 0 : 10)
             .onAppear { withAnimation(.easeOut(duration: 0.5).delay(kasnjenje)) { vidljiv = true } }
     }
@@ -547,8 +520,7 @@ struct TalenatRed: View {
     var body: some View {
         Button(action: radnja) {
             HStack(spacing: 12) {
-                Image(systemName: talenat.ikonica).font(.system(size: 18, weight: .semibold)).frame(width: 40, height: 40)
-                    .background(izabran ? Color.white.opacity(0.5) : Color.udubljeno, in: RoundedRectangle(cornerRadius: 12))
+                Image(systemName: talenat.ikonica).font(.system(size: 18, weight: .semibold)).frame(width: 34, height: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(talenat.naziv).font(.tekst(15, .bold))
                     Text(talenat.opis).font(.tekst(13)).foregroundStyle(izabran ? Color.tinta.opacity(0.75) : .sivaTekst).fixedSize(horizontal: false, vertical: true)
@@ -640,7 +612,6 @@ struct IzborTemeList: View {
                                     .foregroundStyle(i != nil ? Color.tinta : .mastilo)
                                     .padding(12).frame(maxWidth: .infinity)
                                     .background(i != nil ? Color.zuta : Color.kartica, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mastilo, lineWidth: i != nil ? 2 : 1))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -695,34 +666,26 @@ private extension Ucitano {
 }
 
 #if DEBUG
-/// `-sefProba`: najduže rečenice šefa u oblačiću, provera da staju u dva reda.
+/// `-sefProba`: najduža rečenica šefa preko celog ekrana; `-sefTacno` pohvala, `-bezSefa` svoja firma.
 private struct SefProba: View {
     var body: some View {
-        let sve = Sef.netacno + Sef.jakoNetacno + Sef.smehNetacno + Sef.isteklo
-        let duge = sve.map { Sef.oblik($0, zensko: true, sefZensko: true) }.sorted { $0.count > $1.count }.prefix(4)
-        VStack(spacing: 14) {
-            ForEach(Array(duge), id: \.self) { SefKaze(povod: .netacno, tekst: $0, lik: "z_srednja") }
-            SefKaze(povod: .tacno, tekst: Sef.oblik(Sef.smehTacno[0], zensko: true), lik: "korporacija")
-        }
-        .padding(16).frame(maxHeight: .infinity).background(Papir())
+        let a = ProcessInfo.processInfo.arguments
+        let tacno = a.contains("-sefTacno")
+        let sve = tacno ? Sef.jakoTacno : Sef.netacno + Sef.jakoNetacno + Sef.isteklo
+        let tekst = sve.map { Sef.oblik($0, zensko: true, sefZensko: true) }.max { $0.count < $1.count }!
+        PosleOdgovora(tacno: tacno, odgovor: "CSS", sprat: 6, sef: a.contains("-bezSefa") ? nil : (Sef.slika(tacno ? .tacno : .netacno, lik: tacno ? "z_srednja" : "korporacija"), tekst, tacno), zgrada: "Karijera_Zgrada_3_2")
     }
 }
 
 /// `-ishodProba`: ekran posle runde sa izmišljenim brojkama, bez igranja na nalogu.
 private struct IshodProba: View {
-    @State private var dani = [6, 7]
     var body: some View {
         let json = #"{"tacnih":5,"poeni":125,"placeno":true,"plata":50,"kasi":0,"ugled":30,"rekord":false,"probni":{"runde":1,"cilj":10,"tacnih":5,"danas":1},"placenih_danas":1,"prekovremeno":true}"#
         let ishod = try! JSONDecoder().decode(Karijera.IshodRunde.self, from: Data(json.utf8))
         let firma = Karijera.Firma(id: "proba", ime: "Korporacija", korporacija: true, npc: false, vlasnik: nil, vlasnik_ime: "Šef", pozicija: "",
                                    nivo: 5, stil: 1, udeo: "korporacija", kljucne: [], rekord: 0, rekord_ime: nil, rekord_igrac: nil, zaposlenih: 0, botova: 0, zastita_do: nil,
                                    sef_tacno: 2, sef_netacno: 2, sef_ometanja: 2, struka_udeo: 60, sef_smeh: true, teza: false, sef_lik: "korporacija", slobodni: [6, 7], slobodan_danas: nil, stres: 0, fokus: [], fokus_udeo: [])
-        VStack(alignment: .leading, spacing: 12) {
-            SlobodniDaniIzbor(dani: $dani)
-            Text("Korporacija").font(.naslov(20))
-            IshodRundeView(ishod: ishod, firma: firma) {} kuci: {}
-        }
-        .padding(16).background(Papir())
+        IshodRundeView(ishod: ishod, firma: firma) {} kuci: {}
     }
 }
 #endif

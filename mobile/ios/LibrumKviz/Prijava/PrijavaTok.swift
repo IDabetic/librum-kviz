@@ -49,15 +49,8 @@ private struct Dobrodosli: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ZStack {
-                ploca(.mimi, .narandzasta, -8).offset(x: -80, y: -60)
-                ploca(.bloop, .nebo, 7).offset(x: 80, y: -80)
-                ploca(.zig, .ljubicasta, -5).offset(x: -70, y: 80)
-                ploca(.lumi, .zuta, 6).offset(x: 80, y: 70)
-            }
-            .frame(maxWidth: .infinity).frame(height: 330)
-            .accessibilityHidden(true)
-            Label("librum kviz", systemImage: "questionmark.square.fill").font(.naslov(20)).foregroundStyle(Color.roze)
+            ZidKorica().padding(.horizontal, -20)
+            Text("librum igre").font(.tekst(17, .bold)).foregroundStyle(Color.roze)
             Naslov(tekst: "Igraj, uči\ni pokaži se!", velicina: 40)
             Text("Kratki kvizovi, dueli uživo sa drugarima i rang lista koja nikad ne spava.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
             Spacer(minLength: 0)
@@ -72,9 +65,38 @@ private struct Dobrodosli: View {
         .background(Papir())
     }
 
-    private func ploca(_ m: Maskota, _ boja: Color, _ ugao: Double) -> some View {
-        MaskotaSlika(maskota: m, velicina: 110).frame(width: 140, height: 140)
-            .pop(boja, radijus: 30).rotationEffect(.degrees(ugao))
+}
+
+/// Dve police korica koje polako klize u suprotnim smerovima i izlaze preko ivica.
+private struct ZidKorica: View {
+    @State private var klizi = false
+    @Environment(\.accessibilityReduceMotion) private var manjeKretanja
+
+    var body: some View {
+        VStack(spacing: 14) {
+            red(Array(Knjiga.igre.prefix(4)) + Knjiga.igre.prefix(4), pomak: klizi ? -96 : -20)
+            red(Array(Knjiga.igre.suffix(4)) + Knjiga.igre.suffix(4), pomak: klizi ? -20 : -96)
+        }
+        .frame(minHeight: 180, maxHeight: 392, alignment: .bottom)
+        // Gornji red ide i ispod sata; sa strane se seče.
+        .mask { Rectangle().padding(.top, -200) }
+        .background { Color.kartica.padding(.top, -200).ignoresSafeArea(edges: .top) }
+        .onAppear {
+            guard !manjeKretanja else { return }
+            withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) { klizi = true }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func red(_ knjige: [Knjiga], pomak: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .bottom, spacing: 10) {
+                ForEach(Array(knjige.enumerated()), id: \.offset) { _, k in Korica(knjiga: k, sirina: 112) }
+            }
+            .fixedSize().offset(x: pomak)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+            Daska()
+        }
     }
 }
 
@@ -94,15 +116,8 @@ private struct PrijavaEkran: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                GornjaTraka()
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Naslov(tekst: "Dobro došao\nnazad!", velicina: 36)
-                        Text("Prijavi se i čuvaj niz.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
-                    }
-                    Spacer()
-                    MaskotaSlika(maskota: .zig, velicina: 80).rotationEffect(.degrees(8))
-                }
+                GlavaBoje(naslov: "Lepo je što\nsi opet tu!", tekst: "Prijavi se i čuvaj niz.", maskota: .zig, boja: .zuta) { GornjaTraka() }
+                    .padding(.horizontal, -20).padding(.bottom, 6)
                 if let poruka = baner { baner(poruka.0, poruka.1) }
                 PoljeUnosa(naziv: "Email", tekst: $email, stanje: stanje == .losEmail ? .greska("Ovaj email ne izgleda ispravno.") : .obicno,
                            sadrzaj: .emailAddress, tastatura: .emailAddress)
@@ -194,15 +209,8 @@ private struct NalogEkran: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                GornjaTraka()
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Naslov(tekst: "Pridruži se\nkviz žurki!", velicina: 36)
-                        Text("Besplatan nalog za par sekundi.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
-                    }
-                    Spacer()
-                    MaskotaSlika(maskota: .mimi, velicina: 80).rotationEffect(.degrees(-8))
-                }
+                GlavaBoje(naslov: "Pridruži se\nkviz žurki!", tekst: "Besplatan nalog za par sekundi.", maskota: .mimi, boja: .narandzasta) { GornjaTraka() }
+                    .padding(.horizontal, -20).padding(.bottom, 6)
                 switch stanje {
                 case .offline: Label("Nema interneta. Nalog se pravi kad se veza vrati.", systemImage: "wifi.slash").font(.tekst(14, .semibold))
                     .foregroundStyle(Color.tinta).padding(12).frame(maxWidth: .infinity, alignment: .leading).pop(.zuta, radijus: 16)
@@ -210,7 +218,7 @@ private struct NalogEkran: View {
                     .padding(12).frame(maxWidth: .infinity, alignment: .leading).pop(.crvenaSvetla, radijus: 16)
                 case .postoji:
                     VStack(alignment: .leading, spacing: 10) {
-                        Label("\(email) već ima nalog, zato nije stigao novi mejl. Prijavi se, ili postavi novu lozinku ako si je zaboravio.",
+                        Label("\(email) već ima nalog, zato nije stigao novi mejl. Prijavi se, ili postavi novu lozinku ako staru ne znaš.",
                               systemImage: "person.crop.circle.badge.checkmark").font(.tekst(14, .semibold)).foregroundStyle(Color.mastilo)
                         HStack(spacing: 16) {
                             Button("Prijavi se") { idi(.prijava) }.bold()
@@ -312,20 +320,12 @@ private struct PotvrdaEkran: View {
     private let sat = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
+        ScrollView {
         VStack(spacing: 16) {
-            GornjaTraka()
-            MaskotaSlika(maskota: .bloop, velicina: 130).frame(width: 170, height: 170).background(Color.kartica, in: Circle())
-                .overlay(Circle().stroke(Color.mastilo, lineWidth: 3))
-                .overlay(alignment: .topTrailing) {
-                    Image(systemName: stanje == .potvrdjen ? "checkmark" : "envelope").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.tinta)
-                        .frame(width: 50, height: 50).background(stanje == .potvrdjen ? Color.teal : Color.white, in: RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.tinta, lineWidth: 2.5)).rotationEffect(.degrees(10))
-                }
-            Naslov(tekst: stanje == .potvrdjen ? "Potvrđeno!" : "Proveri\nsanduče!", velicina: 34).multilineTextAlignment(.center)
-            Text("Poslali smo \(Self.duzina)-cifreni kod na\n\(email)").font(.tekst(15)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
+            GlavaBoje(naslov: stanje == .potvrdjen ? "Potvrđeno!" : "Proveri\nsanduče!", tekst: "Poslali smo \(Self.duzina)-cifreni kod na \(email)", maskota: .bloop, boja: .nebo) { GornjaTraka() }
+                .padding(.horizontal, -20).padding(.bottom, 6)
             polja
             poruka
-            Spacer()
             Button { Task { await proveri() } } label: {
                 if stanje == .proverava { HStack(spacing: 10) { ProgressView().tint(Color.naMastilu); Text("Proveravam…") } } else { Text("Potvrdi") }
             }
@@ -338,6 +338,7 @@ private struct PotvrdaEkran: View {
             .font(.tekst(14))
         }
         .padding(.horizontal, 20).padding(.bottom, 12)
+        }
         .background(Papir())
         .onAppear { fokus = true }
         .onReceive(sat) { _ in if ponovoZa > 0 { ponovoZa -= 1 } }
@@ -430,12 +431,11 @@ private struct ZaboravljenaEkran: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            GornjaTraka()
-            HStack { Spacer(); MaskotaSlika(maskota: .lumi, velicina: 130); Spacer() }
-            Naslov(tekst: stanje == .poslato ? "Kod je na putu!" : "Zablokirao si?", velicina: 32).frame(maxWidth: .infinity)
-            Text(stanje == .poslato ? "Ako postoji nalog za \(email), stigao je kod za novu lozinku. Proveri i neželjenu poštu."
-                    : "Dešava se i najboljima. Upiši email i poslaćemo ti kod za novu lozinku.")
-                .font(.tekst(15)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            GlavaBoje(naslov: stanje == .poslato ? "Kod je\nna putu!" : "Zablokirao\nsi?",
+                      tekst: stanje == .poslato ? "Ako postoji nalog za \(email), stigao je kod za novu lozinku. Proveri i neželjenu poštu."
+                          : "Dešava se i najboljima. Upiši email i poslaćemo ti kod za novu lozinku.",
+                      maskota: .lumi, boja: Color(hex: 0xFBE9C2)) { GornjaTraka() }
+                .padding(.horizontal, -20).padding(.bottom, 6)
             if stanje != .poslato {
                 PoljeUnosa(naziv: "Email", tekst: $email, stanje: emailStanje, sadrzaj: .emailAddress, tastatura: .emailAddress)
             }
@@ -450,7 +450,7 @@ private struct ZaboravljenaEkran: View {
                 .buttonStyle(.primarno).disabled(email.isEmpty || stanje == .salje)
             }
             HStack(spacing: 4) {
-                Text("Setio si se?").foregroundStyle(Color.sivaTekst)
+                Text("Ipak znaš lozinku?").foregroundStyle(Color.sivaTekst)
                 Button("Prijavi se") { idi(.prijava) }.foregroundStyle(Color.mastilo).bold()
             }
             .font(.tekst(14)).frame(maxWidth: .infinity)
@@ -491,9 +491,8 @@ private struct NovaLozinkaEkran: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                GornjaTraka()
-                Naslov(tekst: "Nova lozinka", velicina: 34)
-                Text("Kod iz mejla i nova lozinka, dva puta.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
+                GlavaBoje(naslov: "Nova\nlozinka", tekst: "Kod iz mejla i nova lozinka, dva puta.", maskota: .lumi, boja: Color(hex: 0xFBE9C2)) { GornjaTraka() }
+                    .padding(.horizontal, -20).padding(.bottom, 6)
                 if stanje == .istekao {
                     Label("Kod je istekao ili nije tačan. Vrati se i zatraži novi.", systemImage: "clock.badge.exclamationmark").font(.tekst(14, .semibold))
                         .padding(12).frame(maxWidth: .infinity, alignment: .leading).pop(.crvenaSvetla, radijus: 16)
@@ -540,16 +539,10 @@ private struct GotovoEkran: View {
     var body: some View {
         VStack(spacing: 16) {
             Spacer()
-            ZStack {
-                ForEach(0..<10, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 6).fill(Color.zuta.opacity(0.7)).frame(width: 20, height: 150).offset(y: -100).rotationEffect(.degrees(Double(i) * 36))
-                }
-                MaskotaSlika(maskota: .zig, velicina: 130).frame(width: 170, height: 170).pop(.ljubicasta, radijus: 36).rotationEffect(.degrees(-6))
-            }
-            .frame(height: 260)
-            .accessibilityHidden(true)
-            Naslov(tekst: "Ti si u igri,\n\(sesija.nadimak ?? "šampione")!", velicina: 34).multilineTextAlignment(.center)
-            Text("Nalog je spreman. Tvoj niz i napredak su sačuvani.").font(.tekst(15)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
+            MaskotaSlika(maskota: .zig, velicina: 250).accessibilityHidden(true).padding(.bottom, -16)
+            Color.tinta.frame(height: 7).padding(.horizontal, -20).padding(.bottom, 14)
+            Naslov(tekst: "Ti si u igri,\n\(Jezik.vokativ(sesija.nadimak) ?? "šampione")!", velicina: 34).multilineTextAlignment(.center)
+            Text("Nalog je spreman. Tvoj niz i napredak su sačuvani.").font(.tekst(16)).multilineTextAlignment(.center)
             HStack(spacing: 16) {
                 Label("Niz \(napredak.s.nizDana) d", systemImage: "flame")
                 Label("Nivo \(napredak.nivo)", systemImage: "star")
@@ -559,7 +552,8 @@ private struct GotovoEkran: View {
             Button("Nastavi", action: dalje).buttonStyle(.primarno)
         }
         .padding(.horizontal, 20).padding(.bottom, 12)
-        .background(Papir())
+        .modifier(SvetlaTema(ukljuceno: true))
+        .background { Color.zuta.ignoresSafeArea() }
     }
 }
 
@@ -610,7 +604,6 @@ struct SpoljnaPrijava: View {
     private func ikonica(opis: String, radnja: @escaping () async -> Void, @ViewBuilder slika: () -> some View) -> some View {
         Button { Task { await radnja() } } label: {
             slika().frame(width: 56, height: 56).background(.white, in: Circle())
-                .overlay(Circle().stroke(Color.kremTamnija, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(opis)

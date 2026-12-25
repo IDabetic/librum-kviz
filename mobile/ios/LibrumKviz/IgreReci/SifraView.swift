@@ -38,7 +38,7 @@ struct SifraView: View {
                     mreza
                     PorukaReci(tekst: poruka)
                     if s.gotovo && soba == nil {
-                        KrajIgreReci(igra: .sifra, resio: s.resio, resenje: (z.reci ?? []).map { $0.uppercased() }.joined(separator: " · "), sekundi: s.sekundi, ishod: ishod)
+                        KrajIgreReci(igra: .sifra, resio: s.resio, resenje: (z.reci ?? []).map { $0.uppercased() }.joined(separator: ", "), sekundi: s.sekundi, ishod: ishod)
                     }
                 }
                 .padding(.bottom, 12)

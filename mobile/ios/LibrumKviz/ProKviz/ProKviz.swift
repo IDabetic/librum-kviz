@@ -63,7 +63,7 @@ struct ProKviz: Equatable {
             if stigao % Self.svakihZaNagradu == 0 {
                 zivoti += Self.zivotaNagrada
                 switch nagrada() { case 0: polaPola += 1; case 1: preskoci += 1; default: dodatnoVreme += 1 }
-                poruka = "Preživeo/la si \(stigao) pitanja! +\(Self.zivotaNagrada) života + bonus pomoć"
+                poruka = "Iza tebe je \(stigao) \(Jezik.oblik(stigao, "pitanje", "pitanja", "pitanja"))! +\(Self.zivotaNagrada) života + bonus pomoć"
             }
         } else {
             zivoti -= riskAktivan ? Self.riskZivoti : 1

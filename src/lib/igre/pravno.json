@@ -1,12 +1,12 @@
 {
   "privatnost": {
     "naslov": "Politika privatnosti",
-    "azurirano": "Ažurirano: 5. novembar 2026. · verzija 6",
+    "azurirano": "Ažurirano 25. decembra 2026, verzija 7",
     "delovi": [
       {
         "naslov": "Ko smo",
         "tekst": [
-          "Librum kviz (aplikacija za iPhone i Android i sajt kviz.librum.club) vodi Go Simple, Ivan Dabetić preduzetnik, Trgovačka 1, 11307 Boleč, Republika Srbija, MB 68389631, PIB 115468360 (u daljem tekstu: Librum). Librum je rukovalac vašim podacima o ličnosti.",
+          "Librum igre (aplikaciju za iPhone i Android i sajt kviz.librum.club) vodi Go Simple, Ivan Dabetić preduzetnik, Trgovačka 1, 11307 Boleč, Republika Srbija, MB 68389631, PIB 115468360 (u daljem tekstu: Librum). Librum je rukovalac vašim podacima o ličnosti.",
           "Za sva pitanja o privatnosti pišite na info@librum.club. Politika je usklađena sa Zakonom o zaštiti podataka o ličnosti Republike Srbije (ZZPL) i Opštom uredbom EU o zaštiti podataka (GDPR)."
         ]
       },
@@ -15,7 +15,8 @@
         "tekst": [
           "Nalog: e-mail, nadimak, avatar, a po želji ime, prezime, grad i kratak opis. Lozinka se čuva samo kao heš; mi joj nemamo pristup.",
           "Prijava preko Apple ili Google naloga: dobijamo samo e-mail (ili Apple-ovu skrivenu adresu) i potvrdu identiteta, nikad lozinku tog naloga.",
-          "Igra: rezultati, tačni i netačni odgovori, brzina, korišćene pomoći i ratne karte, viđena pitanja (da se ne ponavljaju) i napredak u partijama, uključujući poteze, saveze i brze poruke u partijama Osvajanja sveta.",
+          "Igra: rezultati, tačni i netačni odgovori, brzina, korišćene pomoći i ratne karte, viđena pitanja (da se ne ponavljaju) i napredak u partijama, uključujući poteze, saveze i brze poruke u partijama Osvajača.",
+          "Sobe za društvo: ime ili nadimak u sobi, lik, potezi, glasovi i rezultat partije. Sobu vide samo igrači koji imaju njen kod.",
           "Karijera: izabrana struka, pol (koristi se samo da bi tekstovi i naziv struke bili u vašem rodu; naziv struke u tom rodu vide drugi igrači u CV-u), talenti i pomoći, rezultati rundi, viđena pitanja, kapital, ugled i stručnost po temama, firme koje vodite i imena koja im date, asistenti, izazovi i dueli, podešavanja šefa i mirni režim, i prijave neprimerenih imena firmi.",
           "Zajednica: objave, komentari, srca, praćenja, poruke između igrača, prijave sadržaja i blokade.",
           "Uređaj: token za obaveštenja (Apple APNs / Google Firebase), ako ih dozvolite; tehnički zapisi o greškama bez sadržaja poruka.",
@@ -101,18 +102,18 @@
   },
   "uslovi": {
     "naslov": "Uslovi korišćenja",
-    "azurirano": "Ažurirano: 5. novembar 2026. · verzija 4 (aplikacija)",
+    "azurirano": "Ažurirano 25. decembra 2026, verzija 5",
     "delovi": [
       {
         "naslov": "Prihvatanje",
         "tekst": [
-          "Korišćenjem aplikacije Librum kviz i sajta kviz.librum.club prihvatate ove uslove. Ako se ne slažete, ne koristite servis. Uslovi su ugovor između vas i pružaoca servisa: Go Simple, Ivan Dabetić preduzetnik, Trgovačka 1, 11307 Boleč, Republika Srbija, MB 68389631, PIB 115468360 (u daljem tekstu: Librum)."
+          "Korišćenjem aplikacije Librum igre i sajta kviz.librum.club prihvatate ove uslove. Ako se ne slažete, ne koristite servis. Uslovi su ugovor između vas i pružaoca servisa: Go Simple, Ivan Dabetić preduzetnik, Trgovačka 1, 11307 Boleč, Republika Srbija, MB 68389631, PIB 115468360 (u daljem tekstu: Librum)."
         ]
       },
       {
         "naslov": "Šta je servis",
         "tekst": [
-          "Besplatne igre znanja i strategije na srpskom: Osvajanje sveta, Karijera, PRO kviz, Book kviz, Duel, Brzi kviz, Vešanje, Slikari, Dnevni izazov i kvizovi po temi, uz rang liste i zajednicu igrača. Pravila igara su u aplikaciji (Podešavanja → Pravila igara; za Karijeru i Karijera → Pravila i saveti) i deo su ovih uslova."
+          "Besplatne igre na srpskom: društvene igre u sobama (Mafija, Žurka, Jamb i druge), igre spretnosti, igre reči i mozgalice, Osvajač, Karijerista, PRO kviz, Book kviz, Duel, Brzi kviz, Vešanje, Slikari, Dnevni izazov i kvizovi po temi, uz rang liste i zajednicu igrača. Pravila igara su u aplikaciji (Podešavanja → Pravila igara; za Karijeru i Karijera → Pravila i saveti) i deo su ovih uslova."
         ]
       },
       {
@@ -191,7 +192,7 @@
       {
         "naslov": "Vlasništvo nad igrama i idejama",
         "tekst": [
-          "Igre Librum kviza, uključujući Osvajanje sveta i Karijeru, i njihove ideje, pravila, mehanike, sistem bodovanja, vrste vojske, ratne karte, događaje, tajne misije, mapu, struke, talente, pomoći, šefove, nazive, tekstove i izbor i uređenje pitanja, autorsko su delo i vlasništvo Libruma.",
+          "Igre u aplikaciji Librum igre, uključujući Osvajanje sveta i Karijeru, i njihove ideje, pravila, mehanike, sistem bodovanja, vrste vojske, ratne karte, događaje, tajne misije, mapu, struke, talente, pomoći, šefove, nazive, tekstove i izbor i uređenje pitanja, autorsko su delo i vlasništvo Libruma.",
           "Ime Librum, logo, maskote, dizajn, zvuci i programski kod takođe pripadaju Librumu. Ilustracije, muzika, fontovi i slike drugih autora koriste se pod njihovim licencama; spisak je u Podešavanja → Licence i izvori.",
           "Bez pisane saglasnosti Libruma zabranjeno je kopirati, prerađivati ili komercijalno koristiti igre, njihova pravila i ideje, bazu pitanja i vizuelni identitet, u celini ili delovima, u drugoj aplikaciji, igri, sajtu ili štampi.",
           "Predlozi i ideje koje pošaljete Librumu (npr. novo pravilo ili pitanje) mogu se koristiti i menjati bez naknade, uz zadržavanje vašeg autorstva nad predloženim pitanjem."
@@ -210,7 +211,7 @@
   },
   "licence": {
     "naslov": "Licence i izvori",
-    "azurirano": "Ažurirano: 5. novembar 2026. · verzija 1",
+    "azurirano": "Ažurirano 5. novembra 2026, verzija 1",
     "delovi": [
       {
         "naslov": "Ilustracije",

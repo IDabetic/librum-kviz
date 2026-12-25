@@ -8,7 +8,7 @@ enum StanjePloce: Int, Codable {
     var jacina: Int { switch self { case .tacno: 3; case .mesto: 2; case .nema: 1; default: 0 } }
 }
 
-/// Pločica slova sa debelom ivicom; broj u uglu za Šifru i Ukrštenicu.
+/// Pločica slova u punoj boji; prazno polje ima tanku ivicu da se vidi mreža. Broj u uglu za Šifru i Ukrštenicu.
 struct Ploca: View {
     let slovo: String
     var stanje: StanjePloce = .uneto
@@ -18,12 +18,12 @@ struct Ploca: View {
     private var boje: (pozadina: Color, tekst: Color, ivica: Color, debljina: CGFloat) {
         switch stanje {
         case .prazno: (.kartica, .mastilo, .kremTamnija, 2)
-        case .uneto: (.kartica, .mastilo, .mastilo, 2.5)
+        case .uneto: (.nebo, .tinta, .clear, 0)
         case .nema: (.skelet, .sivaTekst, .clear, 0)
-        case .mesto: (.zuta, .tinta, .mastilo, 2)
-        case .tacno: (.teal, .white, .mastilo, 2)
-        case .izabrano: (.zuta, .tinta, .mastilo, 3)
-        case .istaknuto: (.tealSvetla, .mastilo, .teal, 2)
+        case .mesto: (.zuta, .tinta, .clear, 0)
+        case .tacno: (Color(hex: 0x1B7A5A), .white, .clear, 0)
+        case .izabrano: (.zuta, .tinta, .clear, 0)
+        case .istaknuto: (.tealSvetla, .mastilo, .clear, 0)
         }
     }
 
@@ -31,15 +31,15 @@ struct Ploca: View {
         let b = boje
         let radijus = velicina * 0.2
         Text(slovo)
-            .font(.system(size: velicina * 0.48, weight: .heavy, design: .rounded))
+            .font(.system(size: velicina * 0.48, weight: .heavy))
             .foregroundStyle(b.tekst)
             .frame(width: velicina, height: velicina)
             .background(b.pozadina, in: RoundedRectangle(cornerRadius: radijus, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: radijus, style: .continuous).stroke(b.ivica, lineWidth: b.debljina))
             .overlay(alignment: .topLeading) {
                 if let broj {
-                    Text("\(broj)").font(.system(size: max(8, velicina * 0.24), weight: .bold, design: .rounded))
-                        .foregroundStyle(stanje == .tacno ? Color.white.opacity(0.85) : Color.sivaTekst).padding(.leading, 3).padding(.top, 2)
+                    Text("\(broj)").font(.system(size: max(8, velicina * 0.24), weight: .bold))
+                        .foregroundStyle(stanje == .tacno ? Color.white : stanje == .uneto || stanje == .izabrano ? Color.tinta : Color.sivaTekst).padding(.leading, 3).padding(.top, 2)
                 }
             }
             .animation(.spring(duration: 0.25), value: stanje)
@@ -71,7 +71,7 @@ struct PoljeUnosaReci: View {
                 }
                 .padding(.horizontal, 14).frame(height: 48)
                 .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(fokus ? Color.mastilo : Color.kremTamnija, lineWidth: 2))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(fokus ? Color.mastilo : .clear, lineWidth: 2))
             if let brisi {
                 Button(action: brisi) {
                     Image(systemName: "delete.left").font(.system(size: 18, weight: .bold)).frame(width: 52, height: 48)
@@ -106,30 +106,28 @@ struct OkvirIgreReci<Sadrzaj: View>: View {
         ZStack {
             Papir()
             VStack(spacing: 12) {
-                HStack(alignment: .center) {
-                    if rok == nil {
-                        KrugDugme(ikonica: "xmark", opis: "Izađi") { zatvori() }
-                    } else {
-                        Color.clear.frame(width: 44, height: 44)
+                // Gornji deo je u boji korice te zagonetke, sat je veliki broj kao i u kvizu.
+                VStack(spacing: 0) {
+                    HStack {
+                        if rok == nil { KrugDugme(ikonica: "xmark", opis: "Izađi") { zatvori() } } else { Color.clear.frame(width: 44, height: 44) }
+                        Spacer()
+                        if let pomoc, !gotovo { KrugDugme(ikonica: "lightbulb", opis: "Pomoć, oduzima 5 poena", radnja: pomoc) }
                     }
-                    Spacer()
-                    VStack(spacing: 2) {
-                        Text(podnaslov ?? (rok == nil ? "Igra dana" : "Igra sa drugima")).font(.tekst(12, .semibold)).foregroundStyle(Color.sivaTekst).lineLimit(1)
-                        Text(igra.naslov).font(.naslov(20)).foregroundStyle(Color.mastilo)
-                        HStack(spacing: 4) {
-                            Image(systemName: "timer").font(.system(size: 12, weight: .bold))
-                            Text(AzbukaReci.vreme(rok.map { max(0, $0 - sekundi) } ?? sekundi)).font(.tekst(13, .bold)).monospacedDigit()
+                    .padding(.horizontal, -8)
+                    HStack(alignment: .lastTextBaseline) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if let podnaslov { Text(podnaslov).font(.tekst(14, .semibold)).lineLimit(1) }
+                            Text(igra.naslov).font(.naslov(28)).lineLimit(1).minimumScaleFactor(0.7)
                         }
-                        .foregroundStyle(Color.sivaTekst)
-                        .accessibilityElement(children: .combine).accessibilityLabel("Vreme \(sekundi / 60) minuta \(sekundi % 60) sekundi")
+                        Spacer()
+                        Text(AzbukaReci.vreme(rok.map { max(0, $0 - sekundi) } ?? sekundi)).font(.system(size: 40, weight: .heavy)).tracking(-1.5).monospacedDigit()
+                            .accessibilityLabel("Vreme \(sekundi / 60) minuta \(sekundi % 60) sekundi")
                     }
-                    Spacer()
-                    if let pomoc, !gotovo {
-                        KrugDugme(ikonica: "lightbulb", opis: "Pomoć, oduzima 5 poena", radnja: pomoc)
-                    } else {
-                        Color.clear.frame(width: 44, height: 44)
-                    }
+                    .padding(.bottom, 14)
                 }
+                .foregroundStyle(igra.slova)
+                .environment(\.colorScheme, igra.slova == .white ? .dark : .light)
+                .background { igra.boja.padding(.horizontal, -16).padding(.top, rok == nil ? -200 : 0) }
                 if !gotovo {
                     Text(igra.pravilo).font(.tekst(13)).foregroundStyle(Color.sivaTekst)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -162,22 +160,15 @@ struct KrajIgreReci: View {
     @Environment(Sesija.self) private var sesija
     @Environment(\.dismiss) private var zatvori
     @State private var rang: [RedRangaReci] = []
+    private var ishodReci: IshodReci? { if case .gotovo(let i) = ishod { i } else { nil } }
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(resio ? "Rešeno!" : "Kraj igre").font(.naslov(30)).foregroundStyle(Color.mastilo)
-            Text(resenje).font(.tekst(16, .semibold)).multilineTextAlignment(.center).foregroundStyle(Color.mastilo)
-            HStack(spacing: 10) {
-                Plocica(ikonica: "timer", vrednost: AzbukaReci.vreme(sekundi), naziv: "Vreme")
-                switch ishod {
-                case .gotovo(let i?):
-                    Plocica(ikonica: "star.fill", vrednost: "\(i.poeni)", naziv: "Poeni", boja: .narandzasta)
-                    if i.ukupno > 0 {
-                        Plocica(ikonica: "trophy.fill", vrednost: "\(i.mesto). / \(i.ukupno)", naziv: "Mesto danas", boja: .ljubicasta)
-                    }
-                default: EmptyView()
-                }
-            }
+            Text(resio ? "Rešeno" : "Kraj igre").font(.naslov(36)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(resenje).font(.tekst(17, .semibold)).frame(maxWidth: .infinity, alignment: .leading)
+            BrojeviURedu(stavke: [(AzbukaReci.vreme(sekundi), "vreme")] + (ishodReci.map { i in
+                [("\(i.poeni)", "poena")] + (i.ukupno > 0 ? [("\(i.mesto).", "mesto od \(i.ukupno)")] : [])
+            } ?? []))
             switch ishod {
             case .ucitava: ProgressView().tint(Color.mastilo)
             case .greska(let g): Text(g).font(.tekst(14)).foregroundStyle(Color.crvena).multilineTextAlignment(.center)
@@ -186,9 +177,11 @@ struct KrajIgreReci: View {
                     .font(.tekst(14)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
             case .gotovo: EmptyView()
             }
+            VStack(spacing: 10) { ForEach(MojRecnik.izResenja(resenje).prefix(4), id: \.self) { RecZnacenje(rec: $0) } }
+                .padding(14).mirna()
             if !rang.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Oznaka(tekst: "Najbolji danas")
+                    Oznaka(tekst: "Danas na vrhu")
                     ForEach(rang.prefix(10)) { r in
                         HStack(spacing: 10) {
                             Text("\(r.mesto).").font(.tekst(14, .bold)).monospacedDigit().frame(width: 28, alignment: .leading)
@@ -205,7 +198,7 @@ struct KrajIgreReci: View {
                 .padding(14).mirna()
             }
             Text("Nova zagonetka stiže sutra.").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
-            Button("Nazad na igre") { zatvori() }.buttonStyle(.zuto)
+            Button("Nazad na igre") { zatvori() }.buttonStyle(.primarno)
         }
         .padding(20).pop(resio ? .tealSvetla : .kartica)
         .task(id: ishod.gotovoKljuc) { rang = await IgreReci.deljeno.rang(igra) }

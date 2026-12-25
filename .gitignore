@@ -51,3 +51,8 @@ mobile/android/local.properties
 
 # python
 __pycache__/
+
+# Pauziran šah (licencirani crteži) i radni snimci: samo lokalno, repo je javan
+mobile/ostava/
+mobile/snimci/sve-igre/
+mobile/snimci/korice/

@@ -8,7 +8,7 @@ import {
 
 // Slanje kampanje u turama (Resend batch API prima najviše 100 mejlova po pozivu).
 // Poziva je samo vlasnik sistema sa tajnom KAMPANJA_TAJNA iz Vercel env-a, nikad pregledač.
-const POSILJALAC = 'Librum kviz <noreply@librum.club>'
+const POSILJALAC = 'Librum igre <noreply@librum.club>'
 const ODGOVOR_NA = 'info@librum.club'
 
 const Telo = z.object({

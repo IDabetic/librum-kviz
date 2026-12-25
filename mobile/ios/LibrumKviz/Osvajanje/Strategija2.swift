@@ -19,7 +19,7 @@ enum Teren {
         if planine.contains(kuda) { l.append("Planine: branilac +1 tačan") }
         if prekoMora(odakle, kuda) { l.append("Preko mora: napadaču treba 1 tačan više") }
         if pustinja.contains(kuda) { l.append("Pustinja: poraz košta vojsku više") }
-        return l.isEmpty ? nil : l.joined(separator: " · ")
+        return l.isEmpty ? nil : l.joined(separator: ", ")
     }
 }
 

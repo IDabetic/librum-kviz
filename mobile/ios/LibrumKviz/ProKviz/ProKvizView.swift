@@ -37,7 +37,6 @@ struct ProKvizView: View {
 
     var body: some View {
         ZStack {
-            Papir()
             if let greska {
                 VStack(spacing: 14) {
                     Naslov(tekst: "Pitanja nisu stigla", velicina: 26)
@@ -55,7 +54,7 @@ struct ProKvizView: View {
                             Text("Risk aktivan: duplo dobit, duplo gubitak").font(.tekst(14, .bold))
                                 .frame(maxWidth: .infinity).padding(12).pop(.zuta, radijus: 14)
                         }
-                        PitanjeKartica(oznaka: pitanje.zanr.map { "Pitanje \(igra.stigao + 1) · \($0)" } ?? "Pitanje \(igra.stigao + 1)", prikaz: pitanje, sekundi: sekundi, eliminisani: eliminisani) { izabran, ms in
+                        PitanjeKartica(oznaka: pitanje.zanr.map { "Pitanje \(igra.stigao + 1), \($0)" } ?? "Pitanje \(igra.stigao + 1)", prikaz: pitanje, sekundi: sekundi, eliminisani: eliminisani, boja: vrsta == .pro ? .ljubicasta : Color(hex: 0x1B7A5A)) { izabran, ms in
                             zbirMs += ms; brojMs += 1
                             odgovori(izabran == pitanje.tacan)
                         }
@@ -68,6 +67,8 @@ struct ProKvizView: View {
                 UcitavanjeMaskota(maskota: .lumi, tekst: "Spremam pitanja…")
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ekranPitanja()
         .overlay(alignment: .top) {
             if let poruka {
                 Text(poruka).font(.tekst(15, .bold)).multilineTextAlignment(.center)
@@ -90,24 +91,19 @@ struct ProKvizView: View {
     }
 
     private var zaglavlje: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 18) {
             KrugDugme(ikonica: "xmark", opis: "Prekini") { potvrdaIzlaska = true }
-            pokazatelj("Životi", "\(igra.zivoti)", igra.zivoti <= 3 ? .crvenaSvetla : .kartica)
-            pokazatelj("Poeni", "\(igra.poeni)", .zuta)
-            pokazatelj("Niz", "\(igra.kombo)", .tealSvetlaUvek)
+            Spacer()
+            pokazatelj("Niz", "flame.fill", igra.kombo)
+            pokazatelj("Poeni", "star.fill", igra.poeni)
+            pokazatelj("Životi", "heart.fill", igra.zivoti)
         }
     }
 
-    private func pokazatelj(_ naziv: String, _ vrednost: String, _ boja: Color) -> some View {
-        VStack(spacing: 0) {
-            Text(vrednost).font(.naslov(20)).monospacedDigit().contentTransition(.numericText())
-            Oznaka(tekst: naziv)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 8)
-        .modifier(SvetlaTema(ukljuceno: boja != .kartica))
-        .background(boja, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mastilo, lineWidth: 1.5))
-        .accessibilityElement(children: .combine)
+    private func pokazatelj(_ naziv: String, _ ikonica: String, _ vrednost: Int) -> some View {
+        Label("\(vrednost)", systemImage: ikonica).labelStyle(TesnaOznaka()).font(.tekst(18, .bold)).monospacedDigit()
+            .contentTransition(.numericText()).foregroundStyle(Color.mastilo)
+            .accessibilityElement(children: .ignore).accessibilityLabel("\(naziv): \(vrednost)")
     }
 
     private func pomoci(_ p: Prikaz) -> some View {
@@ -140,13 +136,9 @@ struct ProKvizView: View {
             }
             radnja()
         } label: {
-            VStack(spacing: 2) {
-                Text(naziv).font(.tekst(13, .bold))
-                Text(ostalo).font(.tekst(11)).foregroundStyle(Color.sivaTekst)
-            }
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(aktivno ? Color.kartica : Color.udubljeno, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(aktivno ? Color.mastilo : .clear, lineWidth: 1.5))
+            Text("\(naziv) \(ostalo)").font(.tekst(17, .heavy)).foregroundStyle(aktivno ? Color.tinta : .white.opacity(0.6))
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(aktivno ? Color.zuta : .white.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(!aktivno)
@@ -154,19 +146,20 @@ struct ProKvizView: View {
     }
 
     private var kraj: some View {
-        VStack(spacing: 16) {
-            MaskotaSlika(maskota: vrsta.maskota, velicina: 120)
-            Text("Kraj igre").font(.naslov(36))
-            Text("\(igra.poeni)").font(.naslov(64)).monospacedDigit()
-            Text("\(igra.stigao) pitanja · \(igra.tacnih) tačnih · najbolji niz \(igra.najboljiKombo)")
-                .font(.tekst(15, .semibold)).foregroundStyle(Color.sivaTekst)
-            if !sesija.prijavljen {
-                Text("Prijavi se da rezultat ode na rang listu.").font(.tekst(14)).foregroundStyle(Color.sivaTekst)
+        VStack(alignment: .leading, spacing: 0) {
+            RezultatGlava(igra: vrsta.naslov, boja: vrsta == .pro ? .ljubicasta : Color(hex: 0x1B7A5A), veliko: igra.poeni.formatted(.number.locale(.srpski)), uz: "poena",
+                          tacno: ishodi.suffix(10).map(\.tacno), zatvori: { zatvori() }) { Color.clear.frame(width: 44, height: 1) }
+            VStack(alignment: .leading, spacing: 20) {
+                Naslov(tekst: "Kraj igre", velicina: 28)
+                BrojeviURedu(stavke: [("\(igra.stigao)", "pitanja"), ("\(igra.tacnih)", "tačnih"), ("\(igra.najboljiKombo)", "najbolji niz")])
+                if !sesija.prijavljen {
+                    Text("Prijavi se da rezultat ode na rang listu.").font(.tekst(16)).foregroundStyle(Color.sivaTekst)
+                }
             }
-            Button("Igraj ponovo") { Task { await ucitaj(ponovo: true) } }.buttonStyle(.zuto)
-            Button("Nazad") { zatvori() }.buttonStyle(.sekundarno)
+            .padding(18)
+            Spacer()
+            Button("Igraj ponovo") { Task { await ucitaj(ponovo: true) } }.buttonStyle(.primarno).padding(.horizontal, 18).padding(.bottom, 12)
         }
-        .padding(24).pop(.kartica).padding(20)
         .task { await sacuvaj() }
     }
 

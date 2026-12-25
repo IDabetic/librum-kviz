@@ -118,7 +118,7 @@ struct PetSlovaView: View {
         guard unos.count == 5 else { return pogresno("Reč ima pet slova.") }
         let r = unos.lowercased()
         guard r == z.rec || RecnikReci.postoji(r) else { return pogresno("Te reči nema u rečniku.") }
-        guard !s.pokusaji.contains(r) else { return pogresno("Već si probao tu reč.") }
+        guard !s.pokusaji.contains(r) else { return pogresno("Ta reč je već na tabli.") }
         s.pokusaji.append(r)
         unos = ""
         Zvuk.pusti(r == z.rec ? .slovoDa : .slovoNe, jacina: 0.4)

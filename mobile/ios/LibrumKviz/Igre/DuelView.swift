@@ -85,64 +85,53 @@ private struct DuelArena: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    KrugDugme(ikonica: "chevron.left", opis: "Nazad", radnja: zatvori)
-                    Spacer()
-                }
-                Naslov(tekst: "Arena", velicina: 36)
+                KrugDugme(ikonica: "chevron.left", opis: "Nazad", radnja: zatvori).environment(\.colorScheme, .dark).padding(.leading, -12)
+                glava
                 if !mreza.povezan { OfflineTraka() }
-                brziMec
-                Text("Još načina").font(.tekst(15, .bold)).padding(.top, 4)
+                Button("Nađi rivala") { Task { await model.brziMec() } }
+                    .buttonStyle(.primarno).disabled(model.radi || !mreza.povezan)
                 HStack(spacing: 12) {
-                    plocica("Izazovi\nprijatelja", "person.2", .roze) { izazov = true }
-                    plocica("Privatna\nsoba", "key", .nebo) { withAnimation { privatna.toggle() } }
+                    plocica("Izazovi prijatelja", "person.2.fill", .nebo) { izazov = true }
+                    plocica("Privatna soba", "key.fill", .zuta) { withAnimation { privatna.toggle() } }
                 }
                 if privatna { soba }
                 MojiIzazovi(model: model)
                 if let g = model.greska {
                     Label(g, systemImage: "exclamationmark.triangle").font(.tekst(14, .semibold)).foregroundStyle(Color.crvena)
                 }
-                Label("\(napredak.s.pobedaDuel) pobeda u duelima", systemImage: "trophy").font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst)
-                    .frame(maxWidth: .infinity)
             }
             .padding(16)
         }
         .navigationDestination(isPresented: $izazov) { DuelIzazov(model: model) }
     }
 
-    private var brziMec: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Circle().fill(.white.opacity(0.14)).frame(width: 220).offset(x: 60, y: 40)
-            MaskotaSlika(maskota: .zig, velicina: 110).offset(x: 8, y: 6)
-            VStack(alignment: .leading, spacing: 8) {
-                Label("1 na 1 uživo", systemImage: "circle.fill").font(.tekst(12, .bold)).foregroundStyle(.white)
-                    .padding(.horizontal, 10).padding(.vertical, 5).background(Color.roze, in: RoundedRectangle(cornerRadius: 9))
-                Text("Brzi meč").font(.naslov(36)).foregroundStyle(.white)
-                Text("Nasumičan rival · \(DuelModel.brzihPitanja) pitanja").font(.tekst(14, .semibold)).foregroundStyle(.white.opacity(0.9))
-                Button { Task { await model.brziMec() } } label: {
-                    Label("Nađi rivala", systemImage: "bolt").font(.tekst(15, .bold)).foregroundStyle(Color.tinta)
-                        .padding(.horizontal, 16).frame(height: 44)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.tinta, lineWidth: 2))
-                }
-                .disabled(model.radi || !mreza.povezan)
-                .padding(.top, 4)
+    /// Dva lika jedan naspram drugog na dasci, preko cele širine.
+    private var glava: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Duel").font(.naslov(46))
+            Text("Jedan na jedan, \(DuelModel.brzihPitanja) pitanja. Pobeda do sada: \(napredak.s.pobedaDuel).").font(.tekst(17)).fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .bottom) {
+                MaskotaSlika(maskota: .mimi, velicina: 160)
+                Spacer(minLength: 0)
+                MaskotaSlika(maskota: .zig, velicina: 160).scaleEffect(x: -1)
             }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(20)
+            .padding(.top, 14)
+            Daska().padding(.horizontal, -16)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .pop(.ljubicasta, radijus: 28)
+        .foregroundStyle(.white)
+        .background { Color(hex: 0xD2441F).padding(.top, -900).padding(.horizontal, -16) }
+        .zIndex(-1)
     }
 
     private func plocica(_ naslov: String, _ ikonica: String, _ boja: Color, radnja: @escaping () -> Void) -> some View {
         Button(action: radnja) {
-            VStack(alignment: .leading, spacing: 10) {
-                Image(systemName: ikonica).font(.system(size: 18, weight: .bold)).foregroundStyle(Color.tinta)
-                    .frame(width: 44, height: 44).background(Color.white, in: Circle()).overlay(Circle().stroke(Color.tinta, lineWidth: 2))
-                Text(naslov).font(.naslov(20)).foregroundStyle(Color.tinta).multilineTextAlignment(.leading)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(naslov).font(.naslov(22)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: ikonica).font(.system(size: 40, weight: .bold)).frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .padding(16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 140)
-            .pop(boja, radijus: 22)
+            .foregroundStyle(Color.tinta).padding(16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 150)
+            .background(boja, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -154,7 +143,7 @@ private struct DuelArena: View {
                 ForEach(DuelModel.formati, id: \.0) { f in
                     Button("\(f.0) pitanja") { Task { await model.napravi(brojPitanja: f.0) } }
                         .font(.tekst(14, .bold)).foregroundStyle(Color.mastilo).frame(maxWidth: .infinity).frame(height: 44)
-                        .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mastilo, lineWidth: 1.5))
+                        .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14))
                         .disabled(model.radi)
                 }
             }
@@ -189,27 +178,21 @@ private struct DuelTrazenje: View {
             HStack {
                 Button { Task { await model.otkaziTrazenje() } } label: {
                     Image(systemName: "xmark").font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
-                        .frame(width: 44, height: 44).overlay(Circle().stroke(.white.opacity(0.6), lineWidth: 2))
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .accessibilityLabel("Otkaži")
                 Spacer()
-                Label("Brzi meč · \(DuelModel.brzihPitanja) pitanja", systemImage: "bolt").font(.tekst(13, .bold)).foregroundStyle(.white)
-                    .padding(.horizontal, 12).padding(.vertical, 6).background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
-                Spacer()
-                Color.clear.frame(width: 44, height: 44)
             }
             Spacer()
             ZStack {
                 ForEach([120.0, 190, 260], id: \.self) { r in Circle().stroke(.white.opacity(0.18), lineWidth: 1.5).frame(width: r, height: r) }
                 if !nemaRivala && mreza.povezan {
                     ForEach(0..<3, id: \.self) { i in
-                        MaskotaSlika(maskota: [Maskota.bloop, .lumi, .zig][i], velicina: 34).frame(width: 44, height: 44)
-                            .background(Color.white.opacity(0.9), in: Circle())
-                            .offset(x: 130).rotationEffect(.degrees(ugao + Double(i) * 120))
+                        AvatarSlika(avatar: [Maskota.bloop, .lumi, .zig][i].avatar, velicina: 44)
+                            .rotationEffect(.degrees(-ugao - Double(i) * 120)).offset(x: 130).rotationEffect(.degrees(ugao + Double(i) * 120))
                     }
                 }
-                MaskotaSlika(maskota: .mimi, velicina: 70).frame(width: 96, height: 96).background(Color.white, in: Circle())
-                    .overlay(Circle().stroke(Color.tinta, lineWidth: 3))
+                AvatarSlika(avatar: Maskota.mimi.avatar, velicina: 96)
             }
             .frame(height: 280)
             .accessibilityHidden(true)
@@ -218,19 +201,19 @@ private struct DuelTrazenje: View {
                     : dugo ? "Malo je igrača u ovom trenutku." : "Spajamo te sa igračem koji takođe traži meč.")
                 .font(.tekst(15, .semibold)).foregroundStyle(.white.opacity(0.9)).multilineTextAlignment(.center)
             if !nemaRivala && mreza.povezan {
-                Label(String(format: "0:%02d%@", model.trazimSekundi, dugo ? " · duže nego obično" : ""), systemImage: "clock").font(.tekst(13, .bold)).monospacedDigit()
-                    .foregroundStyle(dugo ? Color.tinta : .white).padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(dugo ? Color.zuta : Color.tinta, in: RoundedRectangle(cornerRadius: 12))
+                Text("\(model.trazimSekundi)").font(.system(size: 64, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
+                    .accessibilityLabel("\(model.trazimSekundi) sekundi")
             }
             Spacer()
             if nemaRivala || !mreza.povezan {
-                Button("Nazad u arenu") { Task { await model.otkaziTrazenje() } }.buttonStyle(.sekundarno)
+                Button("Nazad") { Task { await model.otkaziTrazenje() } }.buttonStyle(BeloDugme())
             } else {
-                Button("Otkaži") { Task { await model.otkaziTrazenje() } }.buttonStyle(.sekundarno)
+                Button("Otkaži") { Task { await model.otkaziTrazenje() } }.buttonStyle(BeloDugme())
             }
         }
         .padding(20)
-        .background(Color.ljubicasta.ignoresSafeArea())
+        .background(Color(hex: 0xD2441F).ignoresSafeArea())
+        .statusBarHidden()
         .onAppear {
             withAnimation(.linear(duration: 6).repeatForever(autoreverses: false)) { ugao = 360 }
             Zvuk.pusti(.cekanje, jacina: 0.25, ponavljaj: true)
@@ -252,34 +235,32 @@ private struct DuelVS: View {
                 Path { p in p.move(to: .zero); p.addLine(to: CGPoint(x: g.size.width, y: 0)); p.addLine(to: CGPoint(x: g.size.width, y: g.size.height * 0.4)); p.addLine(to: CGPoint(x: 0, y: g.size.height * 0.6)) }
                     .fill(Color.teal)
                 Path { p in p.move(to: CGPoint(x: 0, y: g.size.height * 0.6)); p.addLine(to: CGPoint(x: g.size.width, y: g.size.height * 0.4)); p.addLine(to: CGPoint(x: g.size.width, y: g.size.height)); p.addLine(to: CGPoint(x: 0, y: g.size.height)) }
-                    .fill(Color.roze)
+                    .fill(Color(hex: 0xD2441F))
             }
             .ignoresSafeArea()
             VStack {
-                Label("\(DuelModel.brzihPitanja) pitanja · ko zna više", systemImage: "bolt").font(.tekst(14, .bold)).foregroundStyle(Color.tinta)
-                    .padding(.horizontal, 14).padding(.vertical, 8).background(Color.white, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.tinta, lineWidth: 2))
-                igrac(ime, "Nivo \(nivo) · ti", .mimi, levo: true)
+                Color.clear.frame(height: 44)
+                igrac(ime, "Nivo \(nivo)", .mimi, levo: true)
                 Spacer()
-                Text("VS").font(.naslov(44)).foregroundStyle(Color.tinta).frame(width: 100, height: 100).background(Color.zuta, in: Circle())
-                    .overlay(Circle().stroke(Color.tinta, lineWidth: 4))
+                Text("VS").font(.system(size: 84, weight: .heavy)).tracking(-4).foregroundStyle(.white)
                 Spacer()
                 igrac(model.rivalIme, "Rival", .zig, levo: false)
-                Text(model.rivalOtisao ? "Rival je otišao" : "Počinje za tren…").font(.tekst(15, .bold)).foregroundStyle(.white)
-                    .padding(.horizontal, 18).padding(.vertical, 10).background(Color.tinta, in: RoundedRectangle(cornerRadius: 14))
+                Text(model.rivalOtisao ? "Rival je otišao" : "Počinje za tren…").font(.tekst(17, .bold)).foregroundStyle(.white)
             }
             .padding(20)
         }
+        .statusBarHidden()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(ime) protiv \(model.rivalIme)")
+        .accessibilityLabel("\(ime) i \(model.rivalIme)")
     }
 
     private func igrac(_ ime: String, _ opis: String, _ m: Maskota, levo: Bool) -> some View {
         VStack(alignment: levo ? .leading : .trailing, spacing: 4) {
-            MaskotaSlika(maskota: m, velicina: 110).frame(width: 140, height: 140).background(Color.white, in: Circle()).overlay(Circle().stroke(Color.tinta, lineWidth: 3))
-            Text(ime).font(.naslov(30)).foregroundStyle(Color.tinta)
-            Oznaka(tekst: opis, boja: .tinta)
+            AvatarSlika(avatar: m.avatar, velicina: 140)
+            Text(ime).font(.naslov(36)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(opis).font(.tekst(16, .semibold))
         }
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: levo ? .leading : .trailing)
     }
 }
@@ -291,27 +272,36 @@ private struct DuelSoba: View {
     let zatvori: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
-            MaskotaSlika(maskota: .bloop, velicina: 110)
-            Oznaka(tekst: "Kod sobe")
-            Text(model.soba?.room_code ?? "").font(.naslov(54)).tracking(4).textSelection(.enabled)
+        VStack(alignment: .leading, spacing: 14) {
+            KrugDugme(ikonica: "xmark", opis: "Odustani") { Task { await model.napusti(); zatvori() } }.padding(.leading, -12)
+            Text("Kod sobe").font(.naslov(34))
+            Text(model.soba?.room_code ?? "").font(.system(size: 84, weight: .heavy, design: .monospaced)).tracking(-2).lineLimit(1).minimumScaleFactor(0.4).textSelection(.enabled)
+            Text(!model.jaSamDomacin ? "U sobi si. Domaćin pokreće duel." : model.soba?.guest_id == nil ? "Pošalji kod prijatelju i sačekaj da uđe." : "\(model.rivalIme) je u sobi!")
+                .font(.tekst(18)).fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            HStack(alignment: .bottom) {
+                MaskotaSlika(maskota: .mimi, velicina: 170)
+                Spacer(minLength: 0)
+                // Mesto rivala je prazno dok ne uđe.
+                if model.soba?.guest_id != nil { MaskotaSlika(maskota: .zig, velicina: 170).scaleEffect(x: -1).transition(.move(edge: .trailing)) }
+            }
+            .padding(.bottom, -14)
+            Daska().padding(.horizontal, -20)
             if model.jaSamDomacin {
                 if model.soba?.guest_id == nil {
-                    Text("Pošalji kod prijatelju. Čekamo da uđe…").font(.tekst(16)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
-                    ShareLink(item: "Igrajmo duel u Librum kvizu. Kod sobe: \(model.soba?.room_code ?? "") · librumkviz://duel/\(model.soba?.room_code ?? "")") {
-                        Label("Pošalji kod", systemImage: "square.and.arrow.up")
-                    }
-                    .buttonStyle(.sekundarno)
+                    ShareLink(item: "Igrajmo duel u Librum igrama. Kod sobe: \(model.soba?.room_code ?? ""), \(linkPoziva("duel", model.soba?.room_code ?? ""))") { Text("Pošalji kod") }
+                        .buttonStyle(BeloDugme())
                 } else {
-                    Text("\(model.rivalIme) je u sobi!").font(.tekst(17, .bold)).foregroundStyle(Color.teal)
-                    Button("Počni duel") { Task { await model.zapocni() } }.buttonStyle(.zuto)
+                    Button("Počni duel") { Task { await model.zapocni() } }.buttonStyle(BeloDugme())
                 }
-            } else {
-                Text("U sobi si. Čekamo da domaćin pokrene duel…").font(.tekst(16)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
             }
-            Button("Odustani") { Task { await model.napusti(); zatvori() } }.buttonStyle(.sekundarno)
         }
-        .padding(24).pop().padding(20)
+        .animation(.spring(duration: 0.5), value: model.soba?.guest_id)
+        .padding(20)
+        .foregroundStyle(.white)
+        .environment(\.colorScheme, .dark)
+        .statusBarHidden()
+        .background(Color(hex: 0xD2441F).ignoresSafeArea())
     }
 }
 
@@ -328,11 +318,10 @@ private struct DuelIzazov: View {
             Spacer()
             Button { Task { await model.napravi(brojPitanja: 10) } } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "link").font(.system(size: 18, weight: .bold)).frame(width: 44, height: 44).background(Color.white, in: Circle())
-                        .overlay(Circle().stroke(Color.tinta, lineWidth: 2))
+                    Image(systemName: "link").font(.system(size: 18, weight: .bold)).frame(width: 44, height: 44)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Pozovi kodom sobe").font(.tekst(15, .bold))
-                        Text("10 pitanja · kod deliš porukom").font(.tekst(13))
+                        Text("10 pitanja, kod deliš porukom").font(.tekst(13))
                     }
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
@@ -382,19 +371,18 @@ private struct DuelIgra: View {
                     Skelet(visina: 360, radijus: 24)
                 }
                 if model.odgovorioSam && !model.otkriveno {
-                    Label(model.rivalNeOdgovara ? "\(model.rivalIme) ne odgovara. Možda je izgubio vezu…" : "\(model.rivalIme) razmišlja…",
+                    Label(model.rivalNeOdgovara ? "\(model.rivalIme) ne odgovara. Možda je veza pukla…" : "\(model.rivalIme) razmišlja…",
                           systemImage: model.rivalNeOdgovara ? "wifi.slash" : "ellipsis.bubble")
-                        .font(.tekst(14, .bold)).padding(.horizontal, 14).padding(.vertical, 10)
-                        .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mastilo, lineWidth: 2))
+                        .font(.tekst(16, .bold)).foregroundStyle(.white)
                 } else if !model.odgovorioSam && model.odgovorioJe && !model.otkriveno {
-                    Label("\(model.rivalIme) je već odgovorio", systemImage: "bolt").font(.tekst(14, .bold))
-                        .padding(.horizontal, 14).padding(.vertical, 10)
-                        .background(Color.kartica, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mastilo, lineWidth: 2))
+                    Label("\(model.rivalIme) već ima odgovor", systemImage: "bolt").font(.tekst(16, .bold)).foregroundStyle(.white)
                 }
                 if let r = model.runda { ishodRunde(r) }
             }
             .padding(16)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .ekranPitanja()
         .onChange(of: model.tekuce) { eliminisani = [] }
     }
 
@@ -402,31 +390,19 @@ private struct DuelIgra: View {
         let ukupno = max(1, model.mojiPoeni + model.njegoviPoeni)
         return VStack(spacing: 8) {
             HStack(spacing: 10) {
-                MaskotaSlika(maskota: .mimi, velicina: 36).frame(width: 44, height: 44).background(Color.teal, in: Circle())
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(ime).font(.tekst(12, .bold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
-                    Text("\(model.mojiPoeni)").font(.naslov(24)).foregroundStyle(.white).monospacedDigit().contentTransition(.numericText())
-                }
+                AvatarSlika(avatar: Maskota.mimi.avatar, velicina: 52)
+                Text("\(model.mojiPoeni)").font(.naslov(34)).monospacedDigit().contentTransition(.numericText())
                 Spacer()
-                VStack(spacing: 4) {
-                    Text(model.zlatno ? "ZLATNO" : "RUNDA \(model.tekuce + 1)/\(model.ukupno)").font(.tekst(10, .bold)).foregroundStyle(.white.opacity(0.8))
-                    RoundedRectangle(cornerRadius: 8).fill(Color.zuta).frame(width: 64, height: 22)
-                        .overlay(Text("\(model.ostaloSekundi)").font(.tekst(12, .bold)).foregroundStyle(Color.tinta).monospacedDigit())
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(model.rivalIme).font(.tekst(12, .bold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
-                    Text("\(model.njegoviPoeni)").font(.naslov(24)).foregroundStyle(.white).monospacedDigit().contentTransition(.numericText())
-                }
-                MaskotaSlika(maskota: .zig, velicina: 36).frame(width: 44, height: 44).background(Color.roze, in: Circle())
+                Text("\(model.njegoviPoeni)").font(.naslov(34)).monospacedDigit().contentTransition(.numericText())
+                AvatarSlika(avatar: Maskota.zig.avatar, velicina: 52)
             }
-            .padding(12).background(Color.tinta, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .foregroundStyle(.white)
             GeometryReader { g in
                 HStack(spacing: 0) {
-                    Rectangle().fill(Color.teal).frame(width: g.size.width * (model.mojiPoeni + model.njegoviPoeni == 0 ? 0.5 : Double(model.mojiPoeni) / Double(ukupno)))
-                    Rectangle().fill(Color.roze)
+                    Rectangle().fill(Color.zuta).frame(width: g.size.width * (model.mojiPoeni + model.njegoviPoeni == 0 ? 0.5 : Double(model.mojiPoeni) / Double(ukupno)))
+                    Rectangle().fill(.white.opacity(0.35))
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 5)).overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.mastilo, lineWidth: 1.5))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
             }
             .frame(height: 10)
         }
@@ -437,20 +413,19 @@ private struct DuelIgra: View {
     private func ishodRunde(_ r: DuelModel.Runda) -> some View {
         let (naslov, boja): (String, Color) = switch r {
         case .meni: ("Runda je tvoja!", .teal)
-        case .rivalu: ("Runda za \(model.rivalIme)", .roze)
+        case .rivalu: ("Runda za \(model.rivalIme)", .bordo)
         case .oboje: ("Oboje tačno!", .ljubicasta)
         case .niko: ("Niko ne boduje", .narandzasta)
         }
         let p = model.prikaz
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(naslov).font(.naslov(26)).foregroundStyle(boja == .narandzasta ? Color.tinta : .white)
-            if let p { Text("Tačno je: \(p.opcije[p.tacan])").font(.tekst(14, .semibold)).foregroundStyle(boja == .narandzasta ? Color.tinta : .white) }
-            Text(model.tekuce + 1 < model.ukupno ? "Runda \(model.tekuce + 2) za tren…" : "Kraj meča za tren…").font(.tekst(13, .bold))
-                .foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 6).background(Color.tinta, in: RoundedRectangle(cornerRadius: 10))
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(naslov).font(.naslov(28))
+            if let p { Text("Tačno je \(p.opcije[p.tacan])").font(.tekst(17)) }
         }
-        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background(alignment: .trailing) { MaskotaSlika(maskota: r == .meni ? .bloop : .zig, velicina: 80).padding(.trailing, 8) }
-        .pop(boja, radijus: 22)
+        .foregroundStyle(boja.slova)
+        .padding(18).padding(.trailing, 90).frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+        .background(alignment: .bottomTrailing) { MaskotaSlika(maskota: r == .meni ? .bloop : .zig, velicina: 92).padding(.trailing, 8) }
+        .background(boja, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }
@@ -461,38 +436,42 @@ private struct DuelPitanje: View {
     let prikaz: Prikaz
     var eliminisani: Set<Int> = []
     @State private var pocetak = Date()
+    @State private var zavrseno: Date?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { kontekst in
             let ostalo = max(0, DuelModel.sekundi - Int(kontekst.date.timeIntervalSince(pocetak)))
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Oznaka(tekst: model.zlatno ? "Zlatno pitanje" : "Pitanje \(model.tekuce + 1) od \(model.ukupno)", boja: .tinta)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(model.zlatno ? "Zlatno pitanje" : "Pitanje \(model.tekuce + 1) od \(model.ukupno)").font(.tekst(16, .semibold))
                     Spacer()
-                    Text("\(ostalo)").font(.naslov(22)).monospacedDigit().foregroundStyle(ostalo <= 5 ? Color.crvena : Color.tinta)
+                    Text("\(ostalo)").font(.naslov(48)).tracking(-2).monospacedDigit().foregroundStyle(ostalo <= 5 ? Color.zuta : .white).padding(.trailing, 16)
                         .onChange(of: ostalo) { _, s in if s == 0 { Task { await model.istekloVreme() } } }
                 }
-                Text(prikaz.tekst).font(.naslov(22)).foregroundStyle(Color.tinta).fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(.white)
+                Text(prikaz.tekst).font(.naslov(prikaz.tekst.count > 90 ? 22 : 27)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
                 ForEach(Array(prikaz.opcije.enumerated()), id: \.offset) { i, o in
                     OdgovorDugme(slovo: ["A", "B", "C", "D"][i], tekst: o, stanje: stanje(i)) { Task { await model.odgovori(i) } }
                         .disabled(model.odgovorioSam || eliminisani.contains(i))
                         .opacity(eliminisani.contains(i) && !model.otkriveno ? 0.25 : 1)
-                        .overlay(alignment: .topTrailing) {
+                        .overlay(alignment: .trailing) {
                             HStack(spacing: 4) {
-                                if model.otkriveno, model.tekuce < model.moji.count, model.moji[model.tekuce] == i { znacka("Ti", .teal) }
-                                if model.otkriveno, model.tekuce < model.njegovi.count, model.njegovi[model.tekuce] == i { znacka(model.rivalIme, .roze) }
+                                if model.otkriveno, model.tekuce < model.moji.count, model.moji[model.tekuce] == i { znacka("Ti", .tinta) }
+                                if model.otkriveno, model.tekuce < model.njegovi.count, model.njegovi[model.tekuce] == i { znacka(model.rivalIme, .plava) }
                             }
-                            .offset(x: -8, y: -10)
+                            .padding(.trailing, 20).frame(maxHeight: .infinity)
                         }
                 }
             }
-            .padding(20).pop(model.zlatno ? .narandzasta : .zuta)
         }
+        .padding(.trailing, -16)
+        .preference(key: VremePitanja.self, value: .init(boja: model.zlatno ? .bordo : Color(hex: 0xD2441F), pocetak: pocetak, sekundi: DuelModel.sekundi, kraj: model.otkriveno ? zavrseno : nil, stoji: false))
+        .onChange(of: model.otkriveno) { _, da in if da { zavrseno = Date() } }
     }
 
     private func znacka(_ tekst: String, _ boja: Color) -> some View {
-        Text(tekst).font(.tekst(11, .bold)).foregroundStyle(.white).lineLimit(1).padding(.horizontal, 8).padding(.vertical, 3)
-            .background(boja, in: RoundedRectangle(cornerRadius: 7)).overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.tinta, lineWidth: 1.5))
+        Text(tekst).font(.tekst(13, .bold)).foregroundStyle(.white).lineLimit(1).padding(.horizontal, 8).padding(.vertical, 4)
+            .background(boja, in: RoundedRectangle(cornerRadius: 7))
     }
 
     private func stanje(_ i: Int) -> OdgovorDugme.Stanje {
@@ -522,71 +501,80 @@ private struct DuelKraj: View {
 
     /// Izazivač je odigrao: rezultat stoji, ishod stiže kad rival odigra (Sanduče i lista izazova u Areni).
     private var cekaRivala: some View {
-        VStack(spacing: 14) {
-            HStack { KrugDugme(ikonica: "xmark", opis: "Zatvori", radnja: zatvori); Spacer() }
-            Spacer()
-            MaskotaSlika(maskota: .lumi, velicina: 130).frame(width: 170, height: 170)
-                .background(Color.zuta, in: Circle()).overlay(Circle().stroke(Color.tinta, lineWidth: 3))
-            Text("Izazov je poslat").font(.naslov(38)).foregroundStyle(.white)
-            Text("\(model.rivalIme) igra ista pitanja kad stigne, do 24 h. Ishod stiže u Sanduče.")
-                .font(.tekst(15, .semibold)).foregroundStyle(.white.opacity(0.9)).multilineTextAlignment(.center)
-            Text("\(model.mojiPoeni) poena").font(.naslov(40)).foregroundStyle(Color.tinta).monospacedDigit()
-                .frame(maxWidth: .infinity).padding(.vertical, 16).background(Color.white, in: RoundedRectangle(cornerRadius: 22))
-                .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.tinta, lineWidth: 2.5))
-            Spacer()
-            Button("Nazad", action: zatvori).buttonStyle(.primarno)
+        ekran(boja: .plava, naslov: "Izazov je poslat", veliko: "\(model.mojiPoeni)",
+              tekst: "\(model.rivalIme) igra ista pitanja kad stigne, najkasnije za 24 h. Ishod te čeka u Sandučetu.") {
+            MaskotaSlika(maskota: .lumi, velicina: 210)
+        } dugmad: {
+            Button("Nazad", action: zatvori).buttonStyle(BeloDugme())
         }
-        .padding(20)
-        .background(Color.ljubicasta.ignoresSafeArea())
         .onAppear { Zvuk.pusti(.kraj, jacina: 0.5) }
     }
 
     private var ishod: some View {
-        let boja: Color = nereseno ? .nebo : pobeda ? .teal : .roze
-        return VStack(spacing: 14) {
-            HStack {
-                KrugDugme(ikonica: "xmark", opis: "Zatvori", radnja: zatvori)
-                Spacer()
-                PodeliRezultat(igra: "Duel", naslov: pobeda ? "Pobeda!" : nereseno ? "Nerešeno" : "Revanš?", veliko: "\(model.mojiPoeni)–\(model.njegoviPoeni)",
-                               detalji: ["protiv \(model.rivalIme)"], ilustracija: "Igra_duel", boja: pobeda ? .teal : .nebo, objava: ("duel", model.mojiPoeni))
+        let boja: Color = nereseno ? .plava : pobeda ? Color(hex: 0x1B7A5A) : .bordo
+        return ekran(boja: boja, naslov: nereseno ? "Nerešeno" : pobeda ? "Pobeda" : "Poraz", veliko: "\(model.mojiPoeni):\(model.njegoviPoeni)",
+                     tekst: model.rivalOtisao && pobeda ? "\(model.rivalIme) napušta meč. Dobijaš \(DuelModel.bonusNapustanja) \(Jezik.poena(DuelModel.bonusNapustanja))." :
+                        nereseno ? "Isto znanje. Revanš?" : pobeda ? "\(model.rivalIme) ovog puta ostaje iza tebe." : "Ovog puta je ispred tebe \(model.rivalIme).") {
+            // Pobednik je veći.
+            HStack(alignment: .bottom) {
+                MaskotaSlika(maskota: .mimi, velicina: pobeda ? 210 : nereseno ? 170 : 130)
+                Spacer(minLength: 0)
+                MaskotaSlika(maskota: .zig, velicina: pobeda ? 130 : nereseno ? 170 : 210).scaleEffect(x: -1)
             }
-            Spacer()
-            MaskotaSlika(maskota: pobeda ? .bloop : nereseno ? .lumi : .zig, velicina: 130).frame(width: 170, height: 170)
-                .background(Color.zuta, in: Circle()).overlay(Circle().stroke(Color.tinta, lineWidth: 3))
-            Text(nereseno ? "Nerešeno!" : pobeda ? (model.rivalOtisao ? "Pobeda predajom" : "Pobeda!") : "Poraz").font(.naslov(42)).foregroundStyle(.white)
-            Text(model.rivalOtisao && pobeda ? "\(model.rivalIme) je napustio meč. Dobijaš +\(DuelModel.bonusNapustanja) poena." :
-                    nereseno ? "Isto znanje. Revanš?" : pobeda ? "Nadigrao si \(model.rivalIme)." : "\(model.rivalIme) je ovog puta bio brži.")
-                .font(.tekst(15, .semibold)).foregroundStyle(.white.opacity(0.9)).multilineTextAlignment(.center)
-            HStack {
-                Text("\(model.mojiPoeni) – \(model.njegoviPoeni)").font(.naslov(40)).foregroundStyle(Color.tinta).monospacedDigit()
-            }
-            .frame(maxWidth: .infinity).padding(.vertical, 16).background(Color.white, in: RoundedRectangle(cornerRadius: 22)).overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.tinta, lineWidth: 2.5))
-            HStack(spacing: 10) {
-                statistika("\(model.moji.count)", "Odgovora")
-                statistika("+\(model.moji.count + 5)", "XP")
-            }
-            Spacer()
-            if let revans, !model.rivalOtisao {
-                Button(action: revans) { Label("Revanš: \(model.rivalIme)", systemImage: "arrow.triangle.2.circlepath") }.buttonStyle(.zuto)
-            }
-            Button("Novi meč", action: novi).buttonStyle(.sekundarno)
-            Button("Nazad", action: zatvori).buttonStyle(.primarno)
+        } dugmad: {
+            if let revans, !model.rivalOtisao { Button("Revanš", action: revans).buttonStyle(BeloDugme()) }
+            Button("Novi meč", action: novi).font(.tekst(18, .bold)).frame(maxWidth: .infinity, minHeight: 48)
         }
-        .padding(20)
-        .background(boja.ignoresSafeArea())
         .overlay { if pobeda { Konfete() } }
         .onAppear { Zvuk.pusti(pobeda ? .pobeda : nereseno ? .kraj : .netacno, jacina: 0.5) }
     }
 
-    private func statistika(_ vrednost: String, _ naziv: String) -> some View {
-        VStack(spacing: 2) {
-            Text(vrednost).font(.naslov(22)).foregroundStyle(.white)
-            Text(naziv).font(.tekst(12, .semibold)).foregroundStyle(.white.opacity(0.8))
+    private func ekran<L: View, D: View>(boja: Color, naslov: String, veliko: String, tekst: String, @ViewBuilder likovi: () -> L, @ViewBuilder dugmad: () -> D) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                KrugDugme(ikonica: "xmark", opis: "Zatvori", radnja: zatvori)
+                Spacer()
+                if !model.cekaRivala {
+                    PodeliRezultat(igra: "Duel", naslov: naslov, veliko: veliko, detalji: ["protiv igrača \(model.rivalIme)"], ilustracija: "Korica_duel", boja: boja, objava: ("duel", model.mojiPoeni))
+                }
+            }
+            .padding(.horizontal, -12)
+            Text(naslov).font(.naslov(40)).padding(.top, 8)
+            Text(veliko).font(.system(size: 124, weight: .heavy)).tracking(-6).monospacedDigit().lineLimit(1).minimumScaleFactor(0.4)
+            Text(tekst).font(.tekst(18)).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 12)
+            likovi().frame(maxWidth: .infinity)
+            Daska().padding(.horizontal, -20)
+            VStack(spacing: 6) { dugmad() }.padding(.vertical, 18)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 12).background(Color.tinta, in: RoundedRectangle(cornerRadius: 18))
+        .padding(.horizontal, 20)
+        .foregroundStyle(.white)
+        .environment(\.colorScheme, .dark)
+        .statusBarHidden()
+        .background(boja.ignoresSafeArea())
     }
 }
 
+#if DEBUG
+/// Ekrani duela sa probnim podacima (`-proba duel-arena`, `duel-trazenje`, `duel-vs`, `duel-kraj`, `duel-ceka`).
+struct DuelProba: View {
+    let ekran: String
+    @Environment(Sesija.self) private var sesija
+    var body: some View {
+        let m = DuelModel(sesija: sesija)
+        let _ = ekran.hasPrefix("duel-igra") || ekran == "duel-otkriveno" ? m.proba(otkriveno: ekran == "duel-otkriveno") : ()
+        switch ekran {
+        case "duel-igra", "duel-otkriveno": DuelIgra(model: m, ime: "Ana") {}
+        case "duel-trazenje": DuelTrazenje(model: m)
+        case "duel-vs": DuelVS(model: m, ime: "Ana Petrović", nivo: 7)
+        case "duel-kraj": DuelKraj(model: m, novi: {}, revans: {}, zatvori: {})
+        case "duel-soba": DuelSoba(model: m, zatvori: {})
+        case "duel-izazov": DuelIzazov(model: m)
+        default: DuelArena(model: m, zatvori: {})
+        }
+    }
+}
+#endif
 
 /// Izazovi bez čekanja u Areni: koji čekaju mene (igraj), koje sam poslao (čeka se rival) i završeni (ishod).
 private struct MojiIzazovi: View {
@@ -603,7 +591,7 @@ private struct MojiIzazovi: View {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(z.rivalIme).font(.tekst(16, .bold))
-                                Text(z.naMeni ? "Izazvao te je · \(z.on) poena" : z.zavrsen ? "\(z.ja) – \(z.on)" : "Čeka se da odigra · ti \(z.ja)")
+                                Text(z.naMeni ? "Izazov, \(z.on) \(Jezik.poena(z.on))" : z.zavrsen ? "\(z.ja) – \(z.on)" : "Čeka se da odigra, ti \(z.ja)")
                                     .font(.tekst(13)).foregroundStyle(Color.sivaTekst)
                             }
                             Spacer()

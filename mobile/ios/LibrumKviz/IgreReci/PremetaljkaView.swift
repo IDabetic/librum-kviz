@@ -34,7 +34,7 @@ struct PremetaljkaView: View {
                 VStack(spacing: 16) {
                     napredakTraka
                     if s.gotovo && soba == nil {
-                        KrajIgreReci(igra: .premetaljka, resio: resio, resenje: "Glavna reč: \(z.glavna.uppercased()) · našao si \(s.nadjene.count) od \(z.reci.count)",
+                        KrajIgreReci(igra: .premetaljka, resio: resio, resenje: "Glavna reč: \(z.glavna.uppercased()), nađeno \(s.nadjene.count) od \(z.reci.count)",
                                      sekundi: s.sekundi, ishod: ishod)
                         propustene
                     } else {
@@ -56,7 +56,7 @@ struct PremetaljkaView: View {
         }
         .overlay {
             if potvrdaKraja {
-                Dijalog(naslov: "Završiti igru?", tekst: resio ? "Rezultat ide na rang listu sa \(s.nadjene.count) reči." : "Glavnu reč još nisi našao. Posle kraja vidiš sve reči.",
+                Dijalog(naslov: "Završiti igru?", tekst: resio ? "Rezultat ide na rang listu sa \(s.nadjene.count) reči." : "Glavna reč još nije nađena. Posle kraja vidiš sve reči.",
                         potvrda: "Završi", odustani: "Igraj još", opasno: false) {
                     potvrdaKraja = false
                     zavrsi()
@@ -72,7 +72,7 @@ struct PremetaljkaView: View {
                 Text(resio ? "Glavna reč je nađena" : "Glavna reč: 7 slova").font(.tekst(13)).foregroundStyle(resio ? Color.teal : Color.sivaTekst)
             }
             Spacer()
-            Text("\(poeni)").font(.naslov(24)).monospacedDigit().accessibilityLabel("\(poeni) poena")
+            Text("\(poeni)").font(.naslov(24)).monospacedDigit().accessibilityLabel("\(poeni) \(Jezik.poena(poeni))")
         }
         .padding(14).mirna()
     }
@@ -132,7 +132,6 @@ struct PremetaljkaView: View {
                 .foregroundStyle(jako ? Color.naMastilu : Color.mastilo)
                 .frame(width: 58, height: 52)
                 .background(jako ? Color.mastilo : Color.kartica, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
         }
         .buttonStyle(BezPrigusenja())
         .accessibilityLabel(opis)
@@ -142,7 +141,7 @@ struct PremetaljkaView: View {
         VStack(alignment: .leading, spacing: 8) {
             if !s.nadjene.isEmpty {
                 Oznaka(tekst: "Nađene reči")
-                Text(s.nadjene.sorted { ($0.count, $0) > ($1.count, $1) }.map { $0.uppercased() }.joined(separator: " · "))
+                Text(s.nadjene.sorted { ($0.count, $0) > ($1.count, $1) }.map { $0.uppercased() }.joined(separator: ", "))
                     .font(.tekst(15, .semibold)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -154,7 +153,7 @@ struct PremetaljkaView: View {
         if !ostale.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Oznaka(tekst: "Propuštene reči")
-                Text(ostale.map { $0.uppercased() }.joined(separator: " · ")).font(.tekst(15)).foregroundStyle(Color.sivaTekst)
+                Text(ostale.map { $0.uppercased() }.joined(separator: ", ")).font(.tekst(15)).foregroundStyle(Color.sivaTekst)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -170,7 +169,7 @@ struct PremetaljkaView: View {
         let r = unos
         defer { izabrana = [] }
         guard r.count >= 3 else { return pogresno("Najmanje tri slova.") }
-        guard !s.nadjene.contains(r) else { return pogresno("Tu reč si već našao.") }
+        guard !s.nadjene.contains(r) else { return pogresno("Ta reč je već nađena.") }
         guard z.reci.contains(r) else { return pogresno(RecnikReci.postoji(r) ? "Te reči nema na današnjem spisku." : "Te reči nema u rečniku.") }
         s.nadjene.append(r)
         if s.nagovestaj != nil { s.nagovestaj = nil }

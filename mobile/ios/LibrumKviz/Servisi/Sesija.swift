@@ -139,6 +139,13 @@ final class Sesija {
         avatar = novi; sacuvajLicno()
     }
 
+    /// Cover ide i na profil na serveru, da ga vide drugi. Dok kolona ne postoji (scripts/2026-12-24_cover-profila.sql) ostaje samo na telefonu.
+    func sacuvajCover(_ broj: Int) async {
+        guard let id = korisnikId, let t = try? await vazeciToken() else { return }
+        struct Red: Decodable { let id: String }
+        let _: [Red]? = try? await api.azuriraj("profiles", filter: [URLQueryItem(name: "id", value: "eq.\(id)")], polja: ["cover": broj], token: t)
+    }
+
     /// Rezultat partije za rang liste po igri (tabela rezultati_igara). Bez naloga se ništa ne šalje.
     func upisiRezultat(igra: String, poeni: Int, tacnih: Int, netacnih: Int, prosekMs: Int?, pomoc: String? = nil, nacin: String? = nil, izdaja: Int? = nil) async {
         guard let id = korisnikId, let t = try? await vazeciToken() else { return }

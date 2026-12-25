@@ -29,10 +29,7 @@ struct StanjeEkrana: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            MaskotaSlika(maskota: maskota, velicina: 110)
-                .frame(width: 140, height: 140)
-                .background(Color.kartica, in: Circle())
-                .overlay(Circle().stroke(Color.mastilo, lineWidth: 2.5))
+            LikNaPolici(maskota: maskota).padding(.bottom, 6)
             Naslov(tekst: naslov, velicina: 26).multilineTextAlignment(.center)
             Text(tekst).font(.tekst(15)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
             if let dugme, let radnja {
@@ -66,23 +63,18 @@ struct OfflineTraka: View {
     }
 }
 
-/// Maskota sa oblačićem, kao „Mimi kaže” u kitu.
+/// Lik i njegova rečenica, bez oblačića.
 struct MaskotaKaze: View {
     let maskota: Maskota
     let tekst: String
-    var boja: Color = .roze
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            MaskotaSlika(maskota: maskota, velicina: 54)
+        HStack(alignment: .center, spacing: 12) {
+            AvatarSlika(avatar: maskota.avatar, velicina: 56)
             VStack(alignment: .leading, spacing: 3) {
-                Oznaka(tekst: "\(maskota.rawValue) kaže", boja: boja)
                 Text(tekst).font(.tekst(14, .semibold)).foregroundStyle(Color.mastilo).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
         }
         .accessibilityElement(children: .combine)
     }
@@ -197,13 +189,11 @@ struct DonjiList<Sadrzaj: View>: View {
             .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 28)
             .frame(maxWidth: .infinity)
             .background(Color.krem, in: UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
-            .overlay(UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous).stroke(Color.mastilo, lineWidth: 2.5))
             // Vlasnik 04.11: list se zatvara i X-om gore desno, ne samo dodirom van njega.
             .overlay(alignment: .topTrailing) {
                 Button(action: zatvori) {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.mastilo)
                         .frame(width: 32, height: 32).background(Color.kartica, in: Circle())
-                        .overlay(Circle().stroke(Color.mastilo, lineWidth: 1.5))
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).padding(.top, 8).padding(.trailing, 10)
@@ -309,14 +299,8 @@ struct PomocDugme: View {
             iskoriscenaUPartiji = true
             withAnimation { radnja() }
         } label: {
-            Image(systemName: ikonica).font(.system(size: 20, weight: .semibold)).foregroundStyle(tamno ? Color.tinta : Color.mastilo)
-                .frame(maxWidth: .infinity).frame(height: 54)
-                .background(tamno ? Color.white : Color.kartica, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(tamno ? Color.tinta : Color.mastilo, lineWidth: 2))
-                .overlay(alignment: .topTrailing) {
-                    Text("\(ostalo)").font(.tekst(11, .bold)).foregroundStyle(Color.naMastilu).frame(minWidth: 20, minHeight: 20)
-                        .background(Color.mastilo, in: Circle()).offset(x: 6, y: -6)
-                }
+            Image(systemName: ikonica).font(.system(size: 23, weight: .semibold)).foregroundStyle(tamno ? Color.white : Color.mastilo)
+                .frame(maxWidth: .infinity).frame(height: 48).contentShape(Rectangle())
         }
         .buttonStyle(BezPrigusenja())
         .disabled(!moze)
@@ -338,7 +322,7 @@ struct PomocNapomena: View {
             } else if ostalo == 0, let novi = napredak.sledeciFondPomoci(sada: k.date) {
                 "Danas nema više pomoći. Novih \(napredak.fondPomoci) za \(Self.za(novi, od: k.date))."
             } else {
-                "Jedna pomoć po partiji · danas još \(ostalo) od \(napredak.fondPomoci) za sve igre"
+                "Jedna pomoć po partiji, danas još \(ostalo) od \(napredak.fondPomoci)."
             }
             Text(tekst).font(.tekst(12, .semibold)).foregroundStyle(Color.sivaTekst).frame(maxWidth: .infinity)
         }
@@ -351,7 +335,7 @@ struct PomocNapomena: View {
 }
 
 /// Avatar igrača. Novi izbor su likovi sa Knjigopolisa (oznaka „s3:2:4”, fajl avatari/s3_2_4.jpg);
-/// stari profili sa veba imaju životinje („animal_07.png”), pa i one moraju da se prikažu.
+/// stari profili sa veba imaju životinje („animal_07.png”), a svaka uvek dobija istog lika iz baze.
 struct AvatarSlika: View {
     let avatar: String?
     var velicina: CGFloat = 44
@@ -364,24 +348,25 @@ struct AvatarSlika: View {
         return l
     }()
 
+    /// Igrači koje vodi računar: svako ime ima svog lika.
+    static func bota(_ ime: String) -> String {
+        ["Mimi": "s3:4:3", "Zig": "s1:4:1", "Bloop": "s1:0:4", "Lumi": "s1:1:2", "Luna": "s1:5:4", "Max": "s1:3:3", "Sara": "s1:8:5",
+         "Đole": "s1:1:3", "Ana": "s1:0:5", "Pera": "s1:2:1", "Mila": "s1:7:7"][ime] ?? "s1:4:8"
+    }
+
     static func slika(_ avatar: String?) -> UIImage? {
-        guard let a = avatar, !a.isEmpty else { return nil }
-        if a.hasPrefix("animal_") { return UIImage(named: a.replacingOccurrences(of: ".png", with: "")) }
-        let ime = a.replacingOccurrences(of: ":", with: "_")
+        guard let a = avatar, !a.isEmpty, !svi.isEmpty else { return nil }
+        let oznaka = a.hasPrefix("animal_") ? svi[(Int(a.filter(\.isNumber)) ?? 0) * 7 % max(1, svi.count)] : a
+        let ime = oznaka.replacingOccurrences(of: ":", with: "_")
         return Bundle.main.path(forResource: ime, ofType: "jpg", inDirectory: "avatari").flatMap(UIImage.init(contentsOfFile:))
     }
 
     var body: some View {
         Group {
-            if let ui = Self.slika(avatar) {
-                Image(uiImage: ui).resizable().scaledToFill()
-            } else {
-                MaskotaSlika(maskota: maskota, velicina: velicina * 0.8).frame(width: velicina, height: velicina).background(Color.roze)
-            }
+            if let ui = Self.slika(avatar) ?? Self.slika(maskota.avatar) { Image(uiImage: ui).resizable().scaledToFill() } else { Color.nebo }
         }
         .frame(width: velicina, height: velicina)
         .clipShape(Circle())
-        .overlay(Circle().stroke(Color.mastilo, lineWidth: velicina > 60 ? 3 : 2))
         .accessibilityHidden(true)
     }
 }
@@ -429,9 +414,7 @@ struct UcitavanjeMaskota: View {
         TimelineView(.animation(paused: manjeKretanja)) { t in
             let v = t.date.timeIntervalSinceReferenceDate
             VStack(spacing: 10) {
-                MaskotaSlika(maskota: maskota, velicina: velicina)
-                    .offset(y: manjeKretanja ? 0 : -abs(sin(v * 3.2)) * 14)
-                    .scaleEffect(x: 1 + (manjeKretanja ? 0 : max(0, cos(v * 6.4)) * 0.04), y: 1)
+                LikNaPolici(maskota: maskota, velicina: velicina, izron: manjeKretanja ? 1 : 0.55 + 0.45 * abs(sin(v * 1.6)))
                 HStack(spacing: 6) {
                     ForEach(0..<3, id: \.self) { i in
                         Circle().fill(Color.mastilo).frame(width: 8, height: 8)

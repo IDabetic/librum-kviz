@@ -1,3 +1,4 @@
+import { vokativ } from '@/lib/vokativ'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import Header from '@/components/Header'
@@ -14,15 +15,15 @@ export const metadata: Metadata = {
     'brzi kviz', 'kviz 60 sekundi', 'tačno netačno kviz', 'brzinski kviz',
     'kratki kviz', 'online tačno netačno', 'kviz za minut', 'kviz za pauzu',
     'zabavni brzi kviz', 'kviz za telefon', 'kviz od 60 sekundi',
-    'Librum kviz',
+    'Librum igre',
   ],
   alternates: { canonical: '/brzi-kviz' },
   openGraph: {
-    title: 'Brzi kviz – tačno netačno za 60 sekundi | Librum Kviz',
+    title: 'Brzi kviz – tačno netačno za 60 sekundi | Librum igre',
     description: 'Tvrdnje, 60 sekundi, koliko stigneš. Brzinski kviz za pauzu.',
     url: 'https://kviz.librum.club/brzi-kviz',
     type: 'website',
-    images: ['/og-share.jpg?v=6'],
+    images: ['/og-share.jpg?v=7'],
   },
 }
 
@@ -153,7 +154,7 @@ export default async function BrziKvizLanding() {
         </Link>
 
         <p className="text-center text-[11px] mt-5" style={{ color: 'var(--ink-2)' }}>
-          {profile?.first_name ? `Spreman/na, ${profile.first_name}?` : 'Spreman/na?'}
+          {vokativ(profile?.first_name) ? `Krećemo, ${vokativ(profile?.first_name)}?` : 'Krećemo?'}
         </p>
       </main>
       <GameSeoContent game="brzi" />

@@ -1,4 +1,4 @@
-// Obaveštenja za aplikaciju Librum kviz: izazov na duel i novi pratilac.
+// Obaveštenja za aplikaciju Librum igre: izazov na duel i novi pratilac.
 // Poziva je okidač obavesti_okidac (pg_net) na INSERT u `izazovi` i `pracenja` (telo: { type, table, record }),
 // vidi scripts/2026-11-05_push-obavestenja.sql. Objavljuje se sa verify_jwt=false: proverava deljenu tajnu sama.
 // iOS ide direktno na APNs (ključ AuthKey p8), Android preko Firebase Cloud Messaging HTTP v1

@@ -92,3 +92,6 @@ export function segment(key: string) {
 export function jeSegment(key: unknown): key is SegmentKey {
   return typeof key === 'string' && SEGMENT_KLJUCEVI.includes(key as SegmentKey)
 }
+
+/** Korica igre (public/korice) koja predstavlja segment. */
+export const KORICA_SEGMENTA: Record<string, string> = { pro: 'pro', book: 'book', vesanje: 'vesanje' }

@@ -264,7 +264,7 @@ final class OsvajanjeModel {
         // Neko je upravo ispunio misiju: moj tim fanfara, rival uzbuna.
         for (t, _) in n.misijaOd ?? [:] where stari.misijaOd?[t] == nil {
             Zvuk.pusti(t == ja ? .misija : .uzbuna, jacina: 0.5)
-            if t != ja, let i = n.igraci.first(where: { $0.tim == t }) { javi("\(i.ime) je ispunio tajnu misiju!") }
+            if t != ja, let i = n.igraci.first(where: { $0.tim == t }) { javi("\(i.ime) ispunjava tajnu misiju!") }
         }
     }
 
@@ -511,7 +511,7 @@ final class OsvajanjeModel {
         stanje = stanje.izdaj(t, v).posalji("Izdaja!", od: stanje.trenutni.id)
         objavi(stanje)
         meta = id
-        javi("Savez je prekinut. Gubiš sve karte, a svi vide da si izdao.")
+        javi("Savez je prekinut. Gubiš sve karte, a svi vide izdaju.")
     }
 
     func odustaniOdIzdaje() { izdajaZa = nil }
@@ -523,7 +523,7 @@ final class OsvajanjeModel {
         }
         stanje = novo.posalji("Dogovoreno!", od: p.id)
         objavi(stanje)
-        javi("Dao si \(k.naziv), dobio \(dobio.naziv)")
+        javi("Razmena: daješ \(k.naziv), dobijaš \(dobio.naziv)")
     }
 
     func ultimatum(_ kuda: String) {
@@ -590,7 +590,7 @@ final class OsvajanjeModel {
         Zvuk.pusti(.povlacenje, jacina: 0.45)
         bitka = nil
         stanje = stanje.postaviUlog(0)
-        javi("Povukao si se iz \(Mapa.oblast(b.kuda).ime). Vojska je sačuvana, potez je gotov.")
+        javi("Povlačenje, \(Mapa.oblast(b.kuda).ime). Vojska je sačuvana, potez je gotov.")
         krajPoteza()
     }
 
@@ -611,7 +611,7 @@ final class OsvajanjeModel {
         case .napad:
             if utvrdjivanje { return "Marš: izaberi državu, pa svoju do 3 koraka dalje" }
             if biraPohod { return "Pohod: dodirni državu u regionu koji osvajaš" }
-            if izabrana == nil { return "1. Dodirni svoju državu sa žutom ivicom: odatle napadaš · bitka \(stanje.bitaka + 1)/\(stanje.napadaPoPotezu)" }
+            if izabrana == nil { return "1. Dodirni svoju državu sa žutom ivicom: odatle napadaš (bitka \(stanje.bitaka + 1) od \(stanje.napadaPoPotezu))." }
             return meta == nil ? "2. Napadaš iz: \(Mapa.oblast(izabrana!).ime). Dodirni koga napadaš (isprekidana ivica)." : ""
         default: return "Snabdevanje…"
         }
@@ -956,7 +956,7 @@ final class OsvajanjeModel {
         let novo = stanje.isteklo(ja.id)
         izabrana = nil; meta = nil; utvrdjivanje = false
         if novo.igraci.first(where: { $0.id == ja.id })?.ispao == true {
-            javi("Ispao si: tri poteza zaredom bez napada.")
+            javi("Za tebe je kraj: tri poteza zaredom bez napada.")
             if veza == nil { var kraj = novo; kraj.faza = .kraj; stanje = kraj; return }
         } else if stanje.bitaka == 0 {
             javi("Vreme je isteklo, potez prelazi dalje (\(novo.propusteno?[ja.id] ?? 0)/\(Pravila.propustenihDoIspadanja)).")
@@ -980,7 +980,7 @@ final class OsvajanjeModel {
     /// Zašto iz svoje države ne može da se napadne (inače bi dodir izgledao kao da ne radi).
     private func razlogBezNapada(_ id: String) -> String {
         let ime = Mapa.oblast(id).ime
-        if stanje.bitaka >= stanje.napadaPoPotezu { return "Iskoristio si sve napade u ovom potezu. Završi potez." }
+        if stanje.bitaka >= stanje.napadaPoPotezu { return "Nema više napada u ovom potezu. Završi potez." }
         if (stanje.oblasti[id]?.vojske ?? 0) < 2 { return "\(ime) ima 1 vojsku, za napad trebaju 2. Prebaci vojske dugmetom Utvrdi." }
         return "\(ime) nema suseda za napad."
     }
@@ -1247,7 +1247,7 @@ final class OsvajanjeModel {
             let prihvata = bot && novo.botPrihvataSavez(bot: za.tim, od: ja.tim)
             novo = novo.predloziSavez(od: ja.tim, za: za.tim, prihvata: prihvata)
             if bot { novo = novo.posalji(prihvata ? "Može, savez!" : "Ne ovaj put.", od: za.id) }
-            if novo.uSavezu(ja.tim, za.tim) { javi("Savez sa \(za.ime) do kraja igre!"); Zvuk.pusti(.savez, jacina: 0.5) }
+            if novo.uSavezu(ja.tim, za.tim) { javi("\(za.ime) i ti ste u savezu do kraja igre!"); Zvuk.pusti(.savez, jacina: 0.5) }
         }
         stanje = novo
         guard let veza else { return }
@@ -1351,7 +1351,7 @@ final class OsvajanjeModel {
     func posaljiPomoc(za p: Igrac) {
         guard covekNaPotezu, let t = mojTim else { javi("Pomoć šalješ na svom potezu"); return }
         guard let (a, b) = stanje.putPomoci(od: t, za: p.tim), let novo = stanje.posaljiPomoc(od: t, za: p.tim) else {
-            javi("Nema granice sa \(p.ime) gde imaš bar \(Pravila.vojskiPomociSavezniku + 1) vojske, ili si već slao u ovom krugu"); return
+            javi("\(p.ime): nema granice gde imaš bar \(Pravila.vojskiPomociSavezniku + 1) vojske, ili je pomoć već poslata u ovom krugu"); return
         }
         Zvuk.pusti(.pojacanja, jacina: 0.45)
         stanje = novo.posalji("Šaljem pomoć!", od: stanje.trenutni.id)
@@ -1523,6 +1523,8 @@ final class OsvajanjeModel {
             }
         }
     }
+
+    func skloniPoruku() { poruka = nil }
 
     func javi(_ tekst: String) {
         poruka = tekst

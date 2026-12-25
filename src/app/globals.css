@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Librum kviz — čist, moderan izgled u Librum paleti (librum.rs / librum.club):
+/* Librum igre — čist, moderan izgled u Librum paleti (librum.rs / librum.club):
    bela/tamna površina, tanke ivice, meke senke, Rubik. Sve boje su promenljive
    ispod, pa tamna tema samo menja :root. Imena tokena ostaju stara da strane
    ne traže prepravku. Ažurirano: 2026-11-05, v3 (tamna tema). */
@@ -129,13 +129,13 @@ body {
 h1, h2, h3, .naslov {
   font-family: var(--font-archivo), "Rubik", system-ui, sans-serif;
   font-style: normal;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
   text-wrap: balance;
 }
 h4 { font-weight: 600; letter-spacing: -0.01em; }
-h1 em, h2 em, .naslov em { font-style: italic; font-weight: 600; color: var(--brand); }
+h1 em, h2 em, .naslov em { font-style: normal; color: var(--brand); }
 
 ::selection { background: #FDC361; color: #14152B; }
 
@@ -321,3 +321,30 @@ button:disabled,
   :root:not([data-theme="light"]) .logo-svetli { display: none; }
   :root:not([data-theme="light"]) .logo-tamni { display: block; }
 }
+
+/* Polica: ista kao u aplikaciji. Daska je deo svake stavke, pa ide celom širinom i kad se red prevlači. */
+.polica { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.polica::-webkit-scrollbar { display: none; }
+.polica-red { display: flex; width: max-content; min-width: 100%; padding: 14px max(16px, calc((100vw - 1152px) / 2 + 24px)) 4px; }
+.polica-red > li { width: min(40vw, 176px); box-sizing: content-box; padding-right: 18px; scroll-snap-align: start; scroll-margin-left: max(16px, calc((100vw - 1152px) / 2 + 24px)); }
+.polica-red > li:last-child { padding-right: 0; }
+.polica-knjiga { display: block; transform-origin: bottom; transition: transform .28s cubic-bezier(.2,.9,.3,1.25); }
+.polica-knjiga img { display: block; width: 100%; height: auto; }
+.polica-red > li:hover .polica-knjiga { transform: translateY(-10px) rotate(-1.5deg); }
+.polica-daska { display: block; height: 10px; margin: 0 -18px 0 0; background: var(--ink); position: relative; }
+.polica-red > li:first-child .polica-daska { margin-left: -100vw; }
+.polica-red > li:last-child .polica-daska { margin-right: -100vw; }
+
+/* Naslovna polica: telefon stoji među knjigama. */
+.izlog { display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 1vw, 14px); border-bottom: clamp(10px, 1.2vw, 16px) solid var(--ink); overflow: hidden; padding-top: 30px; }
+.izlog > * { flex: none; }
+.izlog img { display: block; width: 100%; height: auto; }
+.hrbat { border-radius: 8px 8px 3px 3px; position: relative; align-items: center; padding-top: 46px; font-weight: 800; letter-spacing: -0.02em; writing-mode: vertical-rl; }
+.hrbat::before { content: ''; position: absolute; top: 18px; left: 0; right: 0; height: 12px; border-top: 3px solid currentColor; border-bottom: 3px solid currentColor; opacity: .5; }
+
+@media (prefers-reduced-motion: reduce) { .polica-knjiga { transition: none; } .polica-red > li:hover .polica-knjiga { transform: none; } }
+
+.pitanje summary { list-style: none; }
+.pitanje summary::-webkit-details-marker { display: none; }
+.pitanje svg { transition: transform .2s ease; }
+.pitanje[open] svg { transform: rotate(45deg); }

@@ -366,13 +366,13 @@ export default function SurvivorGame() {
         const lls = ['fiftyFifty', 'skip', 'extraTime'] as const
         const award = lls[Math.floor(Math.random() * lls.length)]
         setLifelines(l => ({ ...l, [award]: l[award] + 1 }))
-        setMilestone(`Preživeo/la si ${newReached} pitanja! +${MILESTONE_LIVES_BONUS} života + bonus pomoć`)
+        setMilestone(`Stiže pitanje ${newReached + 1}! +${MILESTONE_LIVES_BONUS} života + bonus pomoć`)
         setTimeout(() => setMilestone(null), 3500)
       } else if ([10, 25, 100, 200, 300, 500, 1000].includes(newReached)) {
         const msgs: Record<number, string> = {
           10:  'Krenulo je! 10 pitanja.',
           25:  'Dobro ide! 25 pitanja.',
-          100: 'Stigao/la si do 100 pitanja.',
+          100: 'Svih 100 pitanja je iza tebe.',
           200: 'Ovo je već ozbiljan maraton znanja.',
           300: 'Ulaziš u zonu najjačih igrača.',
           500: 'Librum legenda u nastajanju.',

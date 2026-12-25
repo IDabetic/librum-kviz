@@ -34,9 +34,9 @@ struct Ulica: View {
         return x - x.rounded(.down)
     }
 
-    static let odeca: [UInt32] = [0x12907E, 0xE5674F, 0x2F4A7A, 0xF4A33C, 0x6D4BC9, 0x7A8794, 0xFF5FA2]
+    static let odeca: [UInt32] = [0x1B7A5A, 0xE5674F, 0x2F4A7A, 0xF6C9A8, 0x24347A, 0x7A8794, 0xD2441F]
     static let koza: [UInt32] = [0xF2C9A0, 0xD9A06B, 0x9C6B45, 0xF7D7B5]
-    static let karoserija: [UInt32] = [0xE5385C, 0x6EC3F2, 0x12907E, 0x7A8794, 0x2F4A7A]
+    static let karoserija: [UInt32] = [0x77263D, 0xC5D4EF, 0x1B7A5A, 0x7A8794, 0x2F4A7A]
 
     /// Jedna traka: u svakom „slotu” od `razmak` sekundi možda krene jedan prolaznik i pređe ceo ekran.
     private static func traka(_ ctx: GraphicsContext, _ size: CGSize, _ t: Double, visina: CGFloat,
@@ -138,9 +138,9 @@ struct Ulica: View {
         case 3, 4:
             c.fill(Path(roundedRect: CGRect(x: L * 0.24, y: -h * 0.78, width: L * 0.2, height: h * 0.28), cornerRadius: h * 0.06), with: .color(staklo))
             if vrsta == 4 {
-                c.fill(Path(CGRect(x: -L / 2, y: -h * 0.6, width: L * 0.78, height: h * 0.12)), with: .color(Color(hex: 0xE5385C)))
+                c.fill(Path(CGRect(x: -L / 2, y: -h * 0.6, width: L * 0.78, height: h * 0.12)), with: .color(Color(hex: 0x77263D)))
                 let trepce = Int(t * 4) % 2 == 0
-                c.fill(Path(roundedRect: CGRect(x: -L * 0.05, y: -h * 1.3, width: h * 0.25, height: h * 0.15), cornerRadius: h * 0.04), with: .color(trepce ? Color(hex: 0x3A7BFF) : Color(hex: 0xE5385C)))
+                c.fill(Path(roundedRect: CGRect(x: -L * 0.05, y: -h * 1.3, width: h * 0.25, height: h * 0.15), cornerRadius: h * 0.04), with: .color(trepce ? Color(hex: 0x3A7BFF) : Color(hex: 0x77263D)))
             }
         case 5:
             for i in 0..<6 { c.fill(Path(roundedRect: CGRect(x: -L / 2 + L * 0.05 + CGFloat(i) * L * 0.15, y: -h * 1.1, width: L * 0.12, height: h * 0.38), cornerRadius: h * 0.05), with: .color(staklo)) }

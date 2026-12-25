@@ -538,7 +538,7 @@ private fun PodeliRundu(o: Karijera.IshodRunde, firma: Karijera.Firma) {
         }
         Dugme("Pošalji drugima", vrsta = VrstaDugmeta.SEKUNDARNO) {
             runCatching { k.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(android.content.Intent.EXTRA_TEXT, "$tekstObjave u Librum kvizu. https://kviz.librum.club"), "Podeli rezultat")) }
+                .putExtra(android.content.Intent.EXTRA_TEXT, "$tekstObjave u Librum igrama. https://kviz.librum.club"), "Podeli rezultat")) }
         }
     } }
 }

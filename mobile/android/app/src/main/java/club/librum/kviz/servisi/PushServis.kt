@@ -33,7 +33,7 @@ class PushServis : FirebaseMessagingService() {
 
     override fun onMessageReceived(poruka: RemoteMessage) {
         val n = poruka.notification ?: return
-        Push.prikazi(applicationContext, n.title ?: "Librum kviz", n.body.orEmpty(), poruka.data)
+        Push.prikazi(applicationContext, n.title ?: "Librum igre", n.body.orEmpty(), poruka.data)
     }
 }
 

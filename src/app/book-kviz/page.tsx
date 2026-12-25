@@ -1,3 +1,4 @@
+import { vokativ } from '@/lib/vokativ'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import Header from '@/components/Header'
@@ -16,15 +17,15 @@ export const metadata: Metadata = {
     'kviz o književnim likovima', 'kviz o žanrovima',
     'proveri znanje iz književnosti', 'koji književni žanr najbolje poznaješ',
     'test znanja iz književnosti', 'ljubitelji knjiga kviz', 'kviz za čitaoce',
-    'Librum kviz',
+    'Librum igre',
   ],
   alternates: { canonical: '/book-kviz' },
   openGraph: {
-    title: 'Book kviz – kviz iz književnosti | Librum Kviz',
+    title: 'Book kviz – kviz iz književnosti | Librum igre',
     description: 'Pitanja iz svih književnih žanrova. Saznaj koji žanr najbolje poznaješ.',
     url: 'https://kviz.librum.club/book-kviz',
     type: 'website',
-    images: ['/og-share.jpg?v=6'],
+    images: ['/og-share.jpg?v=7'],
   },
 }
 
@@ -149,7 +150,7 @@ export default async function BookKvizLanding() {
         )}
 
         <p className="text-center text-[11px] mt-5" style={{ color: 'var(--ink-2)' }}>
-          {profile?.first_name ? `Spreman/na, ${profile.first_name}?` : 'Spreman/na?'}
+          {vokativ(profile?.first_name) ? `Krećemo, ${vokativ(profile?.first_name)}?` : 'Krećemo?'}
         </p>
       </main>
       <GameSeoContent game="book" />

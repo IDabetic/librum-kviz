@@ -37,13 +37,13 @@ struct ReprodukcijaView: View {
                             let vlasnici = istorija[max(0, i)]
                             for o in Mapa.oblasti where stanje.oblasti[o.id] != nil {
                                 guard let put = PutanjeMape.sve[o.id] else { continue }
-                                let boja = vlasnici[o.id].flatMap { t in stanje.igraci.first { $0.tim == t } }.map { Color(hex: $0.boja) } ?? Color(hex: 0xE8E2D2)
+                                let boja = vlasnici[o.id].flatMap { t in stanje.igraci.first { $0.tim == t } }.map { Color(hex: $0.boja) } ?? Color(hex: 0xF7F3E6)
                                 ctx.fill(put, with: .color(boja))
                                 ctx.stroke(put, with: .color(.white), lineWidth: 0.8 / k)
                             }
                         }
                         .aspectRatio(okvirIgre.width / okvirIgre.height, contentMode: .fit)
-                        .background(Color(hex: 0xE3EDF2), in: RoundedRectangle(cornerRadius: 16))
+                        .background(MapaView.okean, in: RoundedRectangle(cornerRadius: 16))
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel("Reprodukcija partije, korak \(i + 1) od \(istorija.count)")
                         ProgressView(value: Double(i + 1), total: Double(istorija.count)).tint(Color.zuta)

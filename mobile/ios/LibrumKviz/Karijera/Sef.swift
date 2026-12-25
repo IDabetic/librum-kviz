@@ -383,26 +383,3 @@ enum Sef {
         return switch o.vrsta { case .zadatak: "Karijera_Sef_korporacija_kafa"; case .haos: "Karijera_Sef_korporacija_sok"; case .upad: "Karijera_Sef_korporacija_nervozan" }
     }
 }
-
-/// Šef sa oblačićem: pojavi se posle odgovora u Korporaciji, dodir ga zatvara.
-struct SefKaze: View {
-    let povod: Sef.Povod
-    let tekst: String
-    var lik = "korporacija"
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            Image(Sef.slika(povod, lik: lik, smeh: Sef.jeSmeh(tekst))).resizable().scaledToFit().frame(width: 80, height: 96).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Oznaka(tekst: Sef.lik(lik).zensko ? "Šefica kaže" : "Šef kaže", boja: povod == .tacno ? .teal : .crvena)
-                // Najviše dva reda (vlasnik 05.11); rečenice su ≤ 52 znaka, test `testDvaReda`.
-                Text(tekst).font(.tekst(15, .bold)).foregroundStyle(Color.mastilo).lineLimit(2).minimumScaleFactor(0.85)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.kartica, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mastilo, lineWidth: 2))
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(Sef.lik(lik).zensko ? "Šefica" : "Šef") kaže: \(tekst)")
-    }
-}

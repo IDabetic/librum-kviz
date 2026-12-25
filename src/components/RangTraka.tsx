@@ -40,7 +40,7 @@ export function RangTraka() {
         aria-label="Rang lista Osvajača ove nedelje, otvori celu listu">
         <span className="flex items-center gap-2 font-semibold shrink-0" style={{ color: 'var(--brand)' }}>
           <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#5DBF94' }} aria-hidden />
-          Rang uživo · Osvajač
+          Rang uživo, Osvajač
         </span>
         {(redovi ?? []).map(r => (
           <span key={r.user_id} className="flex items-center gap-1.5 shrink-0">

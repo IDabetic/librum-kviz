@@ -1,12 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
-import Header from '@/components/Header'
-import Footer from '@/components/Footer'
+import { Strana } from '@/components/Strana'
 import { createClient } from '@/lib/supabase/client'
-import { IconBack, IconCheck, IconWrong, IconLock, IconHint } from '@/components/icons'
-import { AKTIVNI_SEGMENTI, segment, jePojam, VESANJE_KATEGORIJE, type SegmentKey } from '@/lib/segmenti'
+import { AKTIVNI_SEGMENTI, KORICA_SEGMENTA, segment, jePojam, VESANJE_KATEGORIJE, type SegmentKey } from '@/lib/segmenti'
 
 // Strana na kojoj prijavljen korisnik šalje pitanja u kviz: prvo bira
 // segment (fond pitanja), pa ili popuni obrazac za jedno pitanje ili
@@ -45,7 +44,7 @@ type Rezultat = {
 }
 
 const GRESKE: Record<string, string> = {
-  unauth: 'Nisi prijavljen. Prijavi se pa pokušaj ponovo.',
+  unauth: 'Potrebna je prijava. Prijavi se pa pokušaj ponovo.',
   blocked: 'Tvoj nalog je blokiran za slanje pitanja.',
   'rate-limited': 'Previše pokušaja zaredom. Sačekaj minut pa probaj opet.',
   'bad-segment': 'Nepoznat segment kviza.',
@@ -54,7 +53,7 @@ const GRESKE: Record<string, string> = {
   'too-large': 'Fajl je prevelik.',
   'bad-json': 'Podaci nisu ispravni.',
   'pending-limit': 'Imaš previše predloga koji čekaju proveru. Sačekaj da ih urednik pregleda.',
-  'daily-limit': 'Dostigao si dnevnu granicu slanja. Nastavi sutra.',
+  'daily-limit': 'Dnevna granica slanja je dostignuta. Nastavi sutra.',
   'rpc-failed': 'Greška na serveru. Pokušaj ponovo.',
   'no-file': 'Nije izabran fajl.',
   'neispravan-fajl': 'Fajl se ne može pročitati. Da li je zaista Excel ili CSV?',
@@ -168,7 +167,7 @@ const ZIVA_PORUKA: Record<string, string> = {
 function ZivaNapomena({ nalaz }: { nalaz: Nalaz | null }) {
   if (!nalaz || !ZIVA_PORUKA[nalaz.status]) return null
   return (
-    <div className="rounded-2xl px-4 py-2.5 mt-2 text-[12px] leading-relaxed"
+    <div className="rounded-2xl px-4 py-2.5 mt-2 text-[14px] leading-relaxed"
       style={{ background: 'var(--warn-50)', color: 'var(--warn-t)' }}>
       {ZIVA_PORUKA[nalaz.status]}
       {nalaz.match && <div className="mt-0.5 font-semibold">„{nalaz.match}”</div>}
@@ -185,99 +184,38 @@ export default function DodajPitanjaPage() {
     createClient().auth.getUser().then(({ data: { user } }) => setAuth(user ? 'da' : 'ne'))
   }, [])
 
-  const s = segment(seg)
-
   return (
-    <div className="min-h-screen">
-      <Header />
-
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        <Link href="/#igre"
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium mb-6 transition-opacity hover:opacity-70"
-          style={{ color: 'var(--ok)' }}>
-          <IconBack size={16} strokeWidth={2.2} />
-          Igre
-        </Link>
-
-        <div className="text-center mb-10">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
-            style={{ background: 'var(--warn-50)' }}>
-            <IconHint size={26} className="text-[var(--warn-t)]" strokeWidth={2.2} />
+    <Strana boja="zelena" naslov="Dodaj pitanja" korice={['pro', 'book', 'vesanje']}
+      uvod="Tvoje pitanje, tvoje ime ispod njega. Pošalji jedno ili ceo fajl odjednom."
+      dodatak={auth === 'da' ? <Link href="/moja-pitanja" className="btn btn-lg" style={{ background: '#FFFFFF', color: '#14152B' }}>Moja pitanja</Link> : undefined}>
+      {auth === 'proverava' && <p role="status" className="text-[17px]" style={{ color: 'var(--ink-2)' }}>Učitavanje…</p>}
+      {auth === 'ne' && <Kapija />}
+      {auth === 'da' && (
+        <>
+          <IzborSegmenta seg={seg} onChange={setSeg} />
+          <div role="tablist" aria-label="Način slanja" className="izbor mt-12 mb-8">
+            {([['jedno', 'Jedno po jedno'], ['fajl', 'Uvoz fajla']] as const).map(([k, naziv]) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className="text-[17px]">{naziv}</button>
+            ))}
           </div>
-          <h1 className="font-black tracking-tight mb-2 leading-[1.1]"
-            style={{ color: 'var(--ink)', fontSize: 'clamp(36px, 7vw, 56px)', fontWeight: 500 }}>
-            Dodaj pitanja
-          </h1>
-          <p className="text-[14px] sm:text-[15px]" style={{ color: 'var(--ink-2)' }}>
-            Pošalji svoja pitanja ili pojmove za vešanje, jedno po jedno ili ceo fajl odjednom.
-          </p>
-        </div>
-
-        {auth === 'proverava' && (
-          <div className="card-soft p-10 text-center text-[14px]" style={{ color: 'var(--ink-2)' }}>
-            Učitavanje…
-          </div>
-        )}
-
-        {auth === 'ne' && <Kapija />}
-
-        {auth === 'da' && (
-          <div className="space-y-5">
-            <IzborSegmenta seg={seg} onChange={setSeg} />
-
-            <div className="card-soft p-2 flex gap-2">
-              <TabDugme aktivan={tab === 'jedno'} onClick={() => setTab('jedno')} accent={s.accent}>
-                Jedno po jedno
-              </TabDugme>
-              <TabDugme aktivan={tab === 'fajl'} onClick={() => setTab('fajl')} accent={s.accent}>
-                Uvoz fajla
-              </TabDugme>
-            </div>
-
-            {tab === 'jedno'
-              ? <JednoPitanje key={seg} seg={seg} />
-              : <>
-                  <UvozFajla key={seg} seg={seg} />
-                  <Uputstvo seg={seg} />
-                </>}
-
-            <p className="text-[11px] text-center leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-              Sva poslata pitanja prolaze kroz uredničku proveru pre nego što se pojave u kvizu.
-              Poslata pitanja se broje u „Doprinos kvizu”.
-              <br />
-              <Link href="/moja-pitanja" className="font-semibold underline" style={{ color: 'var(--ok)' }}>
-                Vidi svoja poslata pitanja i njihov status
-              </Link>
-            </p>
-          </div>
-        )}
-      </main>
-      <Footer />
-    </div>
+          {tab === 'jedno'
+            ? <JednoPitanje key={seg} seg={seg} />
+            : <><UvozFajla key={seg} seg={seg} /><Uputstvo seg={seg} /></>}
+          <p className="mt-10 text-[15px]" style={{ color: 'var(--ink-2)' }}>Svako pitanje prvo pregleda urednik, pa tek onda ulazi u igru.</p>
+        </>
+      )}
+    </Strana>
   )
 }
 
 function Kapija() {
   return (
-    <div className="card-soft p-10 text-center">
-      <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
-        style={{ background: 'rgba(26,27,58,0.06)' }}>
-        <IconLock size={26} style={{ color: 'var(--ink)' }} strokeWidth={2.2} />
-      </div>
-      <h2 className="font-black tracking-tight mb-2" style={{ color: 'var(--ink)', fontSize: '22px' }}>
-        Samo za prijavljene
-      </h2>
-      <p className="text-[14px] mb-7 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-        Pitanja u kvizu se vode uz ime autora, pa slanje ide preko naloga.
-        Prijavi se ili napravi nalog, traje pola minuta.
-      </p>
-      <div className="flex gap-3 justify-center flex-wrap">
-        <Link href="/auth/prijava?redirect=/dodaj-pitanja" className="btn btn-primary btn-md">
-          Prijavi se
-        </Link>
-        <Link href="/auth/registracija" className="btn btn-secondary btn-md">
-          Napravi nalog
-        </Link>
+    <div>
+      <h2 className="text-[32px]">Prvo se prijavi</h2>
+      <p className="mt-3 mb-7 text-[17px] max-w-lg" style={{ color: 'var(--ink-2)' }}>Uz svako pitanje stoji ime autora, pa slanje ide preko naloga.</p>
+      <div className="flex gap-3 flex-wrap">
+        <Link href="/auth/prijava?redirect=/dodaj-pitanja" className="btn btn-primary btn-lg">Prijavi se</Link>
+        <Link href="/auth/registracija" className="btn btn-secondary btn-lg">Napravi nalog</Link>
       </div>
     </div>
   )
@@ -285,52 +223,21 @@ function Kapija() {
 
 function IzborSegmenta({ seg, onChange }: { seg: SegmentKey; onChange: (k: SegmentKey) => void }) {
   return (
-    <section className="card-soft p-6 sm:p-7">
-      <p className="text-[11px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--ink-2)' }}>
-        Korak 1
-      </p>
-      <h2 className="font-bold text-[16px] mb-4 tracking-tight" style={{ color: 'var(--ink)' }}>
-        Za koji segment kviza šalješ pitanja?
-      </h2>
-
-      <div className="grid gap-2.5 grid-cols-2 lg:grid-cols-4">
+    <section>
+      <h2 className="mb-6 text-[30px]">Za koju igru?</h2>
+      <div className="flex items-end gap-4 sm:gap-7" style={{ borderBottom: '10px solid var(--ink)' }}>
         {AKTIVNI_SEGMENTI.map(s => {
           const aktivan = s.key === seg
           return (
-            <button key={s.key} type="button" onClick={() => onChange(s.key)}
-              className="text-left rounded-2xl p-4 transition-all border-2"
-              style={{
-                borderColor: aktivan ? s.accent : 'transparent',
-                background: aktivan ? s.tint : 'var(--line)',
-              }}>
-              <div className="text-[20px] leading-none mb-2">{s.emoji}</div>
-              <p className="font-bold text-[14px] mb-0.5" style={{ color: aktivan ? s.accent : 'var(--ink)' }}>
-                {s.label}
-              </p>
-              <p className="text-[11px] leading-snug" style={{ color: 'var(--ink-2)' }}>{s.kratko}</p>
+            <button key={s.key} type="button" onClick={() => onChange(s.key)} aria-pressed={aktivan} aria-label={s.label}
+              className="w-[30%] max-w-[170px] transition-all duration-200" style={{ opacity: aktivan ? 1 : 0.45, transform: aktivan ? undefined : 'scale(.86)', transformOrigin: 'bottom' }}>
+              <Image src={`/korice/${KORICA_SEGMENTA[s.key]}.webp`} alt="" width={440} height={660} sizes="170px" className="w-full h-auto block" />
             </button>
           )
         })}
       </div>
-
-      <p className="text-[12px] mt-4 leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-        {segment(seg).desc}
-      </p>
+      <p className="mt-5 text-[17px]"><strong>{segment(seg).label}.</strong> {segment(seg).desc}</p>
     </section>
-  )
-}
-
-function TabDugme({ aktivan, onClick, accent, children }: {
-  aktivan: boolean; onClick: () => void; accent: string; children: React.ReactNode
-}) {
-  return (
-    <button type="button" onClick={onClick}
-      className="flex-1 py-3 rounded-2xl text-[13px] font-bold transition-all"
-      style={aktivan
-        ? { background: accent, color: 'white' }
-        : { background: 'transparent', color: 'var(--ink-2)' }}>
-      {children}
-    </button>
   )
 }
 
@@ -405,50 +312,47 @@ function JednoPitanje({ seg }: { seg: SegmentKey }) {
       : null
 
   return (
-    <section className="card-soft p-6 sm:p-8">
-      <p className="text-[11px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--ink-2)' }}>
-        Korak 2
-      </p>
-      <h2 className="font-bold text-[16px] mb-5 tracking-tight" style={{ color: 'var(--ink)' }}>
-        {pojam ? 'Pojam za' : 'Pitanje za'}: <span style={{ color: s.accent }}>{s.label}</span>
+    <section>
+      <h2 className="text-[30px] mb-6">
+        {pojam ? 'Novi pojam' : 'Novo pitanje'}
       </h2>
 
       <form onSubmit={posalji} className="flex flex-col gap-5">
         <div>
-          <label className="block text-[13px] font-bold mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
+          <label htmlFor="polje-pitanje" className="block text-[15px] font-bold mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
             {pojam ? 'Pojam koji se pogađa' : 'Pitanje'}
           </label>
           {pojam ? (
-            <input value={pitanje} onChange={e => setPitanje(e.target.value)}
+            <input id="polje-pitanje" value={pitanje} onChange={e => setPitanje(e.target.value)}
               placeholder="npr. Kalemegdan" maxLength={60} required className="input" />
           ) : (
-            <textarea value={pitanje} onChange={e => setPitanje(e.target.value)}
+            <textarea id="polje-pitanje" value={pitanje} onChange={e => setPitanje(e.target.value)}
               placeholder="Upiši pitanje…" rows={3} maxLength={1000} required
               className="input resize-none" />
           )}
           <ZivaNapomena nalaz={nalaz} />
           {pojam && (
-            <p className="text-[11px] mt-2" style={{ color: 'var(--ink-2)' }}>
+            <p className="text-[14px] mt-2" style={{ color: 'var(--ink-2)' }}>
               Od 4 do 18 slova. Može biti i više reči.
             </p>
           )}
         </div>
 
         <div>
-          <label className="block text-[13px] font-bold mb-2 tracking-tight"
+          <label htmlFor="polje-tacan" className="block text-[15px] font-bold mb-2 tracking-tight"
             style={{ color: pojam ? 'var(--ink)' : 'var(--ok-t)' }}>
             {pojam ? 'Opis (pomoć igraču)' : 'Tačan odgovor'}
           </label>
           {pojam ? (
-            <textarea value={tacan} onChange={e => setTacan(e.target.value)}
+            <textarea id="polje-tacan" value={tacan} onChange={e => setTacan(e.target.value)}
               placeholder="Kratak opis koji navodi na pojam, a ne sadrži ga"
               rows={2} maxLength={200} required className="input resize-none" />
           ) : (
-            <input value={tacan} onChange={e => setTacan(e.target.value)}
+            <input id="polje-tacan" value={tacan} onChange={e => setTacan(e.target.value)}
               placeholder="Tačan odgovor" maxLength={500} required className="input" />
           )}
           {pojam && (
-            <p className="text-[11px] mt-2" style={{ color: 'var(--ink-2)' }}>
+            <p className="text-[14px] mt-2" style={{ color: 'var(--ink-2)' }}>
               Opis ne sme da sadrži sam pojam, inače pogađanje nema smisla.
             </p>
           )}
@@ -456,16 +360,16 @@ function JednoPitanje({ seg }: { seg: SegmentKey }) {
 
         {!pojam && (
           <div>
-            <label className="block text-[13px] font-bold mb-2 tracking-tight" style={{ color: 'var(--bad-t)' }}>
+            <label className="block text-[15px] font-bold mb-2 tracking-tight" style={{ color: 'var(--bad-t)' }}>
               Tri netačna odgovora
             </label>
             <div className="space-y-2">
               {netacni.map((n, i) => (
-                <input key={i} value={n} onChange={e => postavi(i, e.target.value)}
+                <input key={i} aria-label={`Netačan odgovor ${i + 1}`} value={n} onChange={e => postavi(i, e.target.value)}
                   placeholder={`Netačan odgovor ${i + 1}`} maxLength={500} required className="input" />
               ))}
             </div>
-            <p className="text-[11px] mt-2" style={{ color: 'var(--ink-2)' }}>
+            <p className="text-[14px] mt-2" style={{ color: 'var(--ink-2)' }}>
               Sva četiri odgovora moraju biti različita. Igra ih meša, pa redosled nije bitan.
             </p>
           </div>
@@ -473,10 +377,10 @@ function JednoPitanje({ seg }: { seg: SegmentKey }) {
 
         {pojam && (
           <div>
-            <label className="block text-[13px] font-bold mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
+            <label htmlFor="polje-kategorija" className="block text-[15px] font-bold mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
               Kategorija
             </label>
-            <select value={zanr} onChange={e => setZanr(e.target.value)} className="input" required>
+            <select id="polje-kategorija" value={zanr} onChange={e => setZanr(e.target.value)} className="input" required>
               {VESANJE_KATEGORIJE.map(k => <option key={k} value={k}>{k}</option>)}
             </select>
           </div>
@@ -484,25 +388,24 @@ function JednoPitanje({ seg }: { seg: SegmentKey }) {
 
         {!pojam && s.zanr && (
           <div>
-            <label className="block text-[13px] font-bold mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
-              Žanr <span className="font-normal" style={{ color: 'var(--ink-2)' }}>(opciono)</span>
+            <label htmlFor="polje-zanr" className="block text-[15px] font-bold mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
+              Žanr <span className="font-normal" style={{ color: 'var(--ink-2)' }}>(nije obavezno)</span>
             </label>
-            <input value={zanr} onChange={e => setZanr(e.target.value)}
+            <input id="polje-zanr" value={zanr} onChange={e => setZanr(e.target.value)}
               placeholder="npr. Roman, Poezija, Drama…" maxLength={100} className="input" />
           </div>
         )}
 
         {greska && (
-          <div className="rounded-2xl px-4 py-3 text-[13px] font-medium"
+          <div className="rounded-2xl px-4 py-3 text-[15px] font-medium"
             style={{ background: 'var(--bad-50)', color: 'var(--bad-t)' }}>
             {greska}
           </div>
         )}
 
         {primljeno && (
-          <div className="rounded-2xl px-4 py-3 text-[13px] font-medium flex items-center gap-2"
+          <div className="rounded-2xl px-4 py-3 text-[15px] font-medium flex items-center gap-2"
             style={{ background: 'var(--ok-50)', color: 'var(--ok-t)' }}>
-            <IconCheck size={16} className="text-[var(--ok-t)]" />
             {(rez?.autoAccepted ?? 0) > 0
               ? `${pojam ? 'Pojam je' : 'Pitanje je'} odmah objavljeno u kvizu. Hvala!`
               : `${pojam ? 'Pojam je primljen' : 'Pitanje je primljeno'} i čeka uredničku proveru. Hvala!`}
@@ -510,9 +413,8 @@ function JednoPitanje({ seg }: { seg: SegmentKey }) {
         )}
 
         {!primljeno && razlogOdbijanja && (
-          <div className="rounded-2xl px-4 py-3 text-[13px] font-medium flex items-start gap-2"
+          <div className="rounded-2xl px-4 py-3 text-[15px] font-medium flex items-start gap-2"
             style={{ background: 'var(--warn-50)', color: 'var(--warn-t)' }}>
-            <IconWrong size={16} className="mt-0.5 flex-shrink-0" />
             <span>Nije primljeno: {razlogOdbijanja}.</span>
           </div>
         )}
@@ -636,14 +538,11 @@ function UvozFajla({ seg }: { seg: SegmentKey }) {
   }
 
   return (
-    <section className="card-soft p-6 sm:p-8">
-      <p className="text-[11px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--ink-2)' }}>
-        Korak 2
-      </p>
-      <h2 className="font-bold text-[16px] mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
-        Grupni uvoz za: <span style={{ color: s.accent }}>{s.label}</span>
+    <section>
+      <h2 className="text-[30px] mb-3">
+        Ceo fajl odjednom
       </h2>
-      <p className="text-[13px] mb-5 leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+      <p className="text-[15px] mb-5 leading-relaxed" style={{ color: 'var(--ink-2)' }}>
         Preuzmi šablon, popuni ga i vrati ovde. Excel šablon je lakši ako radiš u
         tabeli, XML ako radiš u uređivaču teksta. Šablon je različit za svaki segment.
       </p>
@@ -651,29 +550,29 @@ function UvozFajla({ seg }: { seg: SegmentKey }) {
       <div className="flex flex-col sm:flex-row gap-2.5 mb-6">
         <a href={`/api/dodaj-pitanja/sablon?segment=${seg}&format=csv`}
           className="btn btn-secondary btn-md flex-1 justify-center">
-          ⬇ Excel šablon (CSV)
+          Excel šablon (CSV)
         </a>
         <a href={`/api/dodaj-pitanja/sablon?segment=${seg}`}
           className="btn btn-secondary btn-md flex-1 justify-center">
-          ⬇ XML šablon
+          XML šablon
         </a>
       </div>
 
-      <div className="rounded-2xl p-4 mb-3 text-[12px] leading-relaxed"
+      <div className="rounded-2xl p-4 mb-3 text-[14px] leading-relaxed"
         style={{ background: 'var(--line)', color: 'var(--ink)' }}>
         <p className="font-bold mb-1.5">Kolone u Excel/CSV šablonu</p>
-        <p className="font-mono text-[11px]">
+        <p className="font-mono text-[14px]">
           {pojam
-            ? 'Pojam · Opis · Kategorija'
-            : `Pitanje · Tačan odgovor · Pogrešan 1 · Pogrešan 2 · Pogrešan 3${s.zanr ? ' · Žanr' : ''}`}
+            ? 'Pojam, Opis, Kategorija'
+            : `Pitanje, Tačan odgovor, Pogrešan 1, Pogrešan 2, Pogrešan 3${s.zanr ? ', Žanr' : ''}`}
         </p>
       </div>
 
       <details className="mb-5">
-        <summary className="text-[12px] font-semibold" style={{ color: 'var(--ok)' }}>
+        <summary className="text-[14px] font-semibold" style={{ color: 'var(--ok)' }}>
           Kako izgleda XML
         </summary>
-        <div className="rounded-2xl p-4 mt-2 text-[12px] font-mono leading-relaxed overflow-x-auto"
+        <div className="rounded-2xl p-4 mt-2 text-[14px] font-mono leading-relaxed overflow-x-auto"
           style={{ background: 'var(--line)', color: 'var(--ink)' }}>
           <pre className="whitespace-pre">{pojam
             ? `<pojmovi segment="vesanje">
@@ -695,7 +594,7 @@ function UvozFajla({ seg }: { seg: SegmentKey }) {
         </div>
       </details>
 
-      <ul className="text-[12px] space-y-1 mb-6 leading-relaxed list-disc pl-5" style={{ color: 'var(--ink-2)' }}>
+      <ul className="text-[14px] space-y-1 mb-6 leading-relaxed list-disc pl-5" style={{ color: 'var(--ink-2)' }}>
         {pojam ? (
           <>
             <li>Pojam od 4 do 18 slova, opis do 200 znakova i ne sme sadržati sam pojam.</li>
@@ -706,7 +605,7 @@ function UvozFajla({ seg }: { seg: SegmentKey }) {
         ) : (
           <>
             <li>Tačno tri netačna odgovora po pitanju, sva četiri odgovora različita.</li>
-            {s.zanr && <li>Žanr je opcion — bez njega pitanje ide u žanr „Razno”.</li>}
+            {s.zanr && <li>Žanr nije obavezan, bez njega pitanje ide u žanr „Razno”.</li>}
             <li>Najviše 200 pitanja po fajlu, kodiranje UTF-8.</li>
             <li>Pitanja koja već postoje u bazi, koja su već poslata ili su vrlo slična
                 postojećima se preskaču i prijavljuju.</li>
@@ -715,8 +614,8 @@ function UvozFajla({ seg }: { seg: SegmentKey }) {
       </ul>
 
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-        <input type="file" accept=".xml,.xlsx,.xls,.csv,application/xml,text/xml,text/csv"
-          onChange={izaberi} className="flex-1 text-[13px]" />
+        <input type="file" aria-label="Fajl sa pitanjima" accept=".xml,.xlsx,.xls,.csv,application/xml,text/xml,text/csv"
+          onChange={izaberi} className="flex-1 text-[15px]" />
         <button type="button" onClick={posalji} disabled={!spremno || salje}
           className="btn btn-primary btn-md whitespace-nowrap">
           {salje ? 'Šaljemo…' : `Pošalji${vrsta === 'xml' && stavke.length ? ` (${stavke.length})` : ''}`}
@@ -724,11 +623,11 @@ function UvozFajla({ seg }: { seg: SegmentKey }) {
       </div>
 
       <div className="mt-5 pt-5 border-t border-[var(--line)]">
-        <label className="block text-[13px] font-bold mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
-          …ili nalepi link ka Google tabeli
+        <label htmlFor="polje-link" className="block text-[15px] font-bold mb-2 tracking-tight" style={{ color: 'var(--ink)' }}>
+          Ili nalepi link ka Google tabeli
         </label>
         <div className="flex flex-col sm:flex-row gap-3">
-          <input value={link} onChange={e => setLink(e.target.value)}
+          <input id="polje-link" value={link} onChange={e => setLink(e.target.value)}
             placeholder="https://docs.google.com/spreadsheets/d/…"
             className="input flex-1" />
           <button type="button" onClick={posaljiLink} disabled={!link.trim() || salje}
@@ -736,21 +635,21 @@ function UvozFajla({ seg }: { seg: SegmentKey }) {
             {salje ? 'Čitam…' : 'Uvezi iz tabele'}
           </button>
         </div>
-        <p className="text-[11px] mt-2 leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+        <p className="text-[14px] mt-2 leading-relaxed" style={{ color: 'var(--ink-2)' }}>
           Tabela mora biti javna za čitanje: <em>Deli → Svako sa linkom → Pregledač</em>.
           Kolone su iste kao u šablonu, ništa se ne preuzima ni ne vraća.
         </p>
       </div>
 
       {parseGreska && (
-        <div className="mt-4 rounded-2xl px-4 py-3 text-[13px] font-medium"
+        <div className="mt-4 rounded-2xl px-4 py-3 text-[15px] font-medium"
           style={{ background: 'var(--bad-50)', color: 'var(--bad-t)' }}>
           {parseGreska}
         </div>
       )}
 
       {!parseGreska && spremno && !rez && (
-        <div className="mt-4 rounded-2xl px-4 py-3 text-[13px]"
+        <div className="mt-4 rounded-2xl px-4 py-3 text-[15px]"
           style={{ background: 'var(--line)', color: 'var(--ink)' }}>
           {vrsta === 'xml'
             ? <>Pročitano <strong>{stavke.length}</strong> {rec(stavke.length, pojam)} iz fajla <strong>{ime}</strong>.</>
@@ -760,7 +659,7 @@ function UvozFajla({ seg }: { seg: SegmentKey }) {
       )}
 
       {greska && (
-        <div className="mt-4 rounded-2xl px-4 py-3 text-[13px] font-medium"
+        <div className="mt-4 rounded-2xl px-4 py-3 text-[15px] font-medium"
           style={{ background: 'var(--bad-50)', color: 'var(--bad-t)' }}>
           {greska}
         </div>
@@ -792,12 +691,12 @@ function Uputstvo({ seg }: { seg: SegmentKey }) {
   const x = sirine.map((_, i) => sirine.slice(0, i).reduce((a, b) => a + b, 0))
 
   return (
-    <details className="card-soft p-6 sm:p-7">
-      <summary className="font-bold text-[15px] tracking-tight" style={{ color: 'var(--ink)' }}>
+    <details className="mt-10 pt-6" style={{ borderTop: '1px solid var(--line)' }}>
+      <summary className="naslov text-[21px]" style={{ color: 'var(--ink)' }}>
         Kako se popunjava Excel šablon
       </summary>
 
-      <ol className="mt-5 space-y-4 text-[13px] leading-relaxed" style={{ color: 'var(--ink)' }}>
+      <ol className="mt-5 space-y-4 text-[15px] leading-relaxed" style={{ color: 'var(--ink)' }}>
         <li className="flex gap-3">
           <Korak broj={1} accent={s.accent} />
           <span>
@@ -852,7 +751,7 @@ function Uputstvo({ seg }: { seg: SegmentKey }) {
         </svg>
       </div>
 
-      <p className="text-[12px] mt-3 leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+      <p className="text-[14px] mt-3 leading-relaxed" style={{ color: 'var(--ink-2)' }}>
         Isti fajl radi i kao <strong>.xlsx</strong>: ako ti je lakše, sačuvaj ga kao
         Excel radnu svesku, prihvataju se oba oblika.
         {pojam
@@ -865,7 +764,7 @@ function Uputstvo({ seg }: { seg: SegmentKey }) {
 
 function Korak({ broj, accent }: { broj: number; accent: string }) {
   return (
-    <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold"
+    <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[14px] font-bold"
       style={{ background: accent, color: 'white' }}>
       {broj}
     </span>
@@ -891,30 +790,30 @@ function IzvestajPanel({ rez }: { rez: Rezultat }) {
     <div className="mt-5 rounded-2xl p-5" style={{ background: s.inserted > 0 ? 'var(--ok-50)' : 'var(--warn-50)' }}>
       <p className="font-bold text-[15px] mb-3" style={{ color: s.inserted > 0 ? 'var(--ok-t)' : 'var(--warn-t)' }}>
         {s.inserted > 0
-          ? `✓ Primljeno ${s.inserted} ${rec(s.inserted, pojam)}`
+          ? `Primljeno ${s.inserted} ${rec(s.inserted, pojam)}`
           : pojam ? 'Nijedan pojam nije primljen' : 'Nijedno pitanje nije primljeno'}
       </p>
 
-      <div className="space-y-1.5 text-[13px]" style={{ color: 'var(--ink)' }}>
+      <div className="space-y-1.5 text-[15px]" style={{ color: 'var(--ink)' }}>
         <Red naziv={pojam ? 'Pojmova u fajlu' : 'Pitanja u fajlu'} broj={s.total} />
         <Red naziv="Ispravno popunjeno" broj={s.valid} />
         {s.invalid > 0 && <Red naziv="Neispravno (preskočeno)" broj={s.invalid} boja="#C42B4F" />}
         <div className="h-px my-2" style={{ background: 'rgba(26,27,58,0.10)' }} />
         <Red naziv="Duplikata ukupno" broj={ukupnoDupli} boja={ukupnoDupli > 0 ? '#8A6A12' : undefined} />
-        <Red naziv="— duplikat unutar samog fajla" broj={s.dupe_in_file} />
-        <Red naziv={pojam ? '— već se nalazi među pojmovima' : '— već se nalazi u bazi pitanja'} broj={s.dupe_in_db} />
-        <Red naziv="— već poslato, čeka proveru" broj={s.dupe_pending} />
-        <Red naziv="— već poslato ranije i odbijeno" broj={s.dupe_rejected ?? 0} />
-        {!pojam && <Red naziv="— vrlo slično postojećem pitanju" broj={s.similar ?? 0} />}
+        <Red naziv="duplikat unutar samog fajla" broj={s.dupe_in_file} />
+        <Red naziv={pojam ? 'već se nalazi među pojmovima' : 'već se nalazi u bazi pitanja'} broj={s.dupe_in_db} />
+        <Red naziv="već poslato, čeka proveru" broj={s.dupe_pending} />
+        <Red naziv="već poslato ranije i odbijeno" broj={s.dupe_rejected ?? 0} />
+        {!pojam && <Red naziv="vrlo slično postojećem pitanju" broj={s.similar ?? 0} />}
         <div className="h-px my-2" style={{ background: 'rgba(26,27,58,0.10)' }} />
         <Red naziv="Primljeno u bazu predloga" broj={s.inserted} boja="#0A4C35" podebljano />
         {(rez.autoAccepted ?? 0) > 0 && (
-          <Red naziv="— odmah objavljeno u kvizu" broj={rez.autoAccepted!} boja="#0A4C35" />
+          <Red naziv="odmah objavljeno u kvizu" broj={rez.autoAccepted!} boja="#0A4C35" />
         )}
       </div>
 
       {(rez.invalidRows?.length ?? 0) > 0 && (
-        <details className="mt-4 text-[12px]">
+        <details className="mt-4 text-[14px]">
           <summary className="font-semibold" style={{ color: 'var(--bad-t)' }}>
             Zašto {pojam ? 'neki pojmovi nisu primljeni' : 'su neka pitanja odbijena'} ({rez.invalidRows!.length}
             {s.invalid > rez.invalidRows!.length ? ` od ${s.invalid}` : ''})
@@ -922,8 +821,8 @@ function IzvestajPanel({ rez }: { rez: Rezultat }) {
           <ul className="mt-2 space-y-1 pl-1" style={{ color: 'var(--ink)' }}>
             {rez.invalidRows!.map(r => (
               <li key={r.row}>
-                <strong>{pojam ? 'pojam' : 'pitanje'} #{r.row}</strong> — {r.reason}
-                {r.question && <span style={{ color: 'var(--ink-2)' }}> · „{r.question}”</span>}
+                <strong>{pojam ? 'pojam' : 'pitanje'} #{r.row}</strong>: {r.reason}
+                {r.question && <span style={{ color: 'var(--ink-2)' }}> „{r.question}”</span>}
               </li>
             ))}
           </ul>
@@ -931,7 +830,7 @@ function IzvestajPanel({ rez }: { rez: Rezultat }) {
       )}
 
       {(rez.duplicateRows?.length ?? 0) > 0 && (
-        <details className="mt-3 text-[12px]">
+        <details className="mt-3 text-[14px]">
           <summary className="font-semibold" style={{ color: 'var(--warn-t)' }}>
             {pojam ? 'Koji pojmovi su duplikati' : 'Koja pitanja su duplikati'} ({rez.duplicateRows!.length}
             {ukupnoDupli > rez.duplicateRows!.length ? ` od ${ukupnoDupli}` : ''})
@@ -939,8 +838,8 @@ function IzvestajPanel({ rez }: { rez: Rezultat }) {
           <ul className="mt-2 space-y-1 pl-1" style={{ color: 'var(--ink)' }}>
             {rez.duplicateRows!.map(r => (
               <li key={r.row}>
-                <strong>{pojam ? 'pojam' : 'pitanje'} #{r.row}</strong> — {DUPL_NAZIV[r.verdict]}
-                {r.question && <span style={{ color: 'var(--ink-2)' }}> · „{r.question}”</span>}
+                <strong>{pojam ? 'pojam' : 'pitanje'} #{r.row}</strong>: {DUPL_NAZIV[r.verdict]}
+                {r.question && <span style={{ color: 'var(--ink-2)' }}> „{r.question}”</span>}
                 {r.match && (
                   <div className="pl-4 mt-0.5" style={{ color: 'var(--ink-2)' }}>
                     postojeće: „{r.match}”

@@ -1,11 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
-import Header from '@/components/Header'
-import Image from 'next/image'
-import Link from 'next/link'
+import { Avatar } from '@/components/Avatar'
+import { KarticaRekorda } from '@/components/KarticaRekorda'
+import { Strana } from '@/components/Strana'
 import { notFound } from 'next/navigation'
-import { IconBack, IconHome, IconSwords, IconHint, IconTime, IconStar } from '@/components/icons'
-
-import Footer from '@/components/Footer'
 
 export default async function PublicProfilPage({ params }: { params: Promise<{ userId: string }> }) {
   const { userId } = await params
@@ -24,15 +21,12 @@ export default async function PublicProfilPage({ params }: { params: Promise<{ u
   // are accurate. Bumped from 50 → 5000: a user with 200 sessions used
   // to show "50 igara" because the cap was the limit, not their actual
   // play count. Avg time per correct question = sum(total_time) / sum(correct).
-  const [survivor, book, kafana, hangman, quick, duelGames] = await Promise.all([
+  const [survivor, book, hangman, quick, duelGames] = await Promise.all([
     supabase.from('survivor_sessions')
       .select('score, questions_reached, best_combo, accuracy, correct_answers, total_time_seconds')
       .eq('user_id', userId).order('created_at', { ascending: false }).limit(5000),
     supabase.from('book_sessions')
       .select('score, questions_reached, top_genre, top_genre_pct, correct_answers, total_time_seconds')
-      .eq('user_id', userId).order('created_at', { ascending: false }).limit(5000),
-    supabase.from('kafana_sessions')
-      .select('score, questions_reached, accuracy, best_combo, correct_answers, total_time_seconds')
       .eq('user_id', userId).order('created_at', { ascending: false }).limit(5000),
     supabase.from('hangman_sessions').select('won, score').eq('user_id', userId).limit(5000),
     supabase.from('quick_sessions')
@@ -57,7 +51,7 @@ export default async function PublicProfilPage({ params }: { params: Promise<{ u
       totC += Number(r.correct_answers ?? 0)
     }
     if (totC <= 0) return null
-    return `${(totT / totC).toFixed(1)}s`
+    return `${(totT / totC).toFixed(1).replace('.', ',')} s`
   }
 
   const sSessions = survivor.data || []
@@ -90,7 +84,7 @@ export default async function PublicProfilPage({ params }: { params: Promise<{ u
       totC += Number(r.correct_count ?? 0)
     }
     if (totC <= 0) return null
-    return `${(totT / totC).toFixed(1)}s`
+    return `${(totT / totC).toFixed(1).replace('.', ',')} s`
   })()
 
 
@@ -108,113 +102,29 @@ export default async function PublicProfilPage({ params }: { params: Promise<{ u
   })
 
   const displayName = profile.nickname || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Igrač'
-  const initials = (profile.first_name?.[0] || '') + (profile.last_name?.[0] || '') || displayName[0]
+  const imaPartija = sSessions.length + bSessions.length + hSessions.length + qSessions.length + dPlays > 0
+  const podaci = [profile.nickname && `${profile.first_name ?? ''} ${profile.last_name ?? ''}`.trim(), profile.city].filter(Boolean).join(', ')
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
-      <Header />
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-
-        <Link href="/ranglista"
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium mb-6 transition-opacity hover:opacity-70"
-          style={{ color: 'var(--ok)' }}>
-          <IconBack size={16} strokeWidth={2.2} />
-          Rang lista
-        </Link>
-
-        <div className="card-soft p-6 sm:p-8 mb-6">
-          <div className="flex items-center gap-4 sm:gap-5">
-            <div className="w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 bg-[var(--line)]">
-              {profile.avatar
-                ? <Image src={`/avatars/${profile.avatar}`} alt={displayName} width={80} height={80} className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center font-black text-[24px]" style={{ background: '#23845C', color: 'white' }}>{initials.toUpperCase()}</div>}
-            </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="font-black tracking-tight truncate" style={{ color: 'var(--ink)', fontSize: 'clamp(22px, 4vw, 30px)' }}>
-                {displayName}
-              </h1>
-              {profile.nickname && (
-                <p className="text-[13px] truncate" style={{ color: 'var(--ink-2)' }}>{profile.first_name} {profile.last_name}</p>
-              )}
-              {profile.city && <p className="text-[12px] truncate mt-0.5" style={{ color: 'var(--ink-2)' }}>📍 {profile.city}</p>}
-            </div>
+    <Strana boja="nebo" nazad={{ href: '/ranglista', ime: 'Rang lista' }} korice={['osvajanje', 'pro']} sirina="max-w-6xl" uvod={podaci || undefined}
+      naslov={<span className="flex items-center gap-4 sm:gap-6"><Avatar avatar={profile.avatar} ime={displayName} velicina={96} /><span className="min-w-0 break-words">{displayName}</span></span>}>
+      {!imaPartija ? <p className="text-[18px]" style={{ color: 'var(--ink-2)' }}>Još bez partije u kvizovima.</p> : (
+        <>
+          <h2 className="mb-6 text-[32px]">Kvizovi</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <KarticaRekorda korica="pro" boja="plava" label="PRO kviz" primary={{ value: sBest, label: 'Rekord' }}
+              secondary={[{ value: sSessions.length, label: 'Partije' }, { value: sBestQ, label: 'Najviše pitanja' }, ...(sAvgT ? [{ value: sAvgT, label: 'Po tačnom' }] : [])]} />
+            <KarticaRekorda korica="book" boja="vino" label="Book kviz" primary={{ value: bBest, label: 'Rekord' }}
+              secondary={[{ value: bSessions.length, label: 'Partije' }, ...(bTopGenre ? [{ value: bTopGenre, label: 'Najjači žanr' }] : []), ...(bAvgT ? [{ value: bAvgT, label: 'Po tačnom' }] : [])]} />
+            <KarticaRekorda korica="duel" boja="crvena" label="Duel" primary={{ value: dWins, label: 'Pobede' }}
+              secondary={[{ value: dPlays, label: 'Dueli' }, { value: dLosses, label: 'Porazi' }, { value: dDraws, label: 'Nerešeno' }]} />
+            <KarticaRekorda korica="vesanje" boja="zelena" label="Vešanje" primary={{ value: hWins, label: 'Pobede' }}
+              secondary={[{ value: hSessions.length, label: 'Partije' }, { value: `${hWinRate}%`, label: 'Uspeh' }]} />
+            <KarticaRekorda korica="brzi" boja="ljubicasta" label="Brzi kviz" primary={{ value: qBest, label: 'Rekord' }}
+              secondary={[{ value: qSessions.length, label: 'Runde' }, ...(qAvgT ? [{ value: qAvgT, label: 'Po tačnom' }] : [])]} />
           </div>
-        </div>
-
-        <div className="grid sm:grid-cols-2 gap-3 mb-6">
-          <GameCard Icon={IconHome}   label="PRO kviz"    accent="#23845C" bg="#E8F6EF"
-            primary={{ value: sBest, label: 'Rekord bodova' }}
-            secondary={[
-              { value: sSessions.length, label: 'Partija' },
-              { value: sBestQ, label: 'Max pitanja' },
-              ...(sAvgT ? [{ value: sAvgT, label: 'Vreme/tačno' }] : []),
-            ]} />
-          <GameCard Icon={IconStar}   label="Book kviz"   accent="#8A6A12" bg="#FFF5E0"
-            primary={{ value: bBest, label: 'Rekord bodova' }}
-            secondary={[
-              { value: bSessions.length, label: 'Partija' },
-              ...(bTopGenre ? [{ value: bTopGenre, label: 'Najjači žanr' }] : []),
-              ...(bAvgT ? [{ value: bAvgT, label: 'Vreme/tačno' }] : []),
-            ]} />
-          <GameCard Icon={IconSwords} label="Trivia duel" accent="#8A6A12" bg="#FFF5E0"
-            primary={{ value: dWins, label: 'Pobeda' }}
-            secondary={[
-              { value: dPlays, label: 'Duela' },
-              { value: dLosses, label: 'Poraza' },
-              { value: dDraws, label: 'Nerešeno' },
-            ]} />
-          <GameCard Icon={IconHint}   label="Vešanje"     accent="#0A4C35" bg="#E8F6EF"
-            primary={{ value: hWins, label: 'Pobeda' }}
-            secondary={[
-              { value: hSessions.length, label: 'Partija' },
-              { value: `${hWinRate}%`, label: 'Uspeh' },
-            ]} />
-          <GameCard Icon={IconTime}   label="Brzi kviz"   accent="#C42B4F" bg="#FFE3EA"
-            primary={{ value: qBest, label: 'Rekord bodova' }}
-            secondary={[
-              { value: qSessions.length, label: 'Rundi' },
-              ...(qAvgT ? [{ value: qAvgT, label: 'Vreme/tačno' }] : []),
-            ]} />
-        </div>
-
-        {(sSessions.length + bSessions.length + hSessions.length + qSessions.length) === 0 && (
-          <div className="card-soft py-16 text-center">
-            <div className="text-5xl mb-4">🎮</div>
-            <p className="font-bold text-[17px]" style={{ color: 'var(--ink)' }}>Još nije igrao</p>
-          </div>
-        )}
-      </main>
-      <Footer />
-    </div>
-  )
-}
-
-function GameCard({ Icon, label, accent, bg, primary, secondary }: {
-  Icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
-  label: string; accent: string; bg: string
-  primary: { value: number | string; label: string }
-  secondary: { value: number | string; label: string }[]
-}) {
-  return (
-    <div className="card-soft p-5 sm:p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: bg }}>
-          <Icon size={18} className={`text-[${accent}]`} strokeWidth={2.2} />
-        </div>
-        <p className="font-bold text-[14px] tracking-tight" style={{ color: 'var(--ink)' }}>{label}</p>
-      </div>
-      <div className="font-black tracking-tight leading-none mb-1" style={{ color: accent, fontSize: 'clamp(28px, 5vw, 36px)' }}>
-        {primary.value}
-      </div>
-      <p className="text-[11px] font-medium mb-4" style={{ color: 'var(--ink-2)' }}>{primary.label}</p>
-      <div className="grid gap-2 pt-3 border-t" style={{ borderColor: 'var(--line)', gridTemplateColumns: `repeat(${secondary.length}, 1fr)` }}>
-        {secondary.map((s, i) => (
-          <div key={i}>
-            <div className="font-bold text-[14px] tracking-tight" style={{ color: 'var(--ink)' }}>{s.value}</div>
-            <div className="text-[10px]" style={{ color: 'var(--ink-2)' }}>{s.label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
+        </>
+      )}
+    </Strana>
   )
 }

@@ -1,12 +1,13 @@
 import { createClient } from '@/lib/supabase/server'
-import Header from '@/components/Header'
+import { Avatar } from '@/components/Avatar'
+import { KarticaRekorda } from '@/components/KarticaRekorda'
+import { Prodavnice } from '@/components/Prodavnice'
+import { Poruka, Strana } from '@/components/Strana'
 import Link from 'next/link'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
-import { IconSettings, IconHome, IconSwords, IconHint, IconTime, IconStar } from '@/components/icons'
+import { datum, oblik } from '@/lib/oblik'
 import { jeAutorPitanja, ucitajPragBedza } from '@/lib/bedzevi'
-
-import Footer from '@/components/Footer'
 
 function fmtTime(s: number): string {
   const m = Math.floor(s / 60)
@@ -36,15 +37,12 @@ export default async function ProfilPage({
   // Pull stats for all games in parallel. Limits bumped from 20 → 5000
   // so play counts and avg-time stats are accurate (a user with 200
   // sessions used to show "20 igara" on their own profile).
-  const [survivor, book, kafana, hangman, quick, duelGames] = await Promise.all([
+  const [survivor, book, hangman, quick, duelGames] = await Promise.all([
     supabase.from('survivor_sessions')
       .select('score, questions_reached, correct_answers, wrong_answers, best_combo, total_time_seconds, created_at')
       .eq('user_id', user.id).order('created_at', { ascending: false }).limit(5000),
     supabase.from('book_sessions')
       .select('score, questions_reached, correct_answers, best_combo, accuracy, top_genre, top_genre_pct, total_time_seconds, created_at')
-      .eq('user_id', user.id).order('created_at', { ascending: false }).limit(5000),
-    supabase.from('kafana_sessions')
-      .select('score, questions_reached, correct_answers, wrong_answers, best_combo, accuracy, total_time_seconds, created_at')
       .eq('user_id', user.id).order('created_at', { ascending: false }).limit(5000),
     supabase.from('hangman_sessions')
       .select('won, score, word, category, wrong_guesses, created_at')
@@ -68,7 +66,7 @@ export default async function ProfilPage({
       totC += Number(r.correct_answers ?? 0)
     }
     if (totC <= 0) return null
-    return `${(totT / totC).toFixed(1)}s`
+    return `${(totT / totC).toFixed(1).replace('.', ',')} s`
   }
 
   // Survivor stats
@@ -111,11 +109,8 @@ export default async function ProfilPage({
       totC += Number(r.correct_count ?? 0)
     }
     if (totC <= 0) return null
-    return `${(totT / totC).toFixed(1)}s`
+    return `${(totT / totC).toFixed(1).replace('.', ',')} s`
   })()
-
-  // Kafanski kviz stats
-  const kSessions = kafana.data || []
 
   // Duel stats
   const dGames = duelGames.data || []
@@ -133,271 +128,87 @@ export default async function ProfilPage({
   const dTotal = dWins + dLosses + dDraws
 
   const displayName = profile?.nickname || `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || 'Igrač'
-  const initials = (profile?.first_name?.[0] || '') + (profile?.last_name?.[0] || '') || displayName[0]
+  const suspendovanDo = profile?.suspended_until && new Date(profile.suspended_until as string) > new Date() ? new Date(profile.suspended_until as string) : null
+  const imaPartija = sTotal + bTotal + hTotal + qTotal + dTotal > 0
+  const podaci = [profile?.nickname && `${profile.first_name ?? ''} ${profile.last_name ?? ''}`.trim(), profile?.city, profile?.email].filter(Boolean).join(', ')
 
   return (
-    <div className="min-h-screen">
-      <Header />
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        {(sp.suspendovan === '1' || (profile?.suspended_until && new Date(profile.suspended_until as string) > new Date())) && (
-          <div className="card-soft p-5 mb-6" style={{ background: 'var(--bad-50)', borderColor: '#E5385C' }}>
-            <p className="font-bold text-[15px] mb-1" style={{ color: 'var(--bad-t)' }}>Nalog je suspendovan na 3 dana</p>
-            <p className="text-[13px]" style={{ color: 'var(--ink)' }}>
-              Dva igrača su prijavila tvoje pitanje kao netačno. Ne možeš da igraš ni da šalješ pitanja
-              do {profile?.suspended_until
-                ? new Date(profile.suspended_until as string).toLocaleString('sr-RS')
-                : 'isteka kazne'}
-              . Sva tvoja objavljena pitanja su povučena.
-            </p>
-          </div>
-        )}
-
-        {/* ─ Profile card ────────────────────────────────────────────── */}
-        <div className="card-soft p-6 sm:p-8 mb-6">
-          <div className="flex items-start sm:items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-4 sm:gap-5 flex-1 min-w-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex-shrink-0 bg-[var(--line)]">
-                {profile?.avatar
-                  ? <Image src={`/avatars/${profile.avatar}`} alt="Avatar" width={80} height={80} className="w-full h-full object-cover" />
-                  : <div className="w-full h-full flex items-center justify-center font-black text-[24px]" style={{ background: '#23845C', color: 'white' }}>{initials.toUpperCase()}</div>}
-              </div>
-              <div className="min-w-0 flex-1">
-                <h1 className="font-black tracking-tight truncate" style={{ color: 'var(--ink)', fontSize: 'clamp(22px, 4vw, 30px)' }}>
-                  {displayName}
-                </h1>
-                {profile?.nickname && (
-                  <p className="text-[13px] truncate" style={{ color: 'var(--ink-2)' }}>{profile.first_name} {profile.last_name}</p>
-                )}
-                <p className="text-[12px] truncate" style={{ color: 'var(--ink-2)' }}>{profile?.email}</p>
-                {jeAutorPitanja(prihvacenih, pragBedza) && (
-                  <Link href="/autori-pitanja" className="chip mt-1.5 inline-flex"
-                    style={{ background: 'var(--warn-50)', color: 'var(--warn-t)' }}>
-                    🏅 Autor pitanja · {prihvacenih}
-                  </Link>
-                )}
-                {profile?.city && <p className="text-[12px] truncate" style={{ color: 'var(--ink-2)' }}>📍 {profile.city}</p>}
-              </div>
-            </div>
-            <div className="flex gap-2 flex-shrink-0">
-              <Link href="/moja-pitanja" className="btn btn-secondary btn-sm">
-                <IconHint size={14} strokeWidth={2.2} />
-                Moja pitanja
-              </Link>
-              <Link href="/profil/podesavanja" className="btn btn-secondary btn-sm">
-                <IconSettings size={14} strokeWidth={2.2} />
-                Podešavanja
-              </Link>
-            </div>
-          </div>
+    <Strana boja="zuta" korice={['osvajanje', 'pro']} sirina="max-w-6xl" uvod={<span className="break-words">{podaci}</span>}
+      naslov={<span className="flex items-center gap-4 sm:gap-6"><Avatar avatar={profile?.avatar} ime={displayName} velicina={96} /><span className="min-w-0 break-words">{displayName}</span></span>}
+      dodatak={(
+        <div className="flex flex-wrap gap-3">
+          <Link href="/moja-pitanja" className="btn btn-lg" style={{ background: '#14152B', color: '#FFFFFF' }}>Moja pitanja</Link>
+          <Link href="/profil/podesavanja" className="btn btn-lg" style={{ background: '#FFFFFF', color: '#14152B' }}>Podešavanja</Link>
         </div>
+      )}>
+      {(sp.suspendovan === '1' || suspendovanDo) && (
+        <div className="mb-10"><Poruka vrsta="lose">
+          Nalog je suspendovan {suspendovanDo ? `do ${datum(suspendovanDo)}` : 'na 3 dana'}, jer su dva igrača prijavila tvoje pitanje kao netačno. Do tada nema igre ni slanja pitanja, a tvoja objavljena pitanja su povučena.
+        </Poruka></div>
+      )}
+      {jeAutorPitanja(prihvacenih, pragBedza) && (
+        <p className="mb-8 text-[17px] font-semibold"><Link href="/autori-pitanja" className="underline underline-offset-4">Autor pitanja</Link>, u igri {oblik(prihvacenih, 'je', 'su', 'je')} {prihvacenih} {oblik(prihvacenih, 'tvoje pitanje', 'tvoja pitanja', 'tvojih pitanja')}.</p>
+      )}
 
-        {/* ─ Game stats — 4 cards ────────────────────────────────────── */}
-        <div className="grid sm:grid-cols-2 gap-3 mb-6">
-          {/* PRO kviz */}
-          <GameCard
-            Icon={IconHome} label="PRO kviz" accent="#23845C" bg="#E8F6EF"
-            primary={{ value: sBest, label: 'Rekord bodova' }}
-            secondary={[
-              { value: sTotal, label: 'Partija' },
-              { value: sBestQ, label: 'Max pitanja' },
-              { value: sBestCombo, label: 'Najduži niz' },
-              ...(sAvgT ? [{ value: sAvgT, label: 'Vreme/tačno' }] : []),
-            ]}
-            href="/#igre"
-          />
-          {/* Book kviz */}
-          <GameCard
-            Icon={IconStar} label="Book kviz" accent="#8A6A12" bg="#FFF5E0"
-            primary={{ value: bBest, label: 'Rekord bodova' }}
-            secondary={[
-              { value: bTotal, label: 'Partija' },
-              { value: bBestQ, label: 'Max pitanja' },
-              ...(bTopGenre ? [{ value: bTopGenre, label: 'Najjači žanr' }] : []),
-              ...(bAvgT ? [{ value: bAvgT, label: 'Vreme/tačno' }] : []),
-            ]}
-            href="/#igre"
-          />
-          {/* Trivia duel */}
-          <GameCard
-            Icon={IconSwords} label="Trivia duel" accent="#8A6A12" bg="#FFF5E0"
-            primary={{ value: dWins, label: 'Pobeda' }}
-            secondary={[
-              { value: dTotal, label: 'Duela' },
-              { value: dLosses, label: 'Poraza' },
-              { value: dDraws, label: 'Nerešeno' },
-            ]}
-            href="/#igre"
-          />
-          {/* Vešanje */}
-          <GameCard
-            Icon={IconHint} label="Vešanje" accent="#0A4C35" bg="#E8F6EF"
-            primary={{ value: hWins, label: 'Pobeda' }}
-            secondary={[
-              { value: hTotal, label: 'Partija' },
-              { value: `${hWinRate}%`, label: 'Uspeh' },
-              { value: hScore, label: 'Bodovi' },
-            ]}
-            href="/#igre"
-          />
-          {/* Brzi kviz */}
-          <GameCard
-            Icon={IconTime} label="Brzi kviz" accent="#C42B4F" bg="#FFE3EA"
-            primary={{ value: qBest, label: 'Rekord bodova' }}
-            secondary={[
-              { value: qTotal, label: 'Rundi' },
-              { value: qCorrect, label: 'Tačnih' },
-              { value: `${qAccuracy}%`, label: 'Tačnost' },
-              ...(qAvgT ? [{ value: qAvgT, label: 'Vreme/tačno' }] : []),
-            ]}
-            href="/#igre"
-          />
+      {!imaPartija ? (
+        <div>
+          <h2 className="text-[32px]">Još bez partije</h2>
+          <p className="mt-3 mb-6 text-[17px]" style={{ color: 'var(--ink-2)' }}>Igre su u aplikaciji, a rezultati stižu ovde.</p>
+          <Prodavnice />
         </div>
-
-        {/* ─ Recent activity (mixed) ────────────────────────────────── */}
-        {(sTotal + bTotal + hTotal + qTotal) > 0 && (
-          <div className="card-soft p-6 sm:p-7">
-            <h2 className="font-bold text-[16px] mb-5 tracking-tight" style={{ color: 'var(--ink)' }}>
-              Skorašnja aktivnost
-            </h2>
-            <div className="space-y-1">
-              {recentMix(sSessions, bSessions, kSessions, hSessions, qSessions).map((entry, i) => (
-                <ActivityRow key={i} entry={entry} />
-              ))}
-            </div>
+      ) : (
+        <>
+          <h2 className="mb-6 text-[32px]">Kvizovi</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <KarticaRekorda korica="pro" boja="plava" label="PRO kviz" primary={{ value: sBest, label: 'Rekord' }}
+              secondary={[{ value: sTotal, label: 'Partije' }, { value: sBestQ, label: 'Najviše pitanja' }, { value: sBestCombo, label: 'Najduži niz' }, ...(sAvgT ? [{ value: sAvgT, label: 'Po tačnom' }] : [])]} />
+            <KarticaRekorda korica="book" boja="vino" label="Book kviz" primary={{ value: bBest, label: 'Rekord' }}
+              secondary={[{ value: bTotal, label: 'Partije' }, { value: bBestQ, label: 'Najviše pitanja' }, ...(bTopGenre ? [{ value: bTopGenre, label: 'Najjači žanr' }] : []), ...(bAvgT ? [{ value: bAvgT, label: 'Po tačnom' }] : [])]} />
+            <KarticaRekorda korica="duel" boja="crvena" label="Duel" primary={{ value: dWins, label: 'Pobede' }}
+              secondary={[{ value: dTotal, label: 'Dueli' }, { value: dLosses, label: 'Porazi' }, { value: dDraws, label: 'Nerešeno' }]} />
+            <KarticaRekorda korica="vesanje" boja="zelena" label="Vešanje" primary={{ value: hWins, label: 'Pobede' }}
+              secondary={[{ value: hTotal, label: 'Partije' }, { value: `${hWinRate}%`, label: 'Uspeh' }, { value: hScore, label: 'Poeni' }]} />
+            <KarticaRekorda korica="brzi" boja="ljubicasta" label="Brzi kviz" primary={{ value: qBest, label: 'Rekord' }}
+              secondary={[{ value: qTotal, label: 'Runde' }, { value: qCorrect, label: 'Tačni' }, { value: `${qAccuracy}%`, label: 'Tačnost' }, ...(qAvgT ? [{ value: qAvgT, label: 'Po tačnom' }] : [])]} />
           </div>
-        )}
+        </>
+      )}
 
-        {(sTotal + bTotal + hTotal + qTotal + dTotal) === 0 && (
-          <div className="card-soft p-10 text-center">
-            <p className="font-bold text-[17px] mb-2" style={{ color: 'var(--ink)' }}>Još nisi igrao</p>
-            <p className="text-[14px] mb-6" style={{ color: 'var(--ink-2)' }}>Izaberi mod i kreni.</p>
-            <div className="flex flex-wrap gap-2 justify-center">
-              <Link href="/#igre" className="btn btn-primary btn-md">PRO kviz</Link>
-              <Link href="/#igre" className="btn btn-secondary btn-md">Book kviz</Link>
-              <Link href="/#igre" className="btn btn-secondary btn-md">Vešanje</Link>
-              <Link href="/#igre" className="btn btn-secondary btn-md">Brzi kviz</Link>
-            </div>
-          </div>
-        )}
-      </main>
-      <Footer />
-    </div>
+      {(sTotal + bTotal + hTotal + qTotal) > 0 && (
+        <section className="mt-14 max-w-3xl">
+          <h2 className="mb-5 text-[32px]">Poslednje partije</h2>
+          <ul>
+            {recentMix(sSessions, bSessions, hSessions, qSessions).map((e, i) => (
+              <li key={i} className="flex items-center gap-4 py-3.5" style={{ borderTop: '1px solid var(--line)' }}>
+                <Image src={`/korice/${e.korica}.webp`} alt="" width={440} height={660} sizes="40px" className="w-9 h-auto shrink-0" />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[16px] font-bold">{e.title}</span>
+                  <span className="block text-[14px]" style={{ color: 'var(--ink-2)' }}>{e.detail}, {datum(e.date)}</span>
+                </span>
+                <span className="naslov text-[22px] tabular-nums">{e.score}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </Strana>
   )
 }
 
-// ── Game stat card ──────────────────────────────────────────────────────
-function GameCard({ Icon, label, accent, bg, primary, secondary, href }: {
-  Icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
-  label: string; accent: string; bg: string
-  primary: { value: number | string; label: string }
-  secondary: { value: number | string; label: string }[]
-  href: string
-}) {
-  return (
-    <Link href={href} className="card-soft p-5 sm:p-6 transition-all hover:-translate-y-0.5">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: bg }}>
-          <Icon size={18} className={`text-[${accent}]`} strokeWidth={2.2} />
-        </div>
-        <p className="font-bold text-[14px] tracking-tight" style={{ color: 'var(--ink)' }}>{label}</p>
-      </div>
-      <div className="font-black tracking-tight leading-none mb-1" style={{ color: accent, fontSize: 'clamp(28px, 5vw, 36px)' }}>
-        {primary.value}
-      </div>
-      <p className="text-[11px] font-medium mb-4" style={{ color: 'var(--ink-2)' }}>{primary.label}</p>
-      <div className="grid gap-2 pt-3 border-t" style={{ borderColor: 'var(--line)', gridTemplateColumns: `repeat(${Math.max(secondary.length, 1)}, 1fr)` }}>
-        {secondary.map((s, i) => (
-          <div key={i}>
-            <div className="font-bold text-[14px] tracking-tight" style={{ color: 'var(--ink)' }}>{s.value}</div>
-            <div className="text-[10px]" style={{ color: 'var(--ink-2)' }}>{s.label}</div>
-          </div>
-        ))}
-      </div>
-    </Link>
-  )
+// ── Poslednje partije iz svih igara ─────────────────────────────────────
+type Activity = { korica: string; title: string; detail: string; score: number | string; date: Date }
+
+function recentMix(survivor: SurvivorSession[], book: BookSession[], hangman: HangmanSession[], quick: QuickSession[]): Activity[] {
+  const pitanja = (n: number) => `${n} ${oblik(n, 'pitanje', 'pitanja', 'pitanja')}`
+  return [
+    ...survivor.map(s => ({ korica: 'pro', title: 'PRO kviz', detail: `${pitanja(s.questions_reached)}, niz ${s.best_combo}, ${fmtTime(s.total_time_seconds)}`, score: s.score, date: new Date(s.created_at) })),
+    ...book.map(b => ({ korica: 'book', title: 'Book kviz', detail: `${pitanja(b.questions_reached)}, ${b.top_genre ? `najjači žanr ${b.top_genre}` : fmtTime(b.total_time_seconds)}`, score: b.score, date: new Date(b.created_at) })),
+    ...hangman.map(h => ({ korica: 'vesanje', title: 'Vešanje', detail: `${h.won ? 'pobeda' : 'poraz'}, ${h.wrong_guesses} ${oblik(h.wrong_guesses, 'greška', 'greške', 'grešaka')}`, score: h.won ? `+${h.score}` : h.score, date: new Date(h.created_at) })),
+    ...quick.map(q => ({ korica: 'brzi', title: 'Brzi kviz', detail: `${q.correct_count} ${oblik(q.correct_count, 'tačan', 'tačna', 'tačnih')}, ${Math.round(Number(q.accuracy))}%`, score: q.score, date: new Date(q.created_at) })),
+  ].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 12)
 }
 
-// ── Activity row ────────────────────────────────────────────────────────
-type Activity = {
-  type: 'survivor' | 'book' | 'kafana' | 'hangman' | 'quick'
-  title: string
-  detail: string
-  score: number | string
-  scoreColor: string
-  date: Date
-}
-
-function recentMix(survivor: SurvivorSession[], book: BookSession[], kafana: KafanaSession[], hangman: HangmanSession[], quick: QuickSession[]): Activity[] {
-  const mix: Activity[] = []
-  survivor.forEach(s => {
-    const accent = s.score >= 1000 ? '#23845C' : s.score >= 500 ? '#FDC361' : '#23845C'
-    mix.push({
-      type: 'survivor',
-      title: 'PRO kviz',
-      detail: `${s.questions_reached} pit. · niz ${s.best_combo} · ${fmtTime(s.total_time_seconds)}`,
-      score: s.score,
-      scoreColor: accent,
-      date: new Date(s.created_at),
-    })
-  })
-  book.forEach(b => {
-    const accent = b.score >= 500 ? '#23845C' : b.score >= 200 ? '#FDC361' : '#8A6A12'
-    const detail = b.top_genre
-      ? `${b.questions_reached} pit. · najjači: ${b.top_genre}`
-      : `${b.questions_reached} pit. · ${fmtTime(b.total_time_seconds)}`
-    mix.push({
-      type: 'book',
-      title: 'Book kviz',
-      detail,
-      score: b.score,
-      scoreColor: accent,
-      date: new Date(b.created_at),
-    })
-  })
-  hangman.forEach(h => {
-    mix.push({
-      type: 'hangman',
-      title: 'Vešanje',
-      detail: `${h.category || 'Custom'} · ${h.won ? 'pobeda' : 'poraz'} · ${h.wrong_guesses} grešaka`,
-      score: h.won ? `+${h.score}` : `${h.score}`,
-      scoreColor: h.won ? '#23845C' : '#E5385C',
-      date: new Date(h.created_at),
-    })
-  })
-  quick.forEach(q => {
-    mix.push({
-      type: 'quick',
-      title: 'Brzi kviz',
-      detail: `${q.correct_count} tačnih · ${Math.round(Number(q.accuracy))}%`,
-      score: q.score,
-      scoreColor: q.score >= 100 ? '#23845C' : q.score >= 50 ? '#FDC361' : '#E5385C',
-      date: new Date(q.created_at),
-    })
-  })
-  return mix.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 12)
-}
-
-type SurvivorSession = { score: number; questions_reached: number; correct_answers: number; wrong_answers: number; best_combo: number; total_time_seconds: number; created_at: string }
-type BookSession = { score: number; questions_reached: number; best_combo: number; accuracy: number | string; top_genre: string | null; top_genre_pct: number | string | null; total_time_seconds: number; created_at: string }
-type KafanaSession = { score: number; questions_reached: number; correct_answers: number; wrong_answers: number; best_combo: number; accuracy: number | string; total_time_seconds: number; created_at: string }
-type HangmanSession = { won: boolean; score: number; word: string; category: string | null; wrong_guesses: number; created_at: string }
-type QuickSession = { score: number; correct_count: number; wrong_count: number; accuracy: number | string; total_answered: number; created_at: string }
-
-function ActivityRow({ entry }: { entry: Activity }) {
-  return (
-    <div className="flex items-center gap-3 py-3 border-b last:border-0" style={{ borderColor: 'var(--line)' }}>
-      <div className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-[12px] flex-shrink-0"
-        style={{ background: entry.scoreColor, color: 'white' }}>
-        {entry.score}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold text-[14px] tracking-tight" style={{ color: 'var(--ink)' }}>
-          {entry.title}
-        </p>
-        <p className="text-[12px]" style={{ color: 'var(--ink-2)' }}>
-          {entry.detail} · {entry.date.toLocaleDateString('sr')}
-        </p>
-      </div>
-    </div>
-  )
-}
+type SurvivorSession = { score: number; questions_reached: number; best_combo: number; total_time_seconds: number; created_at: string }
+type BookSession = { score: number; questions_reached: number; top_genre: string | null; total_time_seconds: number; created_at: string }
+type HangmanSession = { won: boolean; score: number; wrong_guesses: number; created_at: string }
+type QuickSession = { score: number; correct_count: number; accuracy: number | string; created_at: string }

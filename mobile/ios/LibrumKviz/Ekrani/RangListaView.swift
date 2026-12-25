@@ -1,19 +1,50 @@
 import SwiftUI
 
-/// Igre sa rang listom (ključ u tabeli rezultati_igara) i kako izgledaju u izboru.
+/// Ključevi iz tabele rezultati_igara i njihova imena. Listu imaju samo igre gde se isti rezultat poredi za sve (vlasnik 25.12):
+/// Duel je jedan na jedan, Slikari, Brzi, Book i Vešanje su sporedni, a igre za društvo imaju svoju ligu.
 enum IgraListe: String, CaseIterable, Identifiable {
-    case dnevni, osvajanje, pro, book, duel, slikari, brzi, vesanje
+    case osvajanje, karijera, dnevni, pro, skejter, neboder, polica, spajanje, book, duel, slikari, brzi, vesanje
+    static let naListi: [IgraListe] = [.osvajanje, .karijera, .skejter, .dnevni, .polica, .pro, .neboder, .spajanje]
     var id: String { rawValue }
     var naziv: String {
         switch self {
-        case .dnevni: "Dnevni"
+        case .dnevni: "Dnevni izazov"
         case .osvajanje: "Osvajač"
-        case .pro: "PRO"
-        case .book: "Book"
+        case .karijera: "Karijerista"
+        case .pro: "PRO kviz"
+        case .book: "Book kviz"
         case .duel: "Duel"
         case .slikari: "Slikari"
-        case .brzi: "Brzi"
+        case .brzi: "Brzi kviz"
         case .vesanje: "Vešanje"
+        case .skejter, .neboder, .polica, .spajanje: IgraDrustva(rawValue: rawValue)!.naziv
+        }
+    }
+    /// Šta broji: isti rezultat za sve.
+    var meri: String {
+        switch self {
+        case .polica, .spajanje: "Klasičan mod, najbolja partija"
+        case .dnevni: "Istih deset pitanja za sve, prvi pokušaj"
+        default: "Najbolja partija"
+        }
+    }
+}
+
+/// Korica bilo koje igre sa rang liste.
+struct KoricaListe: View {
+    let igra: IgraListe
+    let sirina: CGFloat
+    var body: some View {
+        if let d = IgraDrustva(rawValue: igra.rawValue) { KoricaIgre(igra: d, sirina: sirina) }
+        else if let k = Knjiga.igra(igra.rawValue) { Korica(knjiga: k, sirina: sirina) }
+        else {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Dnevni\nizazov").font(.system(size: sirina * 0.147, weight: .heavy))
+                Spacer()
+                Text(Date().formatted(.dateTime.day().locale(.srpski)).filter(\.isNumber)).font(.system(size: sirina * 0.62, weight: .heavy)).tracking(-sirina * 0.03)
+            }
+            .foregroundStyle(.white).padding(sirina * 0.1).frame(width: sirina, height: sirina * 1.5, alignment: .leading)
+            .background(Color(hex: 0xD2441F), in: RoundedRectangle(cornerRadius: max(4, sirina * 0.09), style: .continuous))
         }
     }
 }
@@ -46,59 +77,61 @@ struct RangListaView: View {
     @State private var krug = "svi"
     @State private var stanje: Ucitano<[Red]> = Kes.ucitano("rang-osvajanje-nedelja-svi")
     @State private var moje: MojeMesto?
-    /// Vlasnik 04.11: glavna tabla ima tri liste: Osvajač, Karijera i ostale igre.
-    @State private var tabla = "osvajac"
+    /// Dnevni izazov ima smisla samo za taj dan.
+    private var dnevna: Bool { igra == .dnevni }
+    private var vazeci: Period { dnevna ? .dan : period }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Rang lista").font(.naslov(38)).padding(.top, 6)
-                PodvuceniIzbor(izbor: $tabla, opcije: [("osvajac", "Osvajač"), ("karijera", "Karijerista"), ("ostale", "Ostale igre")])
-                    .onChange(of: tabla) { _, t in
-                        if t == "osvajac" { igra = .osvajanje } else if t == "ostale", igra == .osvajanje { igra = .pro }
+                Naslov(tekst: "Rang lista", velicina: 38).padding(.top, 6)
+                izborIgre
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Naslov(tekst: igra.naziv, velicina: 26).lineLimit(1).minimumScaleFactor(0.7)
+                        if igra != .karijera { Text(igra.meri).font(.tekst(14)).foregroundStyle(Color.sivaTekst).lineLimit(1).minimumScaleFactor(0.8) }
                     }
-                if tabla == "karijera" {
-                    KarijeraRangView(ugradjeno: true)
-                } else {
-                if tabla == "ostale" {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        PodvuceniIzbor(izbor: $igra, opcije: IgraListe.allCases.filter { $0 != .osvajanje }.map { ($0, $0.naziv) })
-                    }
-                }
-                if sesija.prijavljen {
-                    PodvuceniIzbor(izbor: $krug, opcije: [("svi", "Svi igrači"), ("pratim", "Koje pratim")])
-                }
-                HStack(spacing: 8) {
-                    ForEach(Period.allCases, id: \.self) { p in
-                        Button { period = p } label: {
-                            Text(p.naziv).font(.tekst(14, .bold)).foregroundStyle(period == p ? Color.naMastilu : Color.mastilo)
-                                .frame(maxWidth: .infinity).frame(height: 40)
-                                .background(period == p ? Color.mastilo : Color.kartica, in: RoundedRectangle(cornerRadius: 12))
-                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mastilo, lineWidth: 1.5))
+                    Spacer(minLength: 8)
+                    if igra != .karijera {
+                        if sesija.prijavljen {
+                            KrugDugme(ikonica: krug == "svi" ? "person.2" : "person.2.fill", opis: krug == "svi" ? "Prikaži samo igrače koje pratim" : "Prikaži sve igrače") { krug = krug == "svi" ? "pratim" : "svi" }
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(period == p ? .isSelected : [])
+                        if !dnevna {
+                            Menu {
+                                Picker("Period", selection: $period) { ForEach(Period.allCases, id: \.self) { Text($0.naziv).tag($0) } }
+                            } label: {
+                                HStack(spacing: 5) { Text(period.naziv); Image(systemName: "chevron.down").font(.system(size: 12, weight: .heavy)) }
+                                    .font(.tekst(16, .bold)).foregroundStyle(Color.mastilo).padding(.horizontal, 12).frame(height: 44).background(Color.udubljeno, in: RoundedRectangle(cornerRadius: 12))
+                            }
+                            .accessibilityLabel("Period: \(period.naziv)")
+                        }
                     }
                 }
-                Label(napomena, systemImage: "clock").font(.tekst(13, .semibold)).foregroundStyle(Color.sivaTekst)
-                sadrzaj
-                }
+                if igra == .karijera { KarijeraRangView(ugradjeno: true) } else { sadrzaj }
             }
             .padding(16)
         }
         .background(Papir())
         .toolbar(.hidden, for: .navigationBar)
-        .task(id: "\(igra.rawValue)-\(period.rawValue)-\(krug)") { await osvezi() }
+        .task(id: "\(igra.rawValue)-\(vazeci.rawValue)-\(krug)") { await osvezi() }
         .refreshable { await osvezi() }
     }
 
-    private var napomena: String {
-        switch period {
-        case .dan: "Lista dana, nova od ponoći"
-        case .nedelja: "Nova lista svakog ponedeljka"
-        case .mesec: "Nova lista prvog u mesecu"
-        case .godina: "Godišnja lista se resetuje 1. januara"
+    /// Igre stoje na polici; izabrana je viša.
+    private var izborIgre: some View {
+        VStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .bottom, spacing: 9) {
+                    ForEach(IgraListe.naListi) { i in
+                        Button { withAnimation(.snappy(duration: 0.3)) { igra = i } } label: { KoricaListe(igra: i, sirina: i == igra ? 92 : 66) }
+                            .buttonStyle(BezPrigusenja()).accessibilityLabel(i.naziv).accessibilityAddTraits(i == igra ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, 16).frame(height: 142, alignment: .bottom)
+            }
+            Daska()
         }
+        .padding(.horizontal, -16).sensoryFeedback(.selection, trigger: igra)
     }
 
     @ViewBuilder private var sadrzaj: some View {
@@ -109,9 +142,10 @@ struct RangListaView: View {
         case .greska(let poruka):
             StanjeEkrana(maskota: .lumi, naslov: "Lista se nije učitala", tekst: poruka, dugme: "Pokušaj ponovo") { Task { await osvezi() } }
         case .gotovo(let redovi) where redovi.isEmpty:
-            StanjeEkrana(maskota: .bloop, naslov: "Prazno je", tekst: "Niko još nije igrao \(igra.naziv) u ovom periodu. Budi prvi na listi.")
+            StanjeEkrana(maskota: .bloop, naslov: "Prazno je", tekst: "Još nema partija u ovom periodu. Prvo mesto je slobodno.")
         case .gotovo(let redovi):
-            postolje(Array(redovi.prefix(3)))
+            Podijum(prvi: redovi.prefix(3).map { .init(id: $0.user_id, ime: $0.nadimak, avatar: $0.avatar, vrednost: $0.poeni.srpski) }) { ProfilIgracaView(id: $0) }
+            if redovi.count > 3 {
             VStack(spacing: 0) {
                 ForEach(Array(redovi.dropFirst(3).enumerated()), id: \.element.id) { i, r in
                     NavigationLink { ProfilIgracaView(id: r.user_id) } label: { red(r) }.buttonStyle(.plain)
@@ -119,30 +153,9 @@ struct RangListaView: View {
                 }
             }
             .mirna()
+            }
             mojeMestoKartica
         }
-    }
-
-    private func postolje(_ tri: [Red]) -> some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            ForEach([1, 0, 2].filter { $0 < tri.count }, id: \.self) { i in
-                NavigationLink { ProfilIgracaView(id: tri[i].user_id) } label: {
-                    VStack(spacing: 6) {
-                        AvatarSlika(avatar: tri[i].avatar, velicina: i == 0 ? 72 : 60, maskota: [Maskota.zig, .mimi, .lumi][i])
-                        Text(tri[i].nadimak).font(.tekst(13, .bold)).foregroundStyle(Color.mastilo).lineLimit(1)
-                        Text(tri[i].poeni.formatted(.number.locale(.srpski))).font(.tekst(12, .bold)).foregroundStyle(Color.naMastilu).padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(Color.mastilo, in: RoundedRectangle(cornerRadius: 8))
-                        Text("\(tri[i].mesto)").font(.naslov(34)).foregroundStyle(Color.tinta).frame(maxWidth: .infinity).frame(height: [120, 90, 70][i])
-                            .background([Color.zuta, .nebo, .roze][i], in: UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
-                            .overlay(UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14).stroke(Color.mastilo, lineWidth: 2))
-                    }
-                }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity)
-                .accessibilityLabel("\(tri[i].mesto). mesto: \(tri[i].nadimak), \(tri[i].poeni) poena")
-            }
-        }
-        .padding(.top, 8)
     }
 
     private func red(_ r: Red) -> some View {
@@ -163,8 +176,8 @@ struct RangListaView: View {
     }
 
     private func detalj(partija: Int, ms: Int?) -> String {
-        let p = partija == 1 ? "1 partija" : "\(partija) partija"
-        return ms.map { "\(p) · \(String(format: "%.1f", locale: .srpski, Double($0) / 1000)) s po odgovoru" } ?? p
+        let p = "\(partija) \(Jezik.oblik(partija, "partija", "partije", "partija"))"
+        return ms.map { "\(p), prosek \(String(format: "%.1f", locale: .srpski, Double($0) / 1000)) s" } ?? p
     }
 
     @ViewBuilder private var mojeMestoKartica: some View {
@@ -184,7 +197,7 @@ struct RangListaView: View {
                 Image(systemName: "person.crop.circle.badge.questionmark").font(.system(size: 22))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(sesija.prijavljen ? "Još nisi na ovoj listi" : "Prijavi se da uđeš na listu").font(.tekst(15, .bold))
-                    Text(sesija.prijavljen ? "Odigraj \(igra.naziv) u ovom periodu i upiši se." : "Rezultati bez naloga ostaju samo na telefonu.").font(.tekst(13))
+                    Text(sesija.prijavljen ? "Odigraj partiju u ovom periodu i upiši se." : "Rezultati bez naloga ostaju samo na telefonu.").font(.tekst(13))
                 }
                 Spacer()
             }
@@ -193,11 +206,16 @@ struct RangListaView: View {
     }
 
     private func osvezi() async {
+        guard igra != .karijera else { return }
+        moje = nil
+        #if DEBUG
+        if Proba.ime == "rang" { stanje = .gotovo(Proba.dekoduj("rang_lista_igre")); return }
+        #endif
         // Poslednja lista za ove filtere se crta odmah (bez skeleta), sveža stiže tiho.
-        let kljuc = "rang-\(igra.rawValue)-\(period.rawValue)-\(krug)"
+        let kljuc = "rang-\(igra.rawValue)-\(vazeci.rawValue)-\(krug)"
         stanje = Kes.ucitano(kljuc)
         do {
-            let redovi: [Red] = try await Supabase.deljeni.rpc("rang_lista_igre", ["p_igra": igra.rawValue, "p_period": period.rawValue, "p_broj": 50, "p_krug": krug],
+            let redovi: [Red] = try await Supabase.deljeni.rpc("rang_lista_igre", ["p_igra": igra.rawValue, "p_period": vazeci.rawValue, "p_broj": 50, "p_krug": krug],
                                                             token: try? await sesija.vazeciToken())
             stanje = .gotovo(redovi)
             Kes.sacuvaj(redovi, kljuc)
@@ -206,16 +224,50 @@ struct RangListaView: View {
             stanje = .greska(error.localizedDescription)
         }
         if let token = try? await sesija.vazeciToken() {
-            let m: [MojeMesto]? = try? await Supabase.deljeni.rpc("moje_mesto_igre", ["p_igra": igra.rawValue, "p_period": period.rawValue], token: token)
-            moje = m?.first
-        } else {
-            moje = nil
+            let m: [MojeMesto]? = try? await Supabase.deljeni.rpc("moje_mesto_igre", ["p_igra": igra.rawValue, "p_period": vazeci.rawValue], token: token)
+            if !Task.isCancelled { moje = m?.first }
         }
     }
 
     /// Vrh nedelje za početnu: prva tri iz Osvajanja.
     static func ucitajVrh() async throws -> [Red] {
         try await Supabase.deljeni.rpc("rang_lista_igre", ["p_igra": "osvajanje", "p_period": "nedelja", "p_broj": 3])
+    }
+}
+
+/// Prva tri mesta su knjige na polici: viša knjiga, bolje mesto; igrač stoji na svojoj.
+struct Podijum<Cilj: View>: View {
+    struct Mesto { let id: String; let ime: String; let avatar: String?; let vrednost: String }
+    let prvi: [Mesto]
+    @ViewBuilder let cilj: (String) -> Cilj
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach([1, 0, 2].filter { $0 < prvi.count }, id: \.self) { i in
+                    let boja = [Color.zuta, .plava, .bordo][i], m = prvi[i]
+                    NavigationLink { cilj(m.id) } label: {
+                        VStack(spacing: 6) {
+                            AvatarSlika(avatar: m.avatar, velicina: i == 0 ? 92 : 72, maskota: [Maskota.zig, .mimi, .lumi][i])
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text("\(i + 1)").font(.system(size: 54, weight: .heavy)).tracking(-2)
+                                Spacer(minLength: 0)
+                                Text(m.ime).font(.tekst(15, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(m.vrednost).font(.naslov(20)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                            .foregroundStyle(boja.slova).padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading).frame(height: [190, 156, 132][i])
+                            .background(boja, in: UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12, style: .continuous))
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(i + 1). mesto: \(m.ime), \(m.vrednost)")
+                }
+            }
+            Daska().padding(.horizontal, -16)
+        }
+        .padding(.top, 8)
     }
 }
 
@@ -244,6 +296,7 @@ struct ProfilIgracaView: View {
         var id: String?
         let nadimak: String
         let avatar: String?
+        var cover: Int?
         let od: String?
         let igre: [Igra]
         let pomoci: [String: Int]?
@@ -265,11 +318,13 @@ struct ProfilIgracaView: View {
         var osvajanje_nacin: NacinOsvajanja?
     }
     @State private var stanje: Ucitano<Profil> = .ucitava
+    @Environment(\.colorScheme) private var scheme
+    private var naCoveru: Bool { if case .gotovo = stanje { true } else { false } }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                GornjaTraka()
+                GornjaTraka().environment(\.colorScheme, naCoveru ? .dark : scheme)
                 switch stanje {
                 case .ucitava:
                     Skelet(visina: 120, radijus: 60).frame(width: 120)
@@ -303,6 +358,7 @@ struct ProfilIgracaView: View {
         .background(Papir())
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
+        .statusBarHidden(naCoveru)
         .task { await ucitaj() }
         .overlay {
             if blokada, case .gotovo(let p) = stanje {
@@ -322,7 +378,6 @@ struct ProfilIgracaView: View {
     private func ikonica(_ ime: String) -> some View {
         Image(systemName: ime).font(.system(size: 17, weight: .bold)).foregroundStyle(Color.mastilo)
             .frame(width: 54, height: 54).background(Color.kartica, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.mastilo, lineWidth: 2))
     }
 
     /// `tiho`: posle praćenja se brojevi osveže bez skeleta.
@@ -364,9 +419,9 @@ struct StatistikaPoIgrama: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(IgraListe(rawValue: g.igra)?.naziv ?? (g.igra == "tema" ? "Teme" : g.igra)).font(.tekst(15, .bold))
-                                Text([g.partija == 1 ? "1 partija" : "\(g.partija) partija", g.tacnost.map { "\($0)% tačno" },
+                                Text(["\(g.partija) \(Jezik.oblik(g.partija, "partija", "partije", "partija"))", g.tacnost.map { "\($0)% tačno" },
                                       g.prosek_ms.map { String(format: "%.1f s po odgovoru", locale: .srpski, Double($0) / 1000) },
-                                      (g.sa_pomoci ?? 0) > 0 ? "pomoć u \(g.sa_pomoci!)" : nil].compactMap { $0 }.joined(separator: " · "))
+                                      (g.sa_pomoci ?? 0) > 0 ? "pomoć u \(g.sa_pomoci!)" : nil].compactMap { $0 }.joined(separator: ", "))
                                     .font(.tekst(12)).foregroundStyle(Color.sivaTekst)
                             }
                             Spacer()
@@ -423,7 +478,7 @@ struct NacinOsvajanjaView: View {
         let redovi: [(String, String, Int)] = [("person.fill", "Sam", nacin.sam), ("person.2.wave.2.fill", "U savezu", nacin.savez), ("person.2.fill", "Zajedno u timu", nacin.zajedno)]
         let najcesci = redovi.max { $0.2 < $1.2 }!
         VStack(alignment: .leading, spacing: 10) {
-            Oznaka(tekst: "Osvajač · kako igra")
+            Oznaka(tekst: "Kako igra Osvajača")
             HStack(spacing: 10) {
                 Image(systemName: najcesci.0).font(.system(size: 18, weight: .bold)).frame(width: 40, height: 40)
                     .background(Color.zuta, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(Color.tinta)
@@ -436,7 +491,7 @@ struct NacinOsvajanjaView: View {
                 HStack(spacing: 8) {
                     Image(systemName: (nacin.izdaje ?? 0) > (nacin.verno ?? 0) ? "hand.raised.slash.fill" : "link")
                         .font(.system(size: 14, weight: .bold)).foregroundStyle((nacin.izdaje ?? 0) > (nacin.verno ?? 0) ? Color.crvena : Color.teal)
-                    Text((nacin.izdaje ?? 0) > (nacin.verno ?? 0) ? "Nož u leđa: izdao saveznika \(nacin.izdaje ?? 0) puta" : "Veran saveznik: \(nacin.verno ?? 0) saveza do kraja, izdaja \(nacin.izdaje ?? 0)")
+                    Text((nacin.izdaje ?? 0) > (nacin.verno ?? 0) ? "Nož u leđa, izdaje: \(nacin.izdaje ?? 0)" : "Veran saveznik: \(nacin.verno ?? 0) saveza do kraja, izdaja \(nacin.izdaje ?? 0)")
                         .font(.tekst(13, .bold))
                 }
             }

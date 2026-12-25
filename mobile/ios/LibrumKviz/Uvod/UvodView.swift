@@ -7,7 +7,11 @@ struct UvodView: View {
     @Environment(Napredak.self) private var napredak
 
     enum Korak: Int, CaseIterable { case slajdovi, interesovanja, drugar, cilj, obavestenja, zagrevanje, priprema, gotovo }
+    #if DEBUG
+    @State private var korak: Korak = LibrumKvizApp.uvodProba.flatMap(Korak.init) ?? .slajdovi
+    #else
     @State private var korak: Korak = .slajdovi
+    #endif
     @State private var interesovanja: Set<String> = []
     @State private var maskota: Maskota = .mimi
     @State private var cilj = 3
@@ -43,7 +47,8 @@ struct UvodView: View {
         // Na iPadu uvod ostaje širine telefona, na sredini (inače se kartice razvuku preko celog ekrana).
         .frame(maxWidth: Self.najvecaSirina)
         .frame(maxWidth: .infinity)
-        .background(Papir())
+        // Zagrevanje je pravo pitanje: puna boja i vreme koje pada, kao u igri.
+        .ekranPitanja(bezTrake: korak == .slajdovi || korak == .gotovo)
     }
 
     private var preskoci: some View {
@@ -74,49 +79,93 @@ private struct UvodSlajdovi: View {
     let dalje: () -> Void
     @State private var strana = 0
 
-    private let slajdovi: [(String, String, String, Color, Maskota)] = [
-        ("Kviz o svemu,\nkad god!", "Opšte znanje, knjige, geografija i svet. Nova pitanja stižu svaki dan.", "160.000+\npitanja", .narandzasta, .bloop),
-        ("Izazovi društvo\nuživo!", "Duel jedan na jedan u realnom vremenu. Vidi ko stvarno zna.", "Duel sa\ndrugarima", .ljubicasta, .zig),
-        ("Sakupljaj bedževe,\npenji se!", "Čuvaj niz, otključaj bedževe i popni se na nedeljnu rang listu.", "Popni se\nna vrh", .zuta, .lumi),
+    private static let slajdovi: [(naslov: String, tekst: String, boja: Color, tamna: Bool)] = [
+        ("Kviz o svemu,\nkad god!", "Opšte znanje, knjige, geografija i svet. Nova pitanja stižu svaki dan.", .narandzasta, false),
+        ("Izazovi društvo\nuživo!", "Duel jedan na jedan u realnom vremenu. Vidi ko stvarno zna.", Color(hex: 0xD2441F), true),
+        ("Sakupljaj bedževe,\npenji se!", "Čuvaj niz, otključaj bedževe i popni se na nedeljnu rang listu.", Color(hex: 0x1B7A5A), true),
     ]
 
     var body: some View {
-        VStack(spacing: 18) {
-            HStack { Spacer(); Button("Preskoči", action: preskoci).font(.tekst(14, .semibold)).foregroundStyle(Color.sivaTekst) }
-                .padding(.horizontal, 20).padding(.top, 8)
+        let tamna = Self.slajdovi[strana].tamna
+        VStack(spacing: 0) {
+            HStack {
+                CrticeKoraka(ukupno: 3, trenutni: strana)
+                Spacer()
+                Button("Preskoči", action: preskoci).font(.tekst(15, .semibold)).frame(minHeight: 44)
+            }
+            .padding(.horizontal, 20)
             TabView(selection: $strana) {
-                ForEach(slajdovi.indices, id: \.self) { i in
-                    let s = slajdovi[i]
-                    VStack(spacing: 20) {
-                        ZStack(alignment: .topLeading) {
-                            RoundedRectangle(cornerRadius: 32, style: .continuous).fill(s.3)
-                            Circle().fill(.white.opacity(0.25)).frame(width: 240).offset(x: 60, y: 140)
-                            MaskotaSlika(maskota: s.4, velicina: 210).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 16)
-                            Text(s.2).font(.naslov(26)).foregroundStyle(Color.tinta).multilineTextAlignment(.center)
-                                .padding(.horizontal, 18).padding(.vertical, 10)
-                                .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.tinta, lineWidth: 2.5))
-                                .rotationEffect(.degrees(-4)).padding(26)
-                        }
-                        .frame(height: 380)
-                        .overlay(RoundedRectangle(cornerRadius: 32, style: .continuous).stroke(Color.mastilo, lineWidth: 3))
-                        .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.senka).offset(y: 7))
-                        .rotationEffect(.degrees(i == 1 ? 3 : -3))
-                        .padding(.horizontal, 36)
-                        .accessibilityHidden(true)
-                        Naslov(tekst: s.0, velicina: 34).multilineTextAlignment(.center)
-                        Text(s.1).font(.tekst(15)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center).padding(.horizontal, 30)
+                ForEach(Self.slajdovi.indices, id: \.self) { i in
+                    let s = Self.slajdovi[i]
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(s.naslov).font(.naslov(40)).tracking(-1.4).fixedSize(horizontal: false, vertical: true)
+                        Text(s.tekst).font(.tekst(17)).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 12)
+                        crtez(i).frame(maxWidth: .infinity)
                     }
+                    .foregroundStyle(s.tamna ? .white : Color.tinta)
+                    .padding(.horizontal, 20).padding(.top, 20)
                     .tag(i)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            CrticeKoraka(ukupno: 3, trenutni: strana)
             Button(strana < 2 ? "Dalje" : "Krenimo") {
                 if strana < 2 { withAnimation { strana += 1 } } else { dalje() }
             }
-            .buttonStyle(.primarno).padding(.horizontal, 20).padding(.bottom, 12)
+            .buttonStyle(.primarno).padding(.horizontal, 20).padding(.vertical, 14)
+            .background { Color(tamna ? .black : .white).opacity(0.001) }
         }
+        .foregroundStyle(tamna ? .white : Color.tinta)
+        .environment(\.colorScheme, tamna ? .dark : .light)
+        .background { Self.slajdovi[strana].boja.ignoresSafeArea().animation(.easeInOut(duration: 0.35), value: strana) }
+        .statusBarHidden()
+    }
+
+    @ViewBuilder private func crtez(_ i: Int) -> some View {
+        switch i {
+        case 0:
+            VStack(alignment: .leading, spacing: 0) {
+                Text("160.000+").font(.system(size: 84, weight: .heavy)).tracking(-5).lineLimit(1).minimumScaleFactor(0.6)
+                Text("pitanja").font(.naslov(26)).padding(.bottom, 18)
+                RedKnjiga(visina: 0.72).padding(.horizontal, -20)
+            }
+        case 1:
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    Text("3").frame(maxWidth: .infinity)
+                    Text(":").opacity(0.6)
+                    Text("2").frame(maxWidth: .infinity)
+                }
+                .font(.system(size: 130, weight: .heavy))
+                .accessibilityLabel("Tri prema dva")
+                HStack(alignment: .bottom, spacing: 12) {
+                    MaskotaSlika(maskota: .bloop, velicina: 164)
+                    MaskotaSlika(maskota: .lumi, velicina: 164)
+                }
+                
+                Color.tinta.frame(height: 7).padding(.horizontal, -20)
+            }
+        default:
+            VStack(spacing: 0) {
+                HStack(alignment: .bottom, spacing: 8) {
+                    postolje("2", .nebo, 96, nil)
+                    postolje("1", .zuta, 168, .zig)
+                    postolje("3", .narandzasta, 62, nil)
+                }
+                Color.tinta.frame(height: 7).padding(.horizontal, -20)
+            }
+            .accessibilityHidden(true)
+        }
+    }
+
+    /// Postolje je knjiga koja leži na polici mesta: broj je na hrbatu.
+    private func postolje(_ mesto: String, _ boja: Color, _ visina: CGFloat, _ m: Maskota?) -> some View {
+        VStack(spacing: 0) {
+            if let m { MaskotaSlika(maskota: m, velicina: 118).zIndex(1) }
+            UnevenRoundedRectangle(topLeadingRadius: 8, topTrailingRadius: 8).fill(boja).frame(height: visina)
+                .overlay { Text(mesto).font(.system(size: 54, weight: .heavy)).foregroundStyle(Color.tinta) }
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -127,13 +176,13 @@ private struct UvodInteresovanja: View {
     let dalje: () -> Void
     @State private var teme: Ucitano<[Tema]> = .ucitava
 
-    struct Tema: Hashable { let naziv: String; let ikonica: String; let boja: Color }
+    struct Tema: Hashable { let naziv: String; let ikonica: String; let boja: Color; var slova: Color = .white }
     static let minimum = 3
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Naslov(tekst: "Šta te\nzanima?", velicina: 36).padding(.top, 18)
-            Text("Izaberi bar tri. Prema tome slažemo kvizove.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
+            Text("Izaberi bar tri i složi svoju policu.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
             ScrollView {
                 switch teme {
                 case .ucitava:
@@ -150,14 +199,7 @@ private struct UvodInteresovanja: View {
                     .padding(.vertical, 14)
                 }
             }
-            HStack {
-                Spacer()
-                Label(poruka, systemImage: izabrano.count >= Self.minimum ? "checkmark.circle" : "sparkles")
-                    .font(.tekst(14, .bold)).foregroundStyle(Color.mastilo)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mastilo, lineWidth: 2))
-                Spacer()
-            }
+            mojaPolica
             Button("Nastavi", action: dalje).buttonStyle(.primarno).disabled(izabrano.count < Self.minimum).padding(.bottom, 12)
         }
         .padding(.horizontal, 20)
@@ -166,28 +208,56 @@ private struct UvodInteresovanja: View {
 
     private var poruka: String {
         switch izabrano.count {
-        case 0: "Izaberi \(Self.minimum) za nastavak"
+        case 0: "Polica je prazna"
         case 1..<Self.minimum: "Još \(Self.minimum - izabrano.count) do kraja"
-        default: "\(izabrano.count) izabrano · odličan ukus!"
+        default: "Na polici: \(izabrano.count)"
         }
     }
+
+    /// Svaka izabrana tema odmah stane na policu kao knjiga.
+    private var mojaPolica: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(poruka).font(.tekst(15, .bold)).foregroundStyle(Color.mastilo).contentTransition(.numericText())
+            VStack(spacing: 0) {
+                HStack(alignment: .bottom, spacing: 4) {
+                    ForEach(sve.filter { izabrano.contains($0.naziv) }, id: \.self) { t in
+                        let i = abs(sve.firstIndex(of: t) ?? 0)
+                        Hrbat(boja: t.boja, slova: t.slova, sirina: [26, 30, 24, 28][i % 4], visina: [70, 62, 76, 66, 72][i % 5])
+                            .overlay { Image(systemName: t.ikonica).font(.system(size: 13, weight: .bold)).foregroundStyle(t.slova).padding(.top, 14) }
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).frame(height: 78, alignment: .bottom).clipped()
+                Daska().padding(.horizontal, -20)
+            }
+        }
+        .animation(.spring(duration: 0.4, bounce: 0.25), value: izabrano)
+        .padding(.bottom, 14)
+        .accessibilityElement(children: .combine)
+    }
+    private var sve: [Tema] { if case .gotovo(let l) = teme { l } else { [] } }
 
     private func plocica(_ t: Tema) -> some View {
         let da = izabrano.contains(t.naziv)
         return Button {
             if da { izabrano.remove(t.naziv) } else { izabrano.insert(t.naziv) }
         } label: {
-            VStack(spacing: 8) {
-                Image(systemName: t.ikonica).font(.system(size: 24, weight: .semibold)).foregroundStyle(da ? Color.tinta : t.boja)
-                Text(t.naziv).font(.tekst(13, .bold)).foregroundStyle(da ? Color.tinta : Color.mastilo)
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(t.naziv).font(.tekst(14, .bold)).lineLimit(2).minimumScaleFactor(0.75).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                HStack {
+                    Image(systemName: da ? "checkmark" : t.ikonica).font(.system(size: 21, weight: .bold)).contentTransition(.symbolEffect(.replace))
+                    Spacer(minLength: 0)
+                }
             }
-            .frame(maxWidth: .infinity).frame(height: 104).padding(.horizontal, 6)
-            .background(da ? Color.zuta : Color.kartica, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(da ? Color.mastilo : Color.kremTamnija, lineWidth: da ? 2.5 : 1.5))
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(da ? Color.senka : .clear).offset(y: 4))
+            .foregroundStyle(da ? t.slova : Color.mastilo)
+            .padding(.vertical, 12).padding(.leading, 17).padding(.trailing, 8)
+            .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+            .background(da ? t.boja : Color.kartica)
+            .overlay(alignment: .leading) { (da ? Color.black.opacity(0.16) : t.boja).frame(width: 7) }
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 4, bottomTrailingRadius: 13, topTrailingRadius: 13, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BezPrigusenja())
         .accessibilityAddTraits(da ? .isSelected : [])
     }
 
@@ -198,11 +268,11 @@ private struct UvodInteresovanja: View {
             // Paket se učitava da bi prvi kviz radio i bez mreže; spisak žanrova je stalan.
             _ = try await PaketPitanja.deljeni.ucitaj(.book)
             let zanrovi = KvizKatalog.zanrovi
-            let boje: [Color] = [.roze, .ljubicasta, .narandzasta, .nebo, .teal, .crvena]
-            teme = .gotovo([Tema(naziv: "Opšte znanje", ikonica: "lightbulb", boja: .narandzasta),
-                            Tema(naziv: "Geografija", ikonica: "globe.europe.africa", boja: .nebo),
-                            Tema(naziv: "Knjige", ikonica: "book", boja: .teal)]
-                + zanrovi.enumerated().map { i, z in Tema(naziv: z, ikonica: KvizKatalog.ikonica(zanra: z), boja: boje[i % boje.count]) })
+            let boje: [(Color, Color)] = [(Color(hex: 0xD2441F), .white), (.ljubicasta, .white), (.narandzasta, .tinta), (.nebo, .tinta), (Color(hex: 0x1B7A5A), .white), (.bordo, .white), (.zuta, .tinta)]
+            teme = .gotovo([Tema(naziv: "Opšte znanje", ikonica: "lightbulb", boja: .zuta, slova: .tinta),
+                            Tema(naziv: "Geografija", ikonica: "globe.europe.africa", boja: .plava),
+                            Tema(naziv: "Knjige", ikonica: "book", boja: Color(hex: 0x1B7A5A))]
+                + zanrovi.enumerated().map { i, z in Tema(naziv: z, ikonica: KvizKatalog.ikonica(zanra: z), boja: boje[i % boje.count].0, slova: boje[i % boje.count].1) })
         } catch {
             teme = .greska("Police sa kvizovima su se zaljuljale. Proveri internet i pokušaj ponovo.")
         }
@@ -216,10 +286,10 @@ private struct UvodDrugar: View {
     let dalje: () -> Void
 
     static let opisi: [(Maskota, String, String, Color)] = [
-        (.mimi, "Kraljica nagoveštaja", "Pričljiva, radoznala i uvek ima trag u rukavu.", .roze),
-        (.zig, "Demon brzine", "Brz, neustrašiv i voli igru na vreme. Nikad ne preskače izazov.", .ljubicasta),
+        (.mimi, "Kraljica nagoveštaja", "Pričljiva, radoznala i uvek ima trag u rukavu.", .narandzasta),
+        (.zig, "Demon brzine", "Brz, neustrašiv i voli igru na vreme. Nikad ne preskače izazov.", .zuta),
         (.bloop, "Navijač", "Uvek raspoložen, nikad ne osuđuje. Slavi svaki tačan odgovor.", .nebo),
-        (.lumi, "Mudrica", "Mirna i pametna. Objasni zašto je odgovor tačan.", .zuta),
+        (.lumi, "Mudrica", "Mirna i pametna. Objasni zašto je odgovor tačan.", Color(hex: 0xFBE9C2)),
     ]
 
     var body: some View {
@@ -228,23 +298,20 @@ private struct UvodDrugar: View {
             Text("Navija za tebe i šapuće nagoveštaje.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
             TabView(selection: $maskota) {
                 ForEach(Self.opisi, id: \.0) { m, uloga, opis, boja in
-                    ZStack(alignment: .bottomLeading) {
-                        RoundedRectangle(cornerRadius: 30, style: .continuous).fill(boja)
-                        Circle().fill(.white.opacity(0.25)).frame(width: 220).offset(x: 40, y: -60)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        MaskotaSlika(maskota: m, velicina: 190).frame(maxWidth: .infinity, maxHeight: .infinity).offset(y: -30)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(m.rawValue).font(.naslov(34)).foregroundStyle(boja == .zuta ? Color.tinta : .white)
-                            Text(opis).font(.tekst(14, .semibold)).foregroundStyle((boja == .zuta ? Color.tinta : .white).opacity(0.9))
-                        }
-                        .padding(20)
-                        Oznaka(tekst: uloga, boja: .tinta).padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(16)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(uloga).font(.tekst(15, .semibold))
+                        Text(m.rawValue).font(.system(size: 64, weight: .heavy)).tracking(-3)
+                        Text(opis).font(.tekst(16)).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        MaskotaSlika(maskota: m, velicina: 230).frame(maxWidth: .infinity)
                     }
-                    .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).stroke(Color.mastilo, lineWidth: 3))
-                    .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Color.senka).offset(y: 6))
-                    .padding(.horizontal, 30).padding(.vertical, 16)
+                    .foregroundStyle(Color.tinta)
+                    .padding(22)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(.bottom, -22)
+                    .background(boja)
+                    .clipShape(UnevenRoundedRectangle(topLeadingRadius: 6, bottomLeadingRadius: 6, bottomTrailingRadius: 26, topTrailingRadius: 26, style: .continuous))
+                    .padding(.vertical, 12).padding(.horizontal, 2)
                     .tag(m)
                     .accessibilityElement(children: .combine)
                 }
@@ -265,7 +332,7 @@ private struct UvodCilj: View {
     let dalje: () -> Void
 
     static let nivoi: [(Int, String, String, Color)] = [
-        (1, "Opušteno", "~3 min", .nebo), (3, "Redovno", "~10 min", .teal), (5, "Ozbiljno", "~15 min", .narandzasta), (10, "Kviz zver", "~30 min", .roze),
+        (1, "Opušteno", "~3 min", .plava), (3, "Redovno", "~10 min", Color(hex: 0x1B7A5A)), (5, "Ozbiljno", "~15 min", .zuta), (10, "Kviz zver", "~30 min", Color(hex: 0xD2441F)),
     ]
 
     var body: some View {
@@ -274,35 +341,20 @@ private struct UvodCilj: View {
             Text("Mali nizovi donose velike pobede. Možeš da promeniš kad hoćeš.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
             ScrollView {
                 VStack(spacing: 10) {
-                    ForEach(Self.nivoi, id: \.0) { broj, naziv, trajanje, boja in
-                        let da = cilj == broj
-                        Button { cilj = broj } label: {
-                            HStack(spacing: 14) {
-                                Image(systemName: "bolt").font(.system(size: 18, weight: .bold)).foregroundStyle(Color.tinta)
-                                    .frame(width: 44, height: 44).background(boja, in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.tinta, lineWidth: 2))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(naziv).font(.tekst(16, .bold))
-                                    Text(broj == 1 ? "1 kviz dnevno" : "\(broj) kvizova dnevno").font(.tekst(13)).opacity(0.7)
-                                }
-                                Spacer()
-                                Text(trajanje).font(.tekst(13, da ? .bold : .medium))
-                            }
-                            .foregroundStyle(da ? Color.tinta : Color.mastilo)
-                            .padding(14)
-                            .background(da ? Color.zuta : Color.kartica, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(da ? Color.mastilo : Color.kremTamnija, lineWidth: da ? 2.5 : 1.5))
-                            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(da ? Color.senka : .clear).offset(y: 4))
+                    gomile
+                    if let n = Self.nivoi.first(where: { $0.0 == cilj }) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(n.1).font(.naslov(30)).tracking(-0.9).foregroundStyle(Color.mastilo)
+                            Text("\(cilj == 1 ? "1 kviz" : cilj < 5 ? "\(cilj) kviza" : "\(cilj) kvizova") dnevno, \(n.2)").font(.tekst(17)).foregroundStyle(Color.sivaTekst)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(da ? .isSelected : [])
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 14).padding(.bottom, 16)
                     }
                     HStack(spacing: 14) {
                         Image(systemName: podsetnik ? "bell" : "bell.slash").font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44)
                             .background(Color.udubljeno, in: RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Dnevni podsetnik").font(.tekst(16, .bold))
-                            Text(podsetnik ? "19:30 · svaki dan" : "Isključen · nećemo te budžiti").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
+                            Text(podsetnik ? "19:30, svaki dan" : "Isključen, nećemo te budžiti").font(.tekst(13)).foregroundStyle(Color.sivaTekst)
                         }
                         Spacer()
                         Prekidac(ukljuceno: $podsetnik, naziv: "Dnevni podsetnik")
@@ -311,9 +363,40 @@ private struct UvodCilj: View {
                 }
                 .padding(.vertical, 12)
             }
+            .scrollClipDisabled()
             Button("Nastavi", action: dalje).buttonStyle(.primarno).padding(.bottom, 12)
         }
         .padding(.horizontal, 20)
+    }
+}
+
+private extension UvodCilj {
+    /// Cilj se bira visinom gomile: svaka knjiga je jedan kviz dnevno.
+    var gomile: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .bottom, spacing: 12) {
+                ForEach(Self.nivoi, id: \.0) { broj, naziv, trajanje, boja in
+                    let da = cilj == broj
+                    Button { withAnimation(.spring(duration: 0.35, bounce: 0.3)) { cilj = broj } } label: {
+                        VStack(spacing: 0) {
+                            Text("\(broj)").font(.system(size: da ? 44 : 26, weight: .heavy)).foregroundStyle(da ? Color.mastilo : .sivaTekst).padding(.bottom, 8)
+                            ForEach(0..<broj, id: \.self) { i in
+                                RoundedRectangle(cornerRadius: 3).fill(da ? boja : Color.kremTamnija)
+                                    .overlay(alignment: .leading) { Color.white.opacity(0.45).frame(width: 3).padding(.leading, 9) }
+                                    .frame(height: 16).offset(x: [0, 4, -3, 2, -4][i % 5]).padding(.bottom, 1)
+                            }
+                        }
+                        .padding(.horizontal, 4)
+                        .frame(maxWidth: .infinity, minHeight: 236, alignment: .bottom).contentShape(Rectangle())
+                    }
+                    .buttonStyle(BezPrigusenja())
+                    .accessibilityLabel("\(naziv), \(broj) dnevno, \(trajanje)")
+                    .accessibilityAddTraits(da ? .isSelected : [])
+                }
+            }
+            Daska().padding(.horizontal, -20)
+        }
+        .sensoryFeedback(.selection, trigger: cilj)
     }
 }
 
@@ -325,8 +408,7 @@ struct Prekidac: View {
         Button { withAnimation(.spring(duration: 0.25)) { ukljuceno.toggle() } } label: {
             ZStack(alignment: ukljuceno ? .trailing : .leading) {
                 RoundedRectangle(cornerRadius: 16).fill(ukljuceno ? Color.teal : Color.udubljeno).frame(width: 54, height: 32)
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.mastilo, lineWidth: 2))
-                Circle().fill(Color.white).frame(width: 22, height: 22).overlay(Circle().stroke(Color.tinta, lineWidth: 1.5)).padding(5)
+                Circle().fill(Color.white).frame(width: 22, height: 22).padding(5)
             }
         }
         .buttonStyle(.plain)
@@ -346,23 +428,20 @@ private struct UvodObavestenja: View {
     var body: some View {
         VStack(spacing: 14) {
             Spacer()
-            ZStack(alignment: .topTrailing) {
-                MaskotaSlika(maskota: maskota, velicina: 150).frame(width: 190, height: 190)
-                    .background(Color.kartica, in: Circle()).overlay(Circle().stroke(Color.mastilo, lineWidth: 3))
-                Image(systemName: odbijeno ? "bell.slash" : "bell").font(.system(size: 22, weight: .bold)).foregroundStyle(Color.tinta)
-                    .frame(width: 56, height: 56).background(Color.zuta, in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.tinta, lineWidth: 2.5)).rotationEffect(.degrees(12)).offset(x: 14, y: -6)
-            }
+            LikNaPolici(maskota: maskota, velicina: 210)
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: odbijeno ? "bell.slash.fill" : "bell.fill").font(.system(size: 44, weight: .bold)).foregroundStyle(Color.zuta)
+                        .symbolEffect(.bounce, value: odbijeno).offset(x: -6, y: -26)
+                }
             Naslov(tekst: odbijeno ? "Bez obaveštenja,\nbez problema" : "Ne propusti\nnijedan duel!", velicina: 32).multilineTextAlignment(.center)
             Text(odbijeno ? "Obaveštenja možeš da uključiš kad hoćeš u Podešavanjima. Tvom nizu ćeš nedostajati." :
                     "Javimo ti kad te drug izazove, kad je niz u opasnosti ili stigne novi kviz.")
                 .font(.tekst(15)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center).padding(.horizontal, 10)
             if !odbijeno {
                 HStack(spacing: 12) {
-                    Image(systemName: "questionmark").font(.system(size: 16, weight: .black)).foregroundStyle(.white)
-                        .frame(width: 38, height: 38).background(Color.roze, in: RoundedRectangle(cornerRadius: 10))
+                    AvatarSlika(avatar: AvatarSlika.bota("Ana"), velicina: 42)
                     VStack(alignment: .leading, spacing: 2) {
-                        Oznaka(tekst: "Librum kviz")
+                        Oznaka(tekst: "Librum igre")
                         Text("Ana te izaziva na duel iz geografije!").font(.tekst(14, .bold))
                     }
                     Spacer()
@@ -414,36 +493,24 @@ private struct UvodZagrevanje: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Naslov(tekst: "Kratko zagrevanje", velicina: 32).padding(.top, 18)
-            Text("Tapni odgovor pre nego što istekne vreme.").font(.tekst(15)).foregroundStyle(Color.sivaTekst)
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("Pitanje \(redni + 1) od 3").font(.tekst(12, .bold)).foregroundStyle(Color.tinta)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.tinta, lineWidth: 1.5))
-                    Spacer()
-                    TimelineView(.periodic(from: .now, by: 0.25)) { k in
-                        let ostalo = max(0, Self.sekundi - Int((zamrznuto ?? k.date).timeIntervalSince(pocetak)))
-                        Label(String(format: "0:%02d", ostalo), systemImage: "timer").font(.tekst(13, .bold)).monospacedDigit()
-                            .foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(ostalo <= 3 || isteklo ? Color.crvena : Color.tinta, in: RoundedRectangle(cornerRadius: 9))
-                            .onChange(of: ostalo) { _, o in if o == 0 && !otkriveno { zamrznuto = Date(); withAnimation { isteklo = true } } }
-                    }
-                }
-                Text(p.0).font(.naslov(21)).foregroundStyle(Color.tinta).fixedSize(horizontal: false, vertical: true)
-                if nagovestaj && !otkriveno {
-                    Label("Dva netačna odgovora su sklonjena", systemImage: "lightbulb").font(.tekst(13, .bold)).foregroundStyle(Color.tinta)
-                        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.tinta, lineWidth: 2))
-                }
-                ForEach(p.1.indices, id: \.self) { i in
-                    OdgovorDugme(slovo: ["A", "B", "C", "D"][i], tekst: p.1[i], stanje: stanje(i)) { odgovori(i) }
-                        .disabled(otkriveno || sklonjeni.contains(i))
-                        .opacity(sklonjeni.contains(i) && !otkriveno ? 0.3 : 1)
+            HStack(alignment: .top) {
+                Text("Zagrevanje, pitanje \(redni + 1) od 3").font(.tekst(15, .semibold)).foregroundStyle(.white)
+                Spacer()
+                TimelineView(.periodic(from: .now, by: 0.25)) { k in
+                    let ostalo = max(0, Self.sekundi - Int((zamrznuto ?? k.date).timeIntervalSince(pocetak)))
+                    Text("\(ostalo)").font(.system(size: 48, weight: .heavy)).tracking(-2).monospacedDigit().foregroundStyle(.white)
+                        .accessibilityLabel("Još \(ostalo) sekundi")
+                        .onChange(of: ostalo) { _, o in if o == 0 && !otkriveno { zamrznuto = Date(); withAnimation { isteklo = true } } }
                 }
             }
-            .padding(16)
-            .pop(pozadina)
+            .padding(.top, 14)
+            Text(p.0).font(.naslov(27)).tracking(-0.8).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
+            ForEach(p.1.indices, id: \.self) { i in
+                OdgovorDugme(slovo: ["A", "B", "C", "D"][i], tekst: p.1[i], stanje: stanje(i)) { odgovori(i) }
+                    .padding(.trailing, -16)
+                    .disabled(otkriveno || sklonjeni.contains(i))
+                    .opacity(sklonjeni.contains(i) && !otkriveno ? 0.3 : 1)
+            }
             .animation(.easeInOut(duration: 0.25), value: otkriveno)
             Spacer(minLength: 0)
             if otkriveno {
@@ -456,14 +523,9 @@ private struct UvodZagrevanje: View {
                     .buttonStyle(.zuto).disabled(nagovestaj).accessibilityLabel("Nagoveštaj")
             }
         }
-        .padding(.horizontal, 20).padding(.bottom, 12)
+        .padding(.horizontal, 16).padding(.bottom, 12)
+        .preference(key: VremePitanja.self, value: .init(boja: .plava, pocetak: pocetak, sekundi: Self.sekundi, kraj: zamrznuto, stoji: false))
         .sensoryFeedback(trigger: otkriveno) { _, novo in novo ? (izabran == p.2 ? .success : .error) : nil }
-    }
-
-    private var pozadina: Color {
-        guard otkriveno else { return .zuta }
-        if isteklo && izabran == nil { return Color(hex: 0xFFE7C2) }
-        return izabran == p.2 ? Color(hex: 0xBFE8D5) : Color(hex: 0xFFC6D6)
     }
 
     private var komentar: String {
@@ -502,8 +564,7 @@ private struct UvodPriprema: View {
     var body: some View {
         VStack(spacing: 18) {
             Spacer()
-            MaskotaSlika(maskota: .mimi, velicina: 150).frame(width: 190, height: 190).background(Color.roze, in: Circle())
-                .rotationEffect(.degrees(korak % 2 == 0 ? -4 : 4)).animation(.easeInOut(duration: 0.6), value: korak)
+            RedKnjiga(visina: 0.8).padding(.horizontal, -30)
             Naslov(tekst: "Slažemo tvoje\nkvizove…", velicina: 32).multilineTextAlignment(.center)
             Text(interesovanja.isEmpty ? "Mešamo sve teme za tebe." : "Mešamo \(interesovanja.prefix(3).joined(separator: ", ")) samo za tebe.")
                 .font(.tekst(15)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
@@ -541,20 +602,12 @@ private struct UvodGotovo: View {
     var body: some View {
         VStack(spacing: 16) {
             Spacer()
-            ZStack {
-                ForEach(0..<12, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 6).fill(Color.roze.opacity(0.35)).frame(width: 22, height: 160)
-                        .offset(y: -110).rotationEffect(.degrees(Double(i) * 30))
-                }
-                MaskotaSlika(maskota: maskota, velicina: 140).frame(width: 170, height: 170)
-                    .background(Color.narandzasta, in: Circle()).overlay(Circle().stroke(Color.mastilo, lineWidth: 3))
-            }
-            .frame(height: 280)
-            .accessibilityHidden(true)
-            Oznaka(tekst: "Bedž otključan", boja: .roze)
-            Naslov(tekst: "Spreman si,\nnovajlijo!", velicina: 36).multilineTextAlignment(.center)
+            MaskotaSlika(maskota: maskota, velicina: 250).accessibilityHidden(true).padding(.bottom, -16)
+            Color.tinta.frame(height: 7).padding(.horizontal, -20).padding(.bottom, 14)
+            Oznaka(tekst: "Bedž otključan", boja: .white)
+            Naslov(tekst: "Sve je spremno,\nnovajlijo!", velicina: 36).multilineTextAlignment(.center)
             Text("Svaki dan imaš \(Napredak.pomociDnevno) pomoći za sve igre. \(napredak.s.cilj) kviza dnevno čuvaju niz.")
-                .font(.tekst(15)).foregroundStyle(Color.sivaTekst).multilineTextAlignment(.center)
+                .font(.tekst(16)).multilineTextAlignment(.center)
             HStack(spacing: 10) {
                 Label("\(Napredak.pomociDnevno) pomoći dnevno", systemImage: "lifepreserver")
                 Label("Dan 1 niza", systemImage: "flame")
@@ -564,5 +617,9 @@ private struct UvodGotovo: View {
             Button("Igraj prvi kviz", action: kreni).buttonStyle(.primarno)
         }
         .padding(.horizontal, 20).padding(.bottom, 12)
+        .foregroundStyle(.white)
+        .environment(\.colorScheme, .dark)
+        .background { Color(hex: 0x1B7A5A).ignoresSafeArea() }
+        .statusBarHidden()
     }
 }

@@ -31,7 +31,7 @@ struct LanacView: View {
             ScrollViewReader { skrol in
                 ScrollView {
                     VStack(spacing: 8) {
-                        Text("Najkraće: \(z.najmanje) koraka · ti: \(max(0, s.put.count - 1))").font(.tekst(14, .semibold)).foregroundStyle(Color.sivaTekst)
+                        Text("Najkraće: \(z.najmanje) koraka, ti: \(max(0, s.put.count - 1))").font(.tekst(14, .semibold)).foregroundStyle(Color.sivaTekst)
                         ForEach(Array(s.put.enumerated()), id: \.offset) { i, rec in
                             red(rec, prethodna: i > 0 ? s.put[i - 1] : nil, stanje: i == 0 ? .istaknuto : (rec == z.doReci ? .tacno : .uneto))
                         }
