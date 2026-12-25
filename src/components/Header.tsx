@@ -13,10 +13,10 @@ import { ProdavniceIkonice } from './Prodavnice'
  * @example <Header />
  */
 const VEZE = [
-  { href: '/#drustvo', label: 'Sa društvom' },
-  { href: '/#reci', label: 'Reči' },
-  { href: '/#mozgalice', label: 'Mozgalice' },
-  { href: '/#kviz', label: 'Kvizovi' },
+  { href: '/kviz', label: 'Kviz' },
+  { href: '/drustvene-igre', label: 'Sa društvom' },
+  { href: '/igre-reci', label: 'Reči' },
+  { href: '/mozgalice', label: 'Mozgalice' },
   { href: '/ranglista', label: 'Rang lista' },
 ]
 
@@ -30,7 +30,7 @@ export default function Header() {
         <Logo height={32} priority />
         <nav className="hidden md:flex items-center gap-6 flex-1" aria-label="Glavna navigacija">
           {VEZE.map(v => {
-            const aktivna = v.href === '/ranglista' && putanja.startsWith('/ranglista')
+            const aktivna = putanja.startsWith(v.href)
             return (
               <Link key={v.href} href={v.href} className="text-[14px] font-medium py-1 transition-colors"
                 style={{ color: aktivna ? 'var(--ink)' : 'var(--ink-2)', borderBottom: aktivna ? '2px solid var(--brand)' : '2px solid transparent' }}>

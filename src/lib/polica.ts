@@ -52,7 +52,7 @@ export const POLICE: PolicaIgara[] = [
     ],
   },
   {
-    id: 'kviz', naslov: 'Kvizovi', uvod: 'Više od 165.000 pitanja na srpskom.',
+    id: 'kviz', naslov: 'Kvizovi', uvod: 'Preko 160.000 pitanja na srpskom.',
     igre: [
       { id: 'osvajanje', ime: 'Osvajač', ljudi: '2 do 12', opis: 'Mapa od 171 države. Svaka bitka je pitanje.' },
       { id: 'karijerista', ime: 'Karijerista', ljudi: 'Karijera', opis: 'Od probnog rada do sopstvenog nebodera.' },

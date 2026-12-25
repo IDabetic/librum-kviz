@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { STRANE_IGARA } from '@/lib/strane-igara'
 import { Prodavnice } from './Prodavnice'
 
 /**
@@ -17,8 +18,7 @@ export default function Footer() {
           <div className="mt-6"><Prodavnice /></div>
         </div>
         <ul className="grid grid-cols-2 gap-3 text-[14px]" style={{ color: 'var(--ink-2)' }}>
-          <li><Link href="/#drustvo" className="hover:text-[var(--ink)]">Sa društvom</Link></li>
-          <li><Link href="/#igre" className="hover:text-[var(--ink)]">Igre</Link></li>
+          {STRANE_IGARA.map(s => <li key={s.slug}><Link href={`/${s.slug}`} className="hover:text-[var(--ink)]">{s.ime}</Link></li>)}
           <li><Link href="/ranglista" className="hover:text-[var(--ink)]">Rang lista</Link></li>
           <li><a href="mailto:info@librum.club" className="hover:text-[var(--ink)]">info@librum.club</a></li>
           <li><Link href="/politika-privatnosti" className="hover:text-[var(--ink)]">Privatnost</Link></li>

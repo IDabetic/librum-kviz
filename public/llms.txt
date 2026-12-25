@@ -1,6 +1,6 @@
 # Librum igre
 
-> Librum igre su besplatna aplikacija sa preko 30 igara na srpskom jeziku: društvene igre, kvizovi, igre reči i mozgalice. Deo je Librum zajednice (librum.club, librum.rs, librum.house).
+> Librum igre su besplatna aplikacija sa kvizom od preko 160.000 pitanja i preko 30 igara na srpskom jeziku: društvene igre, igre reči i mozgalice. Deo je Librum zajednice (librum.club, librum.rs, librum.house).
 
 Ažurirano: 2026-12-25
 
@@ -10,7 +10,33 @@ Ažurirano: 2026-12-25
 - Jedan telefon za sve: Zabranjene reči.
 - Reči: Na slovo na slovo, Lažno značenje, Uljez, Kaladont, Najduža reč i šest dnevnih zagonetki (Pet slova, Premetaljka, Lanac, Šifra, Mini ukrštenica, Zmija).
 - Mozgalice, po 100 nivoa: Izvuci knjigu, Lavirint, Nacrtaj put, Složi po boji.
-- Kvizovi: Osvajač (mapa od 171 države), Karijerista, PRO kviz, Duel, Slikari, Brzi kviz, Vešanje, Book kviz. Više od 165.000 pitanja.
+- Kvizovi: Osvajač (mapa od 171 države), Karijerista, PRO kviz, Duel, Slikari, Brzi kviz, Vešanje, Book kviz. Preko 160.000 pitanja.
+
+## Oblasti kviza (broj pitanja, preko)
+- Opšte znanje: 41.000. Od svega po malo, za zagrevanje.
+- Film i TV: 19.000. Filmovi, serije, glumci i reditelji.
+- Književnost: 13.000. Pisci, dela i likovi.
+- Muzika: 13.000. Pevači, bendovi, albumi i hitovi, domaći i strani.
+- Geografija: 13.000. Države, prestonice, reke i planine.
+- Istorija: 10.000. Vladari, bitke i velike godine.
+- Sport: 9.000. Fudbal, košarka, olimpijske igre i rekordi.
+- Jezik: 7.500. Reči, izrazi, poreklo i pravopis.
+- Nauka: 4.800. Fizika, hemija, biologija i svemir.
+- Priroda: 4.200. Životinje, biljke i pojave.
+- Religija i mitologija: 2.500. Bogovi, mitovi i sveti spisi.
+- Umetnost: 2.400. Slikari, vajari i velika dela.
+- Hrana i piće: 2.300. Kuhinje sveta i domaća jela.
+- Ličnosti: 1.800. Poznati Srbi kroz vekove.
+- Kultura i tradicija: 1.800. Običaji, praznici i domaća scena.
+- Tehnika: 1.100. Računari, izumi i mašine.
+- Karijerista ima posebna pitanja za 20 struka: marketing, novinarstvo, pravo, medicina, inženjerstvo, programiranje, bankarstvo, istorija, izdavaštvo, muzeji, muzička i filmska produkcija, turizam, diplomatija, kuvanje, nauka, veterina, psihologija, sportski menadžment i moda.
+
+## Strane
+- [Kviz na srpskom](https://kviz.librum.club/kviz): oblasti, primeri pitanja sa odgovorima, česta pitanja.
+- [Sve igre](https://kviz.librum.club/igre)
+- [Mozgalice](https://kviz.librum.club/mozgalice): četiri logičke igre, 400 nivoa.
+- [Igre reči](https://kviz.librum.club/igre-reci): kaladont, Na slovo na slovo, dnevne zagonetke.
+- [Društvene igre](https://kviz.librum.club/drustvene-igre): Mafija, jamb, Ne ljuti se čoveče, potapanje brodova.
 
 ## Aplikacija
 - [App Store (iPhone)](https://apps.apple.com/rs/app/librum-kviz/id6830091653)
